@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://drogstguabolo"]
 
-[ext_resource type="Script" uid="uid://c72sj213udul1" path="res://Scenes/UI/log.gd" id="1_log"]
+[ext_resource type="Script" uid="uid://c72sj213udul1" path="res://Scenes/UI/battle_log_ui.gd" id="1_log"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="2_lkkuc"]
 
 [node name="Log" type="Control" unique_id=1416490878]
@@ -16,7 +16,7 @@ offset_right = -18.0
 offset_bottom = -7.0
 grow_horizontal = 0
 grow_vertical = 0
-mouse_filter = 1
+mouse_filter = 2
 script = ExtResource("1_log")
 
 [node name="Panel" type="Panel" parent="." unique_id=772834585]

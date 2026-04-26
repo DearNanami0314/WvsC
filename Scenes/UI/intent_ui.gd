@@ -1,3 +1,4 @@
+class_name IntentUI
 extends PanelContainer
 
 # =========================================================

@@ -7,22 +7,37 @@ extends Node
 #   - 玩家伤害请求会扣减玩家HP；HP<=0 触发失败
 #   - 玩家每次技能结算会按技能总伤害扣减敌方HP；HP<=0 触发胜利
 # 说明：
-#   - 仅负责“HP状态 -> 战斗结束事件”
+#   - 仅负责"HP状态 -> 战斗结束事件"
 #   - 使用 battle_over 锁避免重复触发
 # =========================================================
 
+# -------------------------
+# 信号
+# -------------------------
+signal player_hp_changed(current: int, maximum: int)
+signal enemy_hp_changed(current: int, maximum: int)
 
+# -------------------------
+# 常量
+# -------------------------
 enum BattleResultType { WIN, LOSE }
 
+# -------------------------
+# @export 变量
+# -------------------------
 @export var initial_player_hp: int = 10
 @export var initial_enemy_hp: int = 10
 
-var player_hp: int = 0
-var enemy_hp: int = 0
+# -------------------------
+# 运行时变量
+# -------------------------
+var player_hp: int = 0 : set = set_player_hp
+var enemy_hp: int = 0 : set = set_enemy_hp
 var battle_over: bool = false
 
 
 func _ready() -> void:
+	# 初始化 HP（触发 setter 发信号）
 	player_hp = maxi(initial_player_hp, 1)
 	enemy_hp = maxi(initial_enemy_hp, 1)
 
@@ -32,6 +47,20 @@ func _ready() -> void:
 
 	print("[DefeatRule] 初始化: player_hp=%d, enemy_hp=%d" % [player_hp, enemy_hp])
 	Events.append_battle_log("战斗初始化：玩家HP=%d，敌方HP=%d" % [player_hp, enemy_hp])
+
+
+# =========================================================
+# Setter 方法（教程风格：setter 驱动 UI 刷新）
+# =========================================================
+
+func set_player_hp(value: int) -> void:
+	player_hp = value
+	player_hp_changed.emit(player_hp, initial_player_hp)
+
+
+func set_enemy_hp(value: int) -> void:
+	enemy_hp = value
+	enemy_hp_changed.emit(enemy_hp, initial_enemy_hp)
 
 
 func is_battle_over() -> bool:

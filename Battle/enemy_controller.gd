@@ -13,20 +13,15 @@ extends Node
 
 var _is_acting := false
 var _enemy_turn_index := 0
-var _ai: RefCounted
+var _ai: EnemyAIBase  # P1 修复：使用基类类型声明
 
 
 func _ready() -> void:
-	# 动态加载 AI 类以避免解析时类型问题
-	var ai_script := load("res://Battle/ai/simple_weight_ai.gd")
-	if ai_script:
-		_ai = ai_script.new()
-		_ai.attack_weight = ai_attack_weight
-		_ai.defend_weight = ai_defend_weight
-		print("[EnemyController] AI初始化: type=SimpleWeightAI, attack_weight=%d, defend_weight=%d" % [ai_attack_weight, ai_defend_weight])
-	else:
-		push_error("[EnemyController] AI脚本加载失败")
-		_ai = RefCounted.new()
+	# P1 修复：使用 class_name 直接实例化（教程风格）
+	_ai = SimpleWeightAI.new()
+	_ai.attack_weight = ai_attack_weight
+	_ai.defend_weight = ai_defend_weight
+	print("[EnemyController] AI初始化: type=SimpleWeightAI, attack_weight=%d, defend_weight=%d" % [ai_attack_weight, ai_defend_weight])
 
 	Events.turn_started.connect(_on_turn_started)
 

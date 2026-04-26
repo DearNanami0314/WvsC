@@ -12,7 +12,6 @@ signal clicked(card_data: CardData)
 
 @onready var title: Label = $Panel/VBox/Title
 @onready var panel: Panel = $Panel
-@onready var hitbox: Button = $Hitbox
 
 var selected := false : set = set_selected
 
@@ -30,13 +29,10 @@ func _set_card_data(value: CardData) -> void:
 	title.text = card_data.get_short_text()
 
 
-
-func _ready() -> void:
-	hitbox.pressed.connect(_on_hitbox_pressed)
-
-
-func _on_hitbox_pressed() -> void:
-	clicked.emit(card_data)
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		clicked.emit(card_data)
+		accept_event()
 
 
 func set_selected(value: bool) -> void:

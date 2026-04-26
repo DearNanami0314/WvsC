@@ -1,0 +1,129 @@
+class_name PlayerHUD
+extends CanvasLayer
+
+# =========================================================
+# 玩家 HUD 层
+# 职责：手牌、牌堆、提示、操作按钮、技能token
+# =========================================================
+
+@onready var hand_ui: HandUI = %HandUI
+@onready var draw_pile_ui: PileUI = %DrawPileUI
+@onready var discard_pile_ui: PileUI = %DiscardPileUI
+@onready var skill_token_ui = %SkillTokenUI
+@onready var play_cards_button: Button = %PlayCardsButton
+@onready var end_play_phase_button: Button = %EndPlayPhaseButton
+@onready var discard_selected_button: Button = %DiscardSelectedButton
+@onready var subtitle_label: Label = %SubtitleLabel
+
+var current_phase: int = Phase.PlayerPhase.TURN_START
+var subtitle_tween: Tween
+var is_battle_over: bool = false
+
+const PHASE_SUBTITLE_DURATION := 1.0
+const PHASE_FLOAT_DISTANCE := 10.0
+
+
+func _ready() -> void:
+	draw_pile_ui.setup(hand_ui)
+	discard_pile_ui.setup(hand_ui)
+
+	play_cards_button.pressed.connect(_on_play_cards_button_pressed)
+	end_play_phase_button.pressed.connect(_on_end_play_phase_button_pressed)
+	discard_selected_button.pressed.connect(_on_discard_selected_button_pressed)
+
+	Events.turn_started.connect(_on_turn_started)
+	Events.phase_changed.connect(_on_phase_changed)
+	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
+
+
+func get_hand_ui() -> HandUI:
+	return hand_ui
+
+
+func _on_play_cards_button_pressed() -> void:
+	skill_token_ui.request_cast()
+
+
+func _on_end_play_phase_button_pressed() -> void:
+	if current_phase == Phase.PlayerPhase.PLAY:
+		Events.phase_advance_requested.emit()
+
+
+func _on_discard_selected_button_pressed() -> void:
+	hand_ui.request_discard_selected()
+
+
+func _on_turn_started(side) -> void:
+	if is_battle_over:
+		return
+
+	var is_player_turn: bool = side == Phase.Side.PLAYER
+	if not is_player_turn:
+		play_cards_button.disabled = true
+		end_play_phase_button.disabled = true
+		discard_selected_button.disabled = true
+		skill_token_ui.set_interaction_enabled(false)
+		_show_phase_subtitle("敌方回合")
+		return
+
+	_update_buttons_by_phase(current_phase)
+
+
+func _on_phase_changed(phase) -> void:
+	if is_battle_over:
+		return
+
+	current_phase = phase
+	_update_buttons_by_phase(phase)
+	_show_phase_subtitle(_phase_to_text(phase))
+
+
+func _update_buttons_by_phase(phase: int) -> void:
+	play_cards_button.disabled = phase != Phase.PlayerPhase.PLAY
+	end_play_phase_button.disabled = phase != Phase.PlayerPhase.PLAY
+	discard_selected_button.disabled = phase != Phase.PlayerPhase.DISCARD
+	skill_token_ui.set_interaction_enabled(phase == Phase.PlayerPhase.PLAY)
+
+
+func _on_battle_over_screen_requested(text: String, _type) -> void:
+	is_battle_over = true
+	_show_subtitle(text, true)
+
+
+func _show_phase_subtitle(text: String) -> void:
+	_show_subtitle(text, false)
+
+
+func _show_subtitle(text: String, persistent: bool) -> void:
+	if subtitle_tween:
+		subtitle_tween.kill()
+
+	subtitle_label.text = text
+	subtitle_label.visible = true
+	subtitle_label.modulate = Color(1, 1, 1, 1)
+
+	if persistent:
+		return
+
+	subtitle_tween = create_tween()
+	subtitle_tween.tween_property(subtitle_label, "modulate:a", 0.0, PHASE_SUBTITLE_DURATION)
+	await subtitle_tween.finished
+
+	if subtitle_label.text == text:
+		subtitle_label.visible = false
+
+
+func _phase_to_text(phase: int) -> String:
+	match phase:
+		Phase.PlayerPhase.TURN_START:
+			return "回合开始"
+		Phase.PlayerPhase.DRAW:
+			return "抽牌阶段"
+		Phase.PlayerPhase.PLAY:
+			return "出牌阶段"
+		Phase.PlayerPhase.DISCARD:
+			return "弃牌阶段"
+		Phase.PlayerPhase.TURN_END:
+			return "回合结束"
+		_:
+			return "阶段切换"

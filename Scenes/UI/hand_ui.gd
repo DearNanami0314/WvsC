@@ -3,6 +3,7 @@ extends HBoxContainer
 
 const CARD_UI_SCENE := preload("res://Scenes/CardUI/card_ui.tscn")
 const PATTERN_ENGINE_SCRIPT := preload("res://Core/Pattern/pattern_engine.gd")
+const SKILL_RESOLVER_SCRIPT := preload("res://Core/Resolver/skill_resolver.gd")
 
 # =========================================================
 # 手牌可视化容器
@@ -10,6 +11,7 @@ const PATTERN_ENGINE_SCRIPT := preload("res://Core/Pattern/pattern_engine.gd")
 # =========================================================
 
 var pattern_engine = PATTERN_ENGINE_SCRIPT.new()
+var skill_resolver = SKILL_RESOLVER_SCRIPT.new()
 var selected_ids: Dictionary = {}
 var selected_cards: Array = []
 
@@ -99,3 +101,18 @@ func _update_pattern_hint() -> void:
 	var pattern_type: int = pattern_engine.detect(selected_cards)
 	var pattern_text := PatternTypes.to_text(pattern_type)
 	Events.pattern_updated.emit(pattern_type, pattern_text)
+	_emit_skill_preview(pattern_type)
+
+
+func _emit_skill_preview(pattern_type: int) -> void:
+	if selected_cards.is_empty() or pattern_type == PatternTypes.Type.INVALID:
+		Events.skill_preview_updated.emit(pattern_type, "", "none", [])
+		return
+
+	var skill_data: SkillData = skill_resolver.get_skill_for_pattern(pattern_type)
+	Events.skill_preview_updated.emit(
+		pattern_type,
+		skill_data.skill_name,
+		skill_data.get_target_type_key(),
+		selected_cards.duplicate(),
+	)

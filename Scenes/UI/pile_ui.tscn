@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bxyj7m5wcqiv0"]
+
+[ext_resource type="Script" uid="uid://cw2lcchc2ggx7" path="res://Scenes/UI/pile_ui.gd" id="1_pile"]
+[ext_resource type="Texture2D" uid="uid://d3lvy0jcogopf" path="res://Art/UI/Deck.png" id="2_deck"]
+
+[node name="PileUI" type="Control" unique_id=1901545143]
+custom_minimum_size = Vector2(23, 36)
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_pile")
+
+[node name="TitleLabel" type="Label" parent="." unique_id=1001]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 23.0
+offset_bottom = 10.0
+text = "堆"
+horizontal_alignment = 1
+
+[node name="PileBack" type="TextureRect" parent="." unique_id=1002]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 12.0
+offset_right = 25.0
+offset_bottom = 48.0
+texture = ExtResource("2_deck")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardStack" type="Control" parent="." unique_id=1003]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 2.0
+offset_top = 12.0
+offset_right = 25.0
+offset_bottom = 48.0
+
+[node name="CountLabel" type="Label" parent="." unique_id=1004]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 48.0
+offset_right = 23.0
+offset_bottom = 58.0
+text = "0"
+horizontal_alignment = 1

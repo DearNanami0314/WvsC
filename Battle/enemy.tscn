@@ -1,13 +1,15 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dmb75o5nenjg5"]
 
-[ext_resource type="Script" path="res://Battle/enemy.gd" id="1_enemy"]
-[ext_resource type="Script" path="res://Battle/enemy_controller.gd" id="2_controller"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/enemy_ui.tscn" id="3_display"]
+[ext_resource type="Script" uid="uid://d1w4bo18u6wtp" path="res://Battle/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://dww487xgy0yli" path="res://Battle/enemy_controller.gd" id="2_controller"]
+[ext_resource type="PackedScene" uid="uid://3uwvhv2kbvls" path="res://Scenes/UI/enemy_ui.tscn" id="3_display"]
 
-[node name="Enemy" type="Node2D"]
+[node name="Enemy" type="Node2D" unique_id=1468730638]
 script = ExtResource("1_enemy")
 
-[node name="EnemyController" type="Node" parent="."]
+[node name="EnemyController" type="Node" parent="." unique_id=1047244615]
 script = ExtResource("2_controller")
 
-[node name="EnemyUI" parent="." instance=ExtResource("3_display")]
+[node name="EnemyUI" parent="." unique_id=873506219 instance=ExtResource("3_display")]
+position = Vector2(373, 101)
+scale = Vector2(2, 2)

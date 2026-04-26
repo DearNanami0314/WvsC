@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://buv35a6fb2jfl"]
+
+[ext_resource type="Script" uid="uid://cshpyqwo2ud1c" path="res://Scenes/UI/enemy_hud.gd" id="1_ehud"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/intent_ui.tscn" id="2_intent"]
+[ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="3_theme"]
+[ext_resource type="FontFile" uid="uid://1jly0smcxdgu" path="res://Art/pixel_rpg.ttf" id="4_sfi0w"]
+
+[sub_resource type="Theme" id="Theme_gbe45"]
+default_font = ExtResource("4_sfi0w")
+default_font_size = 10
+Panel/styles/panel = null
+
+[node name="EnemyHUD" type="CanvasLayer" unique_id=1273661193]
+layer = 2
+script = ExtResource("1_ehud")
+
+[node name="Root" type="Control" parent="." unique_id=1640356341]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="IntentUI" parent="Root" unique_id=1145725818 instance=ExtResource("2_intent")]
+layout_mode = 1
+offset_left = -120.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 28.0
+theme = SubResource("Theme_gbe45")

@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://cs6wree80qre1"]
+
+[ext_resource type="Script" uid="uid://b7gg2u520d7cl" path="res://Scenes/UI/player_hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" uid="uid://brfpvct3j285e" path="res://Scenes/UI/hand_ui.tscn" id="2_hand"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/pattern_hint_ui.tscn" id="3_pattern"]
+[ext_resource type="FontFile" uid="uid://1jly0smcxdgu" path="res://Art/pixel_rpg.ttf" id="5_2xnho"]
+[ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="5_mx1kb"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
+[ext_resource type="PackedScene" uid="uid://bxyj7m5wcqiv0" path="res://Scenes/UI/pile_ui.tscn" id="7_pile"]
+
+[sub_resource type="Theme" id="Theme_2xnho"]
+default_font = ExtResource("5_2xnho")
+default_font_size = 12
+
+[node name="PlayerHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("5_mx1kb")
+
+[node name="DrawPileUI" parent="Root" instance=ExtResource("7_pile")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -36.0
+offset_right = 54.0
+offset_bottom = 50.0
+grow_vertical = 2
+
+[node name="DiscardPileUI" parent="Root" instance=ExtResource("7_pile")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -54.0
+offset_top = -36.0
+offset_right = -8.0
+offset_bottom = 50.0
+grow_horizontal = 0
+grow_vertical = 2
+pile_type = 1
+
+[node name="HintArea" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 100.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+
+[node name="PatternHintUI" parent="Root/HintArea" instance=ExtResource("3_pattern")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SkillHintUI" parent="Root/HintArea" instance=ExtResource("5_skill_hint")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SkillTokenUI" parent="Root" instance=ExtResource("6_skill_token")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 94.0
+offset_top = -72.0
+offset_right = 154.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ActionButtons" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = 5.5
+offset_right = 80.0
+offset_bottom = 30.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_2xnho")
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PlayCardsButton" type="Button" parent="Root/ActionButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "打出"
+
+[node name="EndPlayPhaseButton" type="Button" parent="Root/ActionButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "结束"
+
+[node name="DiscardSelectedButton" type="Button" parent="Root/ActionButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "弃置"
+
+[node name="SubtitleLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+mouse_filter = 2
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 14
+text = "阶段字幕"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HandUI" parent="Root" instance=ExtResource("2_hand")]
+unique_name_in_owner = true
+layout_mode = 1
+mouse_filter = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -122.0
+offset_top = -45.0
+offset_right = 118.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 0

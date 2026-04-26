@@ -27,6 +27,10 @@ signal card_unselected(card)
 signal play_cards_requested(cards: Array)
 # 请求弃置当前选中的牌组（弃牌阶段）
 signal discard_cards_requested(cards: Array)
+# 当前选牌对应的技能预览发生变化
+signal skill_preview_updated(pattern_type: int, skill_name: String, target_type: String, cards: Array)
+# 请求按目标上下文施放当前技能
+signal skill_cast_requested(cards: Array, target_context: Dictionary)
 # 当前选牌组成的牌型变化
 signal pattern_updated(pattern_type: int, pattern_text: String)
 # 请求显示卡牌提示信息（tooltip）

@@ -1,14 +1,11 @@
 class_name SimpleWeightAI
-extends RefCounted
+extends EnemyAIBase
 
 # =========================================================
-# 简单权重 AI（Day4-T5 MVP）
+# 简单权重 AI（Day4-T5 MVP + P1 修复：继承 EnemyAIBase）
 # 职责：在 attack / defend 两种动作间做确定性选择
 # 规则：按 turn_index 映射到权重区间，不使用随机数，保证可复现
 # =========================================================
-
-const ACTION_ATTACK := "attack"
-const ACTION_DEFEND := "defend"
 
 var attack_weight: int = 3
 var defend_weight: int = 1
@@ -21,11 +18,12 @@ func decide_action(context: Dictionary) -> String:
 
 	if total <= 0:
 		print("[SimpleWeightAI] 权重均为0，回退 attack")
-		return ACTION_ATTACK
+		return EnemyAIBase.ACTION_ATTACK
 
 	var turn_index: int = int(context.get("enemy_turn_index", 0))
 	var bucket := posmod(turn_index, total)
-	var action := ACTION_ATTACK if bucket < attack else ACTION_DEFEND
+	# 使用基类常量（继承 EnemyAIBase 后）
+	var action := EnemyAIBase.ACTION_ATTACK if bucket < attack else EnemyAIBase.ACTION_DEFEND
 
 	print("[SimpleWeightAI] 决策 action=%s, turn_index=%d, attack_weight=%d, defend_weight=%d, bucket=%d/%d" % [
 		action,

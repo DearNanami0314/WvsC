@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://n7m12qu1w6ck"]
+
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://dy1p2kbjva3s3" path="res://CustomResources/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="EffectData_damage"]
+script = ExtResource("2_effect")
+amount = 10
+description = "当前 Demo 先按总伤害 10 结算。"
+
+[resource]
+script = ExtResource("1_skill")
+id = "flush_element_burst"
+skill_name = "Element Burst"
+description = "同花默认技能：当前 Demo 先按总伤害 10 结算。"
+pattern_type = 5
+target_type = 4
+effects = [SubResource("EffectData_damage")]

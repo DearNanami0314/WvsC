@@ -11,15 +11,15 @@ extends CanvasLayer
 # =========================================================
 
 @onready var hand_ui: HandUI = %HandUI
+@onready var skill_token_ui = %SkillTokenUI
 @onready var play_cards_button: Button = %PlayCardsButton
 @onready var end_play_phase_button: Button = %EndPlayPhaseButton
 @onready var discard_selected_button: Button = %DiscardSelectedButton
-@onready var end_enemy_turn_button: Button = %EndEnemyTurnButton
 @onready var subtitle_label: Label = %SubtitleLabel
 
 var current_phase: int = Phase.PlayerPhase.TURN_START
 var subtitle_tween: Tween
-var is_battle_over := false
+var is_battle_over: bool = false
 
 const PHASE_SUBTITLE_DURATION := 1.0
 const PHASE_FLOAT_DISTANCE := 5.0
@@ -31,7 +31,7 @@ func _ready() -> void:
 	play_cards_button.pressed.connect(_on_play_cards_button_pressed)
 	end_play_phase_button.pressed.connect(_on_end_play_phase_button_pressed)
 	discard_selected_button.pressed.connect(_on_discard_selected_button_pressed)
-	end_enemy_turn_button.pressed.connect(_on_end_enemy_turn_button_pressed)
+	
 
 	Events.turn_started.connect(_on_turn_started)
 	Events.phase_changed.connect(_on_phase_changed)
@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _on_play_cards_button_pressed() -> void:
-	hand_ui.request_play_selected()
+	skill_token_ui.request_cast()
 
 
 func _on_end_play_phase_button_pressed() -> void:
@@ -65,13 +65,14 @@ func _on_turn_started(side) -> void:
 		play_cards_button.disabled = true
 		end_play_phase_button.disabled = true
 		discard_selected_button.disabled = true
-		end_enemy_turn_button.disabled = false
+		skill_token_ui.set_interaction_enabled(false)
+		
 		_show_phase_subtitle("敌方回合")
 		return
 
 	# 玩家回合下，按钮按阶段控制
 	_update_buttons_by_phase(current_phase)
-	end_enemy_turn_button.disabled = true
+
 
 
 func _on_phase_changed(phase) -> void:
@@ -87,6 +88,7 @@ func _update_buttons_by_phase(phase: int) -> void:
 	play_cards_button.disabled = phase != Phase.PlayerPhase.PLAY
 	end_play_phase_button.disabled = phase != Phase.PlayerPhase.PLAY
 	discard_selected_button.disabled = phase != Phase.PlayerPhase.DISCARD
+	skill_token_ui.set_interaction_enabled(phase == Phase.PlayerPhase.PLAY)
 
 
 func _on_battle_over_screen_requested(text: String, _type) -> void:
@@ -139,3 +141,7 @@ func _phase_to_text(phase: int) -> String:
 			return "回合结束"
 		_:
 			return "阶段切换"
+
+
+func get_hand_ui() -> HandUI:
+	return hand_ui

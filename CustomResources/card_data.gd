@@ -3,19 +3,34 @@ extends Resource
 
 # =========================================================
 # 卡牌数据（对标教程 custom_resources/card.gd 的写法）
-# MVP 先用于 UI 可视化与抽/弃牌流转
+# Demo 0.3 Phase 1：扩展为完整的卡牌模板
 # =========================================================
 
 enum Suit {SPADE, HEART, CLUB, DIAMOND}
 
+enum CardType {
+	NORMAL,
+	PASSIVE_HOLD,
+	PASSIVE_TRIGGER,
+	ACTIVE,
+	JOKER,
+}
+
 @export_group("Card Attributes")
 @export var id: String
 @export var suit: Suit
-@export_range(1, 13) var rank := 1
-@export var cost := 0
+@export_range(1, 13) var rank: int = 1
+@export var cost: int = 0
+@export var card_type: CardType = CardType.NORMAL
 
 @export_group("Card Visuals")
 @export var display_name: String
+@export_multiline var description: String
+@export var art: Texture2D
+
+@export_group("Card Tags")
+@export var tags: PackedStringArray = PackedStringArray()
+@export var special_skill_id: String = ""
 
 
 func get_suit_symbol() -> String:
@@ -48,3 +63,23 @@ func get_rank_text() -> String:
 
 func get_short_text() -> String:
 	return "%s%s" % [get_suit_symbol(), get_rank_text()]
+
+
+func is_normal() -> bool:
+	return card_type == CardType.NORMAL
+
+
+func is_jqk() -> bool:
+	return card_type in [
+		CardType.PASSIVE_HOLD,
+		CardType.PASSIVE_TRIGGER,
+		CardType.ACTIVE,
+	]
+
+
+func is_joker() -> bool:
+	return card_type == CardType.JOKER
+
+
+func is_face_card() -> bool:
+	return rank >= 11 and rank <= 13

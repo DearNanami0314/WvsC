@@ -48,6 +48,7 @@ func _ready() -> void:
 	Events.phase_changed.connect(_on_phase_changed)
 	# 连接“打出选中牌组”请求
 	Events.play_cards_requested.connect(_on_play_cards_requested)
+	Events.skill_cast_requested.connect(_on_skill_cast_requested)
 	# 连接“弃置选中牌组”请求
 	Events.discard_cards_requested.connect(_on_discard_cards_requested)
 	# 连接“强制弃牌”请求（如受伤）
@@ -139,31 +140,52 @@ func play_card(card) -> bool:
 
 # 打出当前选中的牌组（Day3）
 func _on_play_cards_requested(cards: Array) -> void:
+	request_skill_cast(cards)
+
+
+func _on_skill_cast_requested(cards: Array, target_context: Dictionary) -> void:
+	request_skill_cast(cards, target_context)
+
+
+func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 	if current_phase != Phase.PlayerPhase.PLAY:
 		print("[PlayerController] 当前不在出牌阶段")
-		return
+		return false
 
 	if cards.is_empty():
-		return
+		return false
 
 	var pattern_type: int = pattern_engine.detect(cards)
 	if pattern_type == PatternTypes.Type.INVALID:
 		print("[PlayerController] 非法牌型，无法打出")
-		return
+		return false
+
+	var skill_data: SkillData = skill_resolver.get_skill_for_pattern(pattern_type)
+	if not _has_required_target(skill_data, target_context):
+		print("[PlayerController] 当前技能缺少目标，无法结算: %s" % skill_data.skill_name)
+		return false
 
 	if pattern_type != PatternTypes.Type.SINGLE:
 		if non_single_used_this_turn:
 			print("[PlayerController] 本回合非单张牌型已使用过一次")
-			return
+			return false
 		non_single_used_this_turn = true
 
-	# MVP：逐张打出（后续可按牌型统一结算）
-	skill_resolver.resolve_played_cards(cards, pattern_type)
+	# Demo 0.3：按“牌型 -> 技能 -> 效果”链路统一结算
+	var resolve_context = {
+		"source": "player_skill",
+		"player_controller": self,
+		"deck_manager": deck_manager,
+	}
+	for key in target_context.keys():
+		resolve_context[key] = target_context[key]
+	skill_resolver.resolve_played_cards(cards, pattern_type, resolve_context)
 
 	for c in cards:
 		play_card(c)
 
 	print("[PlayerController] 已打出 %d 张，牌型=%s" % [cards.size(), PatternTypes.to_text(pattern_type)])
+	return true
 
 
 func _on_discard_cards_requested(cards: Array) -> void:
@@ -213,3 +235,12 @@ func _on_player_forced_discard_requested(amount: int, reason: String) -> void:
 		% [requested, discard_count, hand_before, hand_after, reason]
 	)
 	Events.player_forced_discard_applied.emit(requested, discard_count, hand_before, hand_after, reason)
+
+
+func _has_required_target(skill_data: SkillData, target_context: Dictionary) -> bool:
+	var target_type := skill_data.get_target_type_key()
+	match target_type:
+		"single_enemy":
+			return target_context.get("enemy_target") != null
+		_:
+			return true

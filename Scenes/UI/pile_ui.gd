@@ -2,7 +2,7 @@ class_name PileUI
 extends Control
 
 const CARD_UI_SCENE := preload("res://Scenes/CardUI/card_ui.tscn")
-const CARD_VISUAL_SIZE := Vector2(23, 36)
+const CARD_VISUAL_SIZE := Vector2(115, 180)
 
 enum PileType {
 	DRAW,

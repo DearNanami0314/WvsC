@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dt6jlomhu2ga0"]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bky8b5a1npynq"]
 
 [ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" uid="uid://dy1p2kbjva3s3" path="res://CustomResources/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_configured"]
 
-[sub_resource type="Resource" id="EffectData_damage"]
-script = ExtResource("2_effect")
-amount = 6
-description = "对单个敌人造成 6 点伤害。"
+[sub_resource type="Resource" id="ConfiguredEffect_1"]
+script = ExtResource("2_configured")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 6
+}
 
 [resource]
 script = ExtResource("1_skill")
@@ -14,4 +16,4 @@ id = "three_great_bash"
 skill_name = "Great Bash"
 description = "三条默认技能：对单个敌人造成 6 点伤害。"
 pattern_type = 3
-effects = [SubResource("EffectData_damage")]
+effects = Array[ExtResource("2_configured")]([SubResource("ConfiguredEffect_1")])

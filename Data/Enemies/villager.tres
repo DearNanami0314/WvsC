@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "villager"
+enemy_name = "被侵蚀的村民"
+max_hp = 8
+base_damage = 2
+ai_attack_weight = 3
+ai_defend_weight = 1
+description = "曾经是普通村民，被古神低语侵蚀后变得疯狂。"

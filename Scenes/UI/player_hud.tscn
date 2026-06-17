@@ -11,12 +11,12 @@
 
 [sub_resource type="Theme" id="Theme_2xnho"]
 default_font = ExtResource("5_2xnho")
-default_font_size = 12
+default_font_size = 24
 
-[node name="PlayerHUD" type="CanvasLayer"]
+[node name="PlayerHUD" type="CanvasLayer" unique_id=96245151]
 script = ExtResource("1_hud")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1646847274]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,19 +26,19 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("5_mx1kb")
 
-[node name="DrawPileUI" parent="Root" instance=ExtResource("7_pile")]
+[node name="DrawPileUI" parent="Root" unique_id=498744447 instance=ExtResource("7_pile")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 8.0
+offset_left = 10.0
 offset_top = -36.0
-offset_right = 54.0
+offset_right = 56.0
 offset_bottom = 50.0
 grow_vertical = 2
 
-[node name="DiscardPileUI" parent="Root" instance=ExtResource("7_pile")]
+[node name="DiscardPileUI" parent="Root" unique_id=418194466 instance=ExtResource("7_pile")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
@@ -46,39 +46,37 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -54.0
-offset_top = -36.0
-offset_right = -8.0
-offset_bottom = 50.0
+offset_left = -161.0
+offset_top = 4.0
+offset_right = -115.0
+offset_bottom = 90.0
 grow_horizontal = 0
 grow_vertical = 2
 pile_type = 1
 
-[node name="HintArea" type="VBoxContainer" parent="Root"]
+[node name="HintArea" type="VBoxContainer" parent="Root" unique_id=586378552]
 layout_mode = 1
-mouse_filter = 2
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -100.0
-offset_top = -100.0
-offset_right = 100.0
-offset_bottom = -72.0
+offset_left = -99.0
+offset_top = -365.0
+offset_right = 117.0
+offset_bottom = -297.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 alignment = 1
 
-[node name="PatternHintUI" parent="Root/HintArea" instance=ExtResource("3_pattern")]
+[node name="PatternHintUI" parent="Root/HintArea" unique_id=211828687 instance=ExtResource("3_pattern")]
 layout_mode = 2
-mouse_filter = 2
 
-[node name="SkillHintUI" parent="Root/HintArea" instance=ExtResource("5_skill_hint")]
+[node name="SkillHintUI" parent="Root/HintArea" unique_id=1438846190 instance=ExtResource("5_skill_hint")]
 layout_mode = 2
-mouse_filter = 2
 
-[node name="SkillTokenUI" parent="Root" instance=ExtResource("6_skill_token")]
+[node name="SkillTokenUI" parent="Root" unique_id=350881208 instance=ExtResource("6_skill_token")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 7
@@ -86,48 +84,40 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 94.0
-offset_top = -72.0
-offset_right = 154.0
-offset_bottom = -50.0
+offset_left = 378.0
+offset_top = -271.0
+offset_right = 438.0
+offset_bottom = -243.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="ActionButtons" type="HBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.0
-offset_top = 5.5
-offset_right = 80.0
-offset_bottom = 30.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="ActionButtons" type="HBoxContainer" parent="Root" unique_id=1344151882]
+layout_mode = 0
+offset_left = 887.0
+offset_top = 670.0
+offset_right = 1071.0
+offset_bottom = 711.0
 theme = SubResource("Theme_2xnho")
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PlayCardsButton" type="Button" parent="Root/ActionButtons"]
+[node name="PlayCardsButton" type="Button" parent="Root/ActionButtons" unique_id=130462599]
 unique_name_in_owner = true
 layout_mode = 2
 text = "打出"
 
-[node name="EndPlayPhaseButton" type="Button" parent="Root/ActionButtons"]
+[node name="EndPlayPhaseButton" type="Button" parent="Root/ActionButtons" unique_id=1064337968]
 unique_name_in_owner = true
 layout_mode = 2
 text = "结束"
 
-[node name="DiscardSelectedButton" type="Button" parent="Root/ActionButtons"]
+[node name="DiscardSelectedButton" type="Button" parent="Root/ActionButtons" unique_id=2055720553]
 unique_name_in_owner = true
 layout_mode = 2
 text = "弃置"
 
-[node name="SubtitleLabel" type="Label" parent="Root"]
+[node name="SubtitleLabel" type="Label" parent="Root" unique_id=1699628203]
 unique_name_in_owner = true
-mouse_filter = 2
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -144,23 +134,15 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 28
 text = "阶段字幕"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HandUI" parent="Root" instance=ExtResource("2_hand")]
+[node name="HandUI" parent="Root" unique_id=1469850224 instance=ExtResource("2_hand")]
 unique_name_in_owner = true
 layout_mode = 1
-mouse_filter = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -122.0
-offset_top = -45.0
-offset_right = 118.0
-offset_bottom = -9.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = -118.0
+offset_top = -183.0
+offset_right = 122.0
+offset_bottom = -3.0

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_config"]
+
+[sub_resource type="Resource" id="ReflectDamage"]
+script = ExtResource("3_config")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="ThornsTrigger"]
+script = ExtResource("2_trigger")
+trigger_type = 1
+event_name = ""
+signal_name = "damage_dealt"
+effects = Array[ExtResource("3_config")]([SubResource("ReflectDamage")])
+
+[resource]
+script = ExtResource("1_data")
+id = "thorns"
+status_name = "荆棘"
+description = "受到伤害时，每层对伤害来源反弹 1 点伤害。"
+max_stacks = 5
+default_duration = 3
+stack_behavior = 0
+triggers = Array[ExtResource("2_trigger")]([SubResource("ThornsTrigger")])

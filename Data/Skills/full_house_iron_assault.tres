@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://b134fvr3lj7px"]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://be813s55kd2pl"]
 
 [ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" uid="uid://dy1p2kbjva3s3" path="res://CustomResources/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_configured"]
 
-[sub_resource type="Resource" id="EffectData_damage"]
-script = ExtResource("2_effect")
-amount = 12
-description = "对单个敌人造成 12 点伤害。"
+[sub_resource type="Resource" id="ConfiguredEffect_1"]
+script = ExtResource("2_configured")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 12
+}
 
 [resource]
 script = ExtResource("1_skill")
@@ -14,4 +16,4 @@ id = "full_house_iron_assault"
 skill_name = "Iron Assault"
 description = "葫芦默认技能：对单个敌人造成 12 点伤害。"
 pattern_type = 6
-effects = [SubResource("EffectData_damage")]
+effects = Array[ExtResource("2_configured")]([SubResource("ConfiguredEffect_1")])

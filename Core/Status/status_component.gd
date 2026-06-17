@@ -1,0 +1,377 @@
+class_name StatusComponent
+extends Node
+
+# =========================================================
+# 状态组件 (Demo 0.7)
+# 职责：挂载在角色/怪物节点下，管理所有 Status 的施加、触发、移除
+# 约定：
+#   - PERIODIC 触发器由自身监听 Events 信号驱动
+#   - REACTIVE 触发器预连接已知信号，触发时遍历匹配
+#   - MANUAL 触发器由外部通过 trigger_manual() 调用
+#   - Duration 倒计时在 turn_ended 时自动 tick
+# =========================================================
+
+const PhaseScript := preload("res://Core/Turn/phase.gd")
+
+# -------------------------
+# 运行时变量
+# -------------------------
+var _statuses: Array[Status] = []
+var _periodic_registry: Dictionary = {}  # event_name -> Array[{status, trigger}]
+var _manual_registry: Dictionary = {}    # trigger_id -> {status, trigger}
+var _reactive_registry: Dictionary = {}  # signal_name -> Array[{status, trigger}]
+
+var effect_stack: EffectStack
+var owner_side: int = Phase.Side.PLAYER
+
+# 注入引用（供效果执行时使用）
+var _player_controller: Node
+var _deck_manager: Node
+
+
+# =========================================================
+# 生命周期
+# =========================================================
+
+func _ready() -> void:
+	# PERIODIC 驱动：监听回合/阶段信号
+	Events.turn_started.connect(_on_turn_started)
+	Events.turn_ended.connect(_on_turn_ended)
+	Events.phase_changed.connect(_on_phase_changed)
+
+	# REACTIVE 驱动：预连接已知信号
+	Events.damage_dealt.connect(_on_damage_dealt)
+	Events.heal_applied.connect(_on_heal_applied)
+	Events.cards_drawn.connect(_on_cards_drawn)
+
+
+# =========================================================
+# 依赖注入
+# =========================================================
+
+func setup(stack: EffectStack, player_ctrl: Node, deck_mgr: Node, side: int) -> void:
+	effect_stack = stack
+	_player_controller = player_ctrl
+	_deck_manager = deck_mgr
+	owner_side = side
+
+
+# =========================================================
+# 施加状态
+# =========================================================
+
+func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null) -> void:
+	if status_data == null:
+		return
+
+	var existing: Status = _find_status(status_data.id)
+
+	if existing != null:
+		# 已有该状态 → 按 StackBehavior 处理
+		if status_data.stack_behavior == StatusData.StackBehavior.STACK:
+			existing.current_stacks = mini(existing.current_stacks + stacks, status_data.max_stacks)
+		# REFRESH: 层数不变
+		existing.remaining_duration = maxi(existing.remaining_duration, status_data.default_duration)
+		print("[StatusComponent] 刷新状态: %s, stacks=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.remaining_duration])
+		return
+
+	# 新状态
+	var status := status_data.create_instance(stacks)
+	_statuses.append(status)
+
+	# 注册触发器
+	for trigger: StatusTrigger in status_data.triggers:
+		match trigger.trigger_type:
+			StatusTrigger.TriggerType.PERIODIC:
+				_register_periodic(status, trigger)
+			StatusTrigger.TriggerType.REACTIVE:
+				_register_reactive(status, trigger)
+			StatusTrigger.TriggerType.MANUAL:
+				_register_manual(status, trigger)
+
+	# 执行施加效果
+	var context := _build_effect_context(status, source)
+	_push_effects(status_data.on_apply_effects, context)
+
+	print("[StatusComponent] 施加状态: %s, stacks=%d/%d, duration=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, status.remaining_duration])
+	Events.append_battle_log("施加 %s (%d 层)" % [status_data.status_name, status.current_stacks])
+
+
+# =========================================================
+# 移除状态
+# =========================================================
+
+func get_status_stacks(status_id: String) -> int:
+	var st := _find_status(status_id)
+	return st.current_stacks if st else 0
+
+
+func remove_status(status: Status) -> void:
+	if status == null:
+		return
+
+	# 清理注册表
+	_cleanup_periodic(status)
+	_cleanup_reactive(status)
+	_cleanup_manual(status)
+
+	# 执行移除效果
+	var context := _build_effect_context(status)
+	_push_effects(status.data.on_remove_effects, context)
+
+	print("[StatusComponent] 移除状态: %s" % status.data.status_name)
+	Events.append_battle_log("%s 已移除" % status.data.status_name)
+	_statuses.erase(status)
+
+
+# =========================================================
+# PERIODIC 触发
+# =========================================================
+
+func _on_periodic_event(event_name: String) -> void:
+	if effect_stack == null:
+		return
+
+	var entries: Array = _periodic_registry.get(event_name, [])
+	if entries.is_empty():
+		return
+
+	for entry in entries:
+		var st: Status = entry.status
+		var trigger: StatusTrigger = entry.trigger
+		if st.current_stacks < trigger.min_stacks:
+			continue
+
+		var context := _build_effect_context(st)
+		# PERIODIC 触发器按层数重复效果
+		_push_effects(trigger.effects, context, st.current_stacks)
+
+	if effect_stack.is_empty():
+		return
+
+	# 入口点调用 resolve_all() — 支持连锁
+	effect_stack.resolve_all()
+
+
+# =========================================================
+# MANUAL 触发
+# =========================================================
+
+func trigger_manual(trigger_id: String) -> bool:
+	var entry: Dictionary = _manual_registry.get(trigger_id, {})
+	if entry.is_empty():
+		return false
+
+	var st: Status = entry.status
+	var trigger: StatusTrigger = entry.trigger
+
+	if st.current_stacks < trigger.min_stacks:
+		return false
+
+	var context := _build_effect_context(st)
+	_push_effects(trigger.effects, context, st.current_stacks)
+
+	_cleanup_manual(st)
+	_statuses.erase(st)
+	_cleanup_periodic(st)
+	_cleanup_reactive(st)
+
+	Events.append_battle_log("手动触发: %s.%s" % [st.data.status_name, trigger_id])
+
+	if effect_stack != null:
+		effect_stack.resolve_all()
+	return true
+
+
+# =========================================================
+# Duration 倒计时
+# =========================================================
+
+func _tick_durations() -> void:
+	var to_remove: Array[Status] = []
+
+	for status in _statuses:
+		if status.remaining_duration > 0:
+			status.remaining_duration -= 1
+		if status.remaining_duration == 0 and status.data.default_duration > 0:
+			to_remove.append(status)
+
+	for status in to_remove:
+		remove_status(status)
+
+
+# =========================================================
+# 信号回调 — PERIODIC 驱动
+# =========================================================
+
+func _on_turn_started(side: int) -> void:
+	if side != owner_side:
+		return
+	_on_periodic_event("turn_start")
+
+
+func _on_turn_ended(side: int) -> void:
+	if side != owner_side:
+		return
+	_tick_durations()
+
+
+func _on_phase_changed(phase: int) -> void:
+	# 只处理己方阶段
+	# 通过 phase 值映射为事件名
+	var phase_name := _phase_to_event_name(phase)
+	if phase_name.is_empty():
+		return
+	_on_periodic_event(phase_name)
+
+
+# =========================================================
+# 信号回调 — REACTIVE 驱动（预连接）
+# =========================================================
+
+func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int) -> void:
+	_dispatch_reactive("damage_dealt", {"source": source, "target": target, "amount": amount, "final_amount": final_amount})
+
+
+func _on_heal_applied(amount: int, actual: int) -> void:
+	_dispatch_reactive("heal_applied", {"amount": amount, "actual": actual})
+
+
+func _on_cards_drawn(count: int) -> void:
+	_dispatch_reactive("cards_drawn", {"count": count})
+
+
+# =========================================================
+# 内部实现
+# =========================================================
+
+func _find_status(id: String) -> Status:
+	for status in _statuses:
+		if status.data.id == id:
+			return status
+	return null
+
+
+func _register_periodic(status: Status, trigger: StatusTrigger) -> void:
+	var event := trigger.event_name
+	if event.is_empty():
+		return
+
+	if not _periodic_registry.has(event):
+		_periodic_registry[event] = []
+	_periodic_registry[event].append({"status": status, "trigger": trigger})
+
+
+func _register_reactive(status: Status, trigger: StatusTrigger) -> void:
+	var sig := trigger.signal_name
+	if sig.is_empty():
+		return
+
+	if not _reactive_registry.has(sig):
+		_reactive_registry[sig] = []
+	_reactive_registry[sig].append({"status": status, "trigger": trigger})
+
+
+func _register_manual(status: Status, trigger: StatusTrigger) -> void:
+	var tid := trigger.trigger_id
+	if tid.is_empty():
+		return
+	_manual_registry[tid] = {"status": status, "trigger": trigger}
+
+
+func _cleanup_periodic(status: Status) -> void:
+	for event in _periodic_registry.keys():
+		var entries: Array = _periodic_registry[event]
+		for i in range(entries.size() - 1, -1, -1):
+			if entries[i].status == status:
+				entries.remove_at(i)
+		if entries.is_empty():
+			_periodic_registry.erase(event)
+
+
+func _cleanup_reactive(status: Status) -> void:
+	for sig in _reactive_registry.keys():
+		var entries: Array = _reactive_registry[sig]
+		for i in range(entries.size() - 1, -1, -1):
+			if entries[i].status == status:
+				entries.remove_at(i)
+		if entries.is_empty():
+			_reactive_registry.erase(sig)
+
+
+func _cleanup_manual(status: Status) -> void:
+	for tid in _manual_registry.keys():
+		var entry: Dictionary = _manual_registry[tid]
+		if entry.status == status:
+			_manual_registry.erase(tid)
+			break
+
+
+func _dispatch_reactive(signal_name: String, signal_args: Dictionary) -> void:
+	var entries: Array = _reactive_registry.get(signal_name, [])
+	if entries.is_empty():
+		return
+
+	for entry in entries:
+		var st: Status = entry.status
+		var trigger: StatusTrigger = entry.trigger
+		if st.current_stacks < trigger.min_stacks:
+			continue
+
+		var context := _build_effect_context(st)
+		# 合并信号参数到上下文
+		for key in signal_args:
+			context[key] = signal_args[key]
+
+		_push_effects(trigger.effects, context)
+
+
+## 将 ConfiguredEffect 列表转为 BaseEffect 实例并逆序压入栈
+## repeat_count: 重复次数（PERIODIC 触发器传入 stacks 数，on_apply 传入 1）
+func _push_effects(configs: Array[ConfiguredEffect], context: Dictionary, repeat_count: int = 1) -> void:
+	if effect_stack == null:
+		return
+
+	var effects: Array[BaseEffect] = []
+	for config: ConfiguredEffect in configs:
+		if config == null or config.effect_script_path.is_empty():
+			continue
+		var effect_script = load(config.effect_script_path)
+		if effect_script == null:
+			continue
+		for _rep in range(repeat_count):
+			var effect: BaseEffect = effect_script.new()
+			effect.setup(config.params)
+			effects.append(effect)
+
+	# 逆序压入（和 SkillResolver 一致）
+	for i in range(effects.size() - 1, -1, -1):
+		effect_stack.push(effects[i], context)
+
+
+func _build_effect_context(status: Status, source_override: Node = null) -> Dictionary:
+	var ctx := {
+		"source": source_override if source_override else "status:%s" % status.data.id,
+		"status_data": status.data,
+		"status_stacks": status.current_stacks,
+		"player_controller": _player_controller,
+		"deck_manager": _deck_manager,
+		"targets": ["player"],  # 默认目标为玩家自身
+	}
+	return ctx
+
+
+func _phase_to_event_name(phase: int) -> String:
+	match phase:
+		Phase.PlayerPhase.TURN_START:
+			return "turn_start"
+		Phase.PlayerPhase.DRAW:
+			return "draw_phase"
+		Phase.PlayerPhase.PLAY:
+			return "play_phase"
+		Phase.PlayerPhase.DISCARD:
+			return "discard_phase"
+		Phase.PlayerPhase.TURN_END:
+			return "turn_end"
+		_:
+			return ""

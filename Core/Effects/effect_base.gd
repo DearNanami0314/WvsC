@@ -1,17 +1,19 @@
-class_name EffectBase
+class_name BaseEffect
 extends RefCounted
 
 # =========================================================
-# 效果基类（Demo 0.3 Phase 2）
+# 效果基类 (Demo 0.6)
 # 职责：定义所有效果的统一执行接口与通用辅助方法
-# 约定：targets 为目标数组，context 为上下文字典
+# 约定：
+#   - setup(params)  接收静态配置（来自 ConfiguredEffect.params）
+#   - execute(context) 接收运行时上下文（targets, caster, deck_manager 等）
+#   - 效果不直接修改世界状态，通过 BattleAPI 委托
 # =========================================================
-
 
 # -------------------------
 # 运行时变量
 # -------------------------
-var amount: int = 0
+var params: Dictionary = {}
 var sound: AudioStream
 
 
@@ -19,8 +21,12 @@ var sound: AudioStream
 # 公开接口
 # =========================================================
 
-func execute(_targets: Array, _context: Dictionary = {}) -> void:
-	push_warning("[EffectBase] execute() should be overridden by subclass")
+func setup(p: Dictionary) -> void:
+	params = p.duplicate()
+
+
+func execute(_context: Dictionary) -> void:
+	push_warning("[BaseEffect] execute() should be overridden by subclass")
 
 
 # =========================================================
@@ -28,14 +34,13 @@ func execute(_targets: Array, _context: Dictionary = {}) -> void:
 # =========================================================
 
 func _append_log(message: String) -> void:
-	var events_bus = _get_events_bus()
-	if events_bus and events_bus.has_method("append_battle_log"):
+	var events_bus: Node = _get_events_bus()
+	if events_bus != null and events_bus.has_method("append_battle_log"):
 		events_bus.append_battle_log(message)
 
 
 func _get_source_label(context: Dictionary) -> String:
-	var source = context.get("source", "effect")
-	return str(source)
+	return str(context.get("source", "effect"))
 
 
 func _get_player_controller(context: Dictionary):
@@ -46,12 +51,12 @@ func _get_deck_manager(context: Dictionary):
 	return context.get("deck_manager")
 
 
-func _get_events_bus():
-	var main_loop = Engine.get_main_loop()
+func _get_events_bus() -> Node:
+	var main_loop := Engine.get_main_loop()
 	if main_loop == null:
 		return null
 
-	var root = main_loop.get("root")
+	var root: Node = main_loop.get("root") as Node
 	if root == null:
 		return null
 

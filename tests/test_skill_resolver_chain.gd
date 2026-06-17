@@ -3,15 +3,33 @@ extends SceneTree
 const SkillResolverScript := preload("res://Core/Resolver/skill_resolver.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
 const CardDataScript := preload("res://CustomResources/card_data.gd")
+const BattleAPIScript := preload("res://Global/battle_api.gd")
+const EventsScript := preload("res://Global/events.gd")
+
+
+# SceneTree 脚本模式下 autoload 不会自动加载，需手动注册为引擎单例
+# 这样脚本里的全局名 Events / BattleAPI 才能正确解析
+func _setup_autoloads() -> void:
+	if not Engine.has_singleton("Events"):
+		var events = EventsScript.new()
+		events.name = "Events"
+		root.add_child(events)
+		Engine.register_singleton("Events", events)
+	if not Engine.has_singleton("BattleAPI"):
+		var battle_api = BattleAPIScript.new()
+		battle_api.name = "BattleAPI"
+		root.add_child(battle_api)
+		Engine.register_singleton("BattleAPI", battle_api)
 
 
 func _init() -> void:
 	print("[test_skill_resolver_chain] ====== 开始 ======")
+	_setup_autoloads()
 
 	var resolver = SkillResolverScript.new()
 	var failures = 0
 
-	var preview_skill: SkillData = resolver.get_skill_for_pattern(PatternTypesScript.Type.STRAIGHT)
+	var preview_skill: Skill = resolver.get_skill_for_pattern(PatternTypesScript.Type.STRAIGHT)
 	failures += _assert_text("预览 API 返回顺子技能名", preview_skill.skill_name, "Storm Blade")
 
 	var single_result: Array = resolver.resolve_played_cards([

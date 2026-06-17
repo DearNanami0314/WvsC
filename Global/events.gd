@@ -49,13 +49,6 @@ signal hand_changed(cards: Array)
 # 玩家点击“结束回合”
 signal player_turn_ended
 # 玩家受到伤害（用于红闪、音效等表现）
-signal player_hit
-# 请求对玩家施加伤害（参数：伤害值，来源标签）
-signal player_damage_requested(amount: int, source: String)
-# 请求玩家强制弃牌（参数：数量，原因标签）
-signal player_forced_discard_requested(amount: int, reason: String)
-# 玩家强制弃牌已结算（参数：请求值，实际值，前后手牌，原因）
-signal player_forced_discard_applied(requested: int, discarded: int, hand_before: int, hand_after: int, reason: String)
 # 玩家死亡
 signal player_died
 
@@ -79,6 +72,8 @@ signal enemy_intent_changed(action: String, value: int)
 signal enemy_action_completed(enemy)
 # 敌方整回合执行完成
 signal enemy_turn_ended
+# 敌方死亡（参数：死亡来源标签）
+signal enemy_died
 # -------------------------
 # 回合与阶段相关
 # -------------------------
@@ -98,6 +93,20 @@ signal phase_advance_requested
 # text: 显示文案，如 "Victorious!" / "Game Over!"
 # type: 面板类型（胜利/失败）
 signal battle_over_screen_requested(text: String, type)
+
+# -------------------------
+# BattleAPI 委托信号 (Demo 0.6)
+# -------------------------
+# 伤害已被结算（source: 伤害来源, target: 目标标识, amount: 原始值, final: 最终值）
+signal damage_dealt(source: String, target: String, amount: int, final_amount: int)
+# 治疗已被结算（amount: 请求值, actual: 实际生效值）
+signal heal_applied(amount: int, actual: int)
+# 护甲已被添加（target: 目标, amount: 数量）
+signal block_added(target: String, amount: int)
+# 护甲已被削弱（target: 目标, amount: 数量）
+signal block_stripped(target: String, amount: int)
+# 额外抽牌已执行（count: 张数）
+signal cards_drawn(count: int)
 
 # -------------------------
 # 日志相关

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_config"]
+
+[sub_resource type="Resource" id="ConsumeDamage"]
+script = ExtResource("3_config")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 3
+}
+
+[sub_resource type="Resource" id="BerserkTrigger"]
+script = ExtResource("2_trigger")
+trigger_type = 2
+event_name = ""
+signal_name = ""
+trigger_id = "consume"
+effects = Array[ExtResource("3_config")]([SubResource("ConsumeDamage")])
+
+[resource]
+script = ExtResource("1_data")
+id = "berserk"
+status_name = "狂暴"
+description = "手动触发（consume）：消耗所有层数，每层造成 3 点伤害。"
+max_stacks = 5
+default_duration = 0
+stack_behavior = 0
+triggers = Array[ExtResource("2_trigger")]([SubResource("BerserkTrigger")])

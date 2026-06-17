@@ -19,6 +19,7 @@ corner_radius_bottom_left = 4
 
 [node name="EnemyUI" type="Node2D" unique_id=470125292]
 position = Vector2(140, 60)
+scale = Vector2(5, 5)
 script = ExtResource("1_script")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1597348911]

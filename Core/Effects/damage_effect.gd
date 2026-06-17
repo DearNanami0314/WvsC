@@ -2,31 +2,53 @@ class_name DamageEffect
 extends "res://Core/Effects/effect_base.gd"
 
 # =========================================================
-# 伤害效果
-# 职责：对目标造成伤害
-# 当前兼容：
-#   1. target 有 take_damage() 方法
-#   2. target == "player" 时，转发到 Events.player_damage_requested
+# 伤害效果 (Demo 0.9)
+# 职责：内部计算修正值后，通过 BattleAPI.deal_damage() 造成伤害
+# 修正阶段：
+#   1. caster StatusComponent → Strength 等增伤状态
+#   2. target StatusComponent → Vulnerable 等易伤状态
 # =========================================================
 
+const VULNERABLE_MULTIPLIER := 1.5
 
-func execute(targets: Array, context: Dictionary = {}) -> void:
-	var source = _get_source_label(context)
-	var applied = 0
+
+func execute(context: Dictionary) -> void:
+	var amount: int = int(params.get("amount", 0))
+	var targets: Array = context.get("targets", [])
+	var source := _get_source_label(context)
+	var damage_type := str(params.get("damage_type", "physical"))
+	var source_node: Node = context.get("source_node") as Node
+	var applied := 0
 
 	for target in targets:
-		if target == null:
+		if not (target is Node):
 			continue
 
-		if target is String and str(target) == "player":
-			var events_bus = _get_events_bus()
-			if events_bus:
-				events_bus.player_damage_requested.emit(amount, source)
-			applied += 1
-			continue
-
-		if target is Object and target.has_method("take_damage"):
-			target.take_damage(amount)
-			applied += 1
+		var final_dmg := _calc_final_damage(amount, source_node, target as Node)
+		BattleAPI.deal_damage(source, target as Node, final_dmg, damage_type)
+		applied += 1
 
 	_append_log("伤害效果：amount=%d, applied=%d, source=%s" % [amount, applied, source])
+
+
+func _calc_final_damage(base: int, source_node: Node, target_node: Node) -> int:
+	var dmg := base
+
+	# 施法者修正（Strength: 每层 +1 伤害）
+	if source_node:
+		var src_sc := _find_component(source_node, "StatusComponent")
+		if src_sc and src_sc.has_method("get_status_stacks"):
+			dmg += src_sc.get_status_stacks("strength")
+
+	# 目标修正（Vulnerable: 伤害 ×1.5）
+	if target_node:
+		var tgt_sc := _find_component(target_node, "StatusComponent")
+		if tgt_sc and tgt_sc.has_method("get_status_stacks"):
+			if tgt_sc.get_status_stacks("vulnerable") > 0:
+				dmg = ceili(float(dmg) * VULNERABLE_MULTIPLIER)
+
+	return maxi(dmg, 0)
+
+
+func _find_component(parent: Node, node_name: String) -> Node:
+	return parent.get_node_or_null(node_name)

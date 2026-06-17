@@ -12,4 +12,4 @@ script = ExtResource("2_controller")
 
 [node name="EnemyUI" parent="." unique_id=873506219 instance=ExtResource("3_display")]
 position = Vector2(373, 101)
-scale = Vector2(2, 2)
+scale = Vector2(8, 8)

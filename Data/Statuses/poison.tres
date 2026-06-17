@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_config"]
+
+[sub_resource type="Resource" id="PoisonDamage"]
+script = ExtResource("3_config")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="PoisonTrigger"]
+script = ExtResource("2_trigger")
+trigger_type = 0
+event_name = "turn_start"
+effects = Array[ExtResource("3_config")]([SubResource("PoisonDamage")])
+
+[resource]
+script = ExtResource("1_data")
+id = "poison"
+status_name = "中毒"
+description = "每回合开始时，每层造成 1 点伤害。"
+max_stacks = 10
+default_duration = 3
+stack_behavior = 1
+triggers = Array[ExtResource("2_trigger")]([SubResource("PoisonTrigger")])

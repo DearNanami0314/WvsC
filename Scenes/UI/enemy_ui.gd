@@ -2,59 +2,29 @@ class_name EnemyUI
 extends Node2D
 
 # =========================================================
-# 敌方单位显示（Demo 0.2 + P0 修复：改为信号驱动）
-# 职责：
-#   - 显示敌方立绘 / HP 条 / HP 数值
-#   - 监听 DefeatRule.enemy_hp_changed 信号刷新 UI
+# 敌方单位显示 (Demo 0.8)
+# 职责：显示敌方立绘 / HP 条 / HP 数值
+#       监听父节点的 EnemyLifeComponent.hp_changed 信号刷新 UI
 # =========================================================
 
-# -------------------------
-# @export 变量
-# -------------------------
-@export var defeat_rule: DefeatRule : set = set_defeat_rule
-
-# -------------------------
-# @onready 节点引用
-# -------------------------
 @onready var sprite: Sprite2D = $Sprite
 @onready var hp_bar: ProgressBar = $HPBar
 @onready var hp_label: Label = $HPLabel
 
 var _is_targeted: bool = false
+var _life: EnemyLifeComponent
 
-
-# =========================================================
-# 生命周期
-# =========================================================
 
 func _ready() -> void:
-	if defeat_rule:
-		_connect_signals()
-		_update_hp(defeat_rule.enemy_hp, defeat_rule.initial_enemy_hp)
-
-
-# =========================================================
-# Setter 方法
-# =========================================================
-
-func set_defeat_rule(value: DefeatRule) -> void:
-	if defeat_rule and defeat_rule.enemy_hp_changed.is_connected(_on_enemy_hp_changed):
-		defeat_rule.enemy_hp_changed.disconnect(_on_enemy_hp_changed)
-	
-	defeat_rule = value
-	
-	if is_node_ready() and defeat_rule:
-		_connect_signals()
-		_update_hp(defeat_rule.enemy_hp, defeat_rule.initial_enemy_hp)
-
-
-# =========================================================
-# 内部实现
-# =========================================================
-
-func _connect_signals() -> void:
-	if defeat_rule and not defeat_rule.enemy_hp_changed.is_connected(_on_enemy_hp_changed):
-		defeat_rule.enemy_hp_changed.connect(_on_enemy_hp_changed)
+	# 查找父节点或同级的 LifeComponent
+	var parent := get_parent()
+	if parent:
+		_life = parent.get_node_or_null("LifeComponent") as EnemyLifeComponent
+	if _life:
+		_life.hp_changed.connect(_on_hp_changed)
+		_update_hp(_life.current_hp, _life.max_hp)
+	else:
+		hp_label.text = "HP: ?"
 
 
 func _update_hp(current: int, maximum: int) -> void:
@@ -66,7 +36,6 @@ func _update_hp(current: int, maximum: int) -> void:
 func contains_global_point(point: Vector2) -> bool:
 	if sprite == null or sprite.texture == null:
 		return false
-
 	var local_point := sprite.to_local(point)
 	return sprite.get_rect().has_point(local_point)
 
@@ -74,17 +43,9 @@ func contains_global_point(point: Vector2) -> bool:
 func set_targeted(value: bool) -> void:
 	if _is_targeted == value:
 		return
-
 	_is_targeted = value
-	if _is_targeted:
-		sprite.modulate = Color(1.25, 1.25, 0.85, 1.0)
-	else:
-		sprite.modulate = Color(1, 1, 1, 1)
+	sprite.modulate = Color(1.25, 1.25, 0.85, 1.0) if _is_targeted else Color(1, 1, 1, 1)
 
 
-# =========================================================
-# 信号回调
-# =========================================================
-
-func _on_enemy_hp_changed(current: int, maximum: int) -> void:
-	_update_hp(current, maximum)
+func _on_hp_changed(current: int, _max_hp: int) -> void:
+	_update_hp(current, _life.max_hp)

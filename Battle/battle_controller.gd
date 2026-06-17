@@ -1,8 +1,13 @@
 class_name BattleController
 extends Node2D
 
-const DAMAGE_RULE_SCRIPT := preload("res://Core/Rules/damage_rule.gd")
 const DEFEAT_RULE_SCRIPT := preload("res://Core/Rules/defeat_rule.gd")
+const BLOODLUST_CHARM_SCRIPT := preload("res://Battle/relics/bloodlust_charm.gd")
+const STATUS_COMPONENT_SCRIPT := preload("res://Core/Status/status_component.gd")
+const PLAYER_LIFE_SCRIPT := preload("res://Core/Components/player_life_component.gd")
+const ENEMY_LIFE_SCRIPT := preload("res://Core/Components/enemy_life_component.gd")
+const BLOCK_COMPONENT_SCRIPT := preload("res://Core/Components/block_component.gd")
+const ENEMY_DATA_SCRIPT := preload("res://Data/Enemies/villager.tres")
 
 # =========================================================
 # 战斗总编排（对标教程 battle.gd）
@@ -16,14 +21,8 @@ var is_battle_over := false
 
 
 func _ready() -> void:
-	var damage_rule := DAMAGE_RULE_SCRIPT.new()
-	add_child(damage_rule)
 	defeat_rule = DEFEAT_RULE_SCRIPT.new()
 	add_child(defeat_rule)
-
-	var enemy = $BattlefieldLayer/Enemy
-	if enemy:
-		enemy.set_defeat_rule(defeat_rule)
 
 	Events.turn_ended.connect(_on_turn_ended)
 	Events.enemy_turn_ended.connect(_on_enemy_turn_ended)
@@ -31,6 +30,9 @@ func _ready() -> void:
 	Events.phase_advance_requested.connect(_on_phase_advance_requested)
 	Events.draw_failed.connect(_on_draw_failed)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
+
+	# Demo 0.6: 初始化被动遗物
+	_init_relics()
 
 	start_battle()
 
@@ -56,6 +58,58 @@ func start_battle() -> void:
 	player_controller.init_deck(test_deck)
 
 	turn_manager.start_player_turn()
+
+
+func _init_relics() -> void:
+	# 注入依赖到 BattleAPI
+	BattleAPI.register_player_controller(player_controller)
+	BattleAPI.register_deck_manager(player_controller.deck_manager)
+
+	var stack := player_controller.get_effect_stack()
+
+	# 初始化玩家组件 (Life + Block + Status)
+	var pl: PlayerLifeComponent = PLAYER_LIFE_SCRIPT.new()
+	pl.name = "LifeComponent"
+	player_controller.add_child(pl)
+	pl.setup(player_controller.hand_manager, player_controller.deck_manager, stack)
+
+	var pb := BLOCK_COMPONENT_SCRIPT.new()
+	pb.name = "BlockComponent"
+	player_controller.add_child(pb)
+
+	var psc := STATUS_COMPONENT_SCRIPT.new()
+	psc.name = "StatusComponent"
+	player_controller.add_child(psc)
+	psc.setup(stack, player_controller, player_controller.deck_manager, Phase.Side.PLAYER)
+
+	# 初始化敌方组件 (Life + Block + Status)
+	var enemy_data: EnemyData = ENEMY_DATA_SCRIPT
+	var enemy = $BattlefieldLayer/Enemy
+	if enemy:
+		var el: EnemyLifeComponent = ENEMY_LIFE_SCRIPT.new()
+		el.name = "LifeComponent"
+		el.max_hp = enemy_data.max_hp
+		enemy.add_child(el)
+
+		var eb := BLOCK_COMPONENT_SCRIPT.new()
+		eb.name = "BlockComponent"
+		enemy.add_child(eb)
+
+		var esc := STATUS_COMPONENT_SCRIPT.new()
+		esc.name = "StatusComponent"
+		enemy.add_child(esc)
+		esc.setup(stack, player_controller, player_controller.deck_manager, Phase.Side.ENEMY)
+
+	# 传递 EnemyData 给 EnemyController
+	if has_node("EnemyController"):
+		($EnemyController as EnemyController).setup(enemy_data)
+
+	# 初始化遗物
+	var charm := BLOODLUST_CHARM_SCRIPT.new()
+	add_child(charm)
+	charm.setup(stack)
+
+	print("[BattleController] 生命/护甲/状态组件 + 遗物 初始化完成")
 
 
 func _on_player_turn_ended() -> void:

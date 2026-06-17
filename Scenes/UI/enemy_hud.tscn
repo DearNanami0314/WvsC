@@ -7,7 +7,7 @@
 
 [sub_resource type="Theme" id="Theme_gbe45"]
 default_font = ExtResource("4_sfi0w")
-default_font_size = 10
+default_font_size = 24
 Panel/styles/panel = null
 
 [node name="EnemyHUD" type="CanvasLayer" unique_id=1273661193]

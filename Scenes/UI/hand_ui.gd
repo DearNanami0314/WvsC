@@ -109,10 +109,10 @@ func _emit_skill_preview(pattern_type: int) -> void:
 		Events.skill_preview_updated.emit(pattern_type, "", "none", [])
 		return
 
-	var skill_data: SkillData = skill_resolver.get_skill_for_pattern(pattern_type)
+	var skill: Skill = skill_resolver.get_skill_for_pattern(pattern_type)
 	Events.skill_preview_updated.emit(
 		pattern_type,
-		skill_data.skill_name,
-		skill_data.get_target_type_key(),
+		skill.skill_name,
+		skill.get_target_type_key(),
 		selected_cards.duplicate(),
 	)

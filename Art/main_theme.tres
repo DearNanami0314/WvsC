@@ -4,5 +4,5 @@
 
 [resource]
 default_font = ExtResource("3_slnq3")
-default_font_size = 10
+default_font_size = 20
 Panel/styles/panel = null

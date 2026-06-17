@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://c5ynksbf3dslv" path="res://Battle/battle_controller.gd" id="1_battle"]
 [ext_resource type="Script" uid="uid://b1ow2teqplvyo" path="res://Core/Turn/turn_manager.gd" id="2_turn"]
 [ext_resource type="Script" uid="uid://thifjymlguaa" path="res://Battle/player_controller.gd" id="3_player"]
-[ext_resource type="Texture2D" uid="uid://cdsej6fo3wnxi" path="res://Art/UI/background.jpg" id="4_bg"]
+[ext_resource type="Texture2D" uid="uid://nqja4ca20jxd" path="res://Art/UI/new_bakground.png" id="4_bg"]
 [ext_resource type="PackedScene" uid="uid://dmb75o5nenjg5" path="res://Battle/enemy.tscn" id="5_enemy"]
 [ext_resource type="PackedScene" uid="uid://cs6wree80qre1" path="res://Scenes/UI/player_hud.tscn" id="6_player_hud"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/enemy_hud.tscn" id="7_enemy_hud"]
+[ext_resource type="PackedScene" uid="uid://buv35a6fb2jfl" path="res://Scenes/UI/enemy_hud.tscn" id="7_enemy_hud"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="8_system_hud"]
 [ext_resource type="PackedScene" uid="uid://drogstguabolo" path="res://Scenes/UI/log.tscn" id="9_log"]
 
@@ -21,10 +21,10 @@ centered = false
 
 [node name="PlayerCharacter" type="Node2D" parent="BattlefieldLayer" unique_id=461793249]
 
-[node name="Enemy" parent="BattlefieldLayer" unique_id=1827590552 instance=ExtResource("5_enemy")]
-position = Vector2(-139, -46)
-
 [node name="EffectsContainer" type="Node2D" parent="BattlefieldLayer" unique_id=458393121]
+
+[node name="Enemy" parent="BattlefieldLayer" unique_id=1827590552 instance=ExtResource("5_enemy")]
+position = Vector2(1046, 432)
 
 [node name="PlayerHUD" parent="." unique_id=1075620541 instance=ExtResource("6_player_hud")]
 

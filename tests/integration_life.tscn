@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://clife0000001"]
+
+[ext_resource type="Script" path="res://tests/integration_life.gd" id="1_test"]
+
+[node name="IntegrationLife" type="Node"]
+script = ExtResource("1_test")

@@ -51,8 +51,6 @@ func _ready() -> void:
 	Events.skill_cast_requested.connect(_on_skill_cast_requested)
 	# 连接“弃置选中牌组”请求
 	Events.discard_cards_requested.connect(_on_discard_cards_requested)
-	# 连接“强制弃牌”请求（如受伤）
-	Events.player_forced_discard_requested.connect(_on_player_forced_discard_requested)
 
 
 # 初始化玩家牌组（战斗开始时调用）
@@ -160,7 +158,7 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		print("[PlayerController] 非法牌型，无法打出")
 		return false
 
-	var skill_data: SkillData = skill_resolver.get_skill_for_pattern(pattern_type)
+	var skill_data: Skill = skill_resolver.get_skill_for_pattern(pattern_type)
 	if not _has_required_target(skill_data, target_context):
 		print("[PlayerController] 当前技能缺少目标，无法结算: %s" % skill_data.skill_name)
 		return false
@@ -208,39 +206,14 @@ func _on_discard_cards_requested(cards: Array) -> void:
 		Events.phase_advance_requested.emit()
 
 
-func _on_player_forced_discard_requested(amount: int, reason: String) -> void:
-	var requested := maxi(amount, 0)
-	var hand_before := hand_manager.get_card_count()
-
-	if requested <= 0:
-		print("[PlayerController] 强制弃牌忽略：非正数量 amount=%d, reason=%s" % [amount, reason])
-		Events.player_forced_discard_applied.emit(requested, 0, hand_before, hand_before, reason)
-		return
-
-	if hand_before <= 0:
-		print("[PlayerController] 强制弃牌：当前无手牌可弃，requested=%d, reason=%s" % [requested, reason])
-		Events.player_forced_discard_applied.emit(requested, 0, hand_before, hand_before, reason)
-		return
-
-	var cards_snapshot := hand_manager.get_cards()
-	var discard_count := mini(requested, cards_snapshot.size())
-	for i in range(discard_count):
-		var card = cards_snapshot[i]
-		hand_manager.remove_card(card)
-		deck_manager.discard_card(card, reason)
-
-	var hand_after := hand_manager.get_card_count()
-	print(
-		"[PlayerController] 强制弃牌完成: requested=%d, discarded=%d, hand=%d->%d, reason=%s"
-		% [requested, discard_count, hand_before, hand_after, reason]
-	)
-	Events.player_forced_discard_applied.emit(requested, discard_count, hand_before, hand_after, reason)
-
-
-func _has_required_target(skill_data: SkillData, target_context: Dictionary) -> bool:
+func _has_required_target(skill_data: Skill, target_context: Dictionary) -> bool:
 	var target_type := skill_data.get_target_type_key()
 	match target_type:
 		"single_enemy":
 			return target_context.get("enemy_target") != null
 		_:
 			return true
+
+
+func get_effect_stack() -> EffectStack:
+	return skill_resolver.effect_stack

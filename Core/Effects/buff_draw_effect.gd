@@ -2,15 +2,17 @@ class_name BuffDrawEffect
 extends "res://Core/Effects/effect_base.gd"
 
 # =========================================================
-# 强化摸牌数效果
+# 强化摸牌数效果 (Demo 0.6)
 # 职责：提高玩家每回合摸牌数
 # 当前实现：直接修改 PlayerController.cards_per_turn
 # 依赖：context.player_controller
 # =========================================================
 
 
-func execute(_targets: Array, context: Dictionary = {}) -> void:
+func execute(context: Dictionary) -> void:
+	var amount: int = int(params.get("amount", 0))
 	var player_controller = _get_player_controller(context)
+
 	if player_controller == null:
 		_append_log("强化摸牌效果跳过：缺少 player_controller")
 		return

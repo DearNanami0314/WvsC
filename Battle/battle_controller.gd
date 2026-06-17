@@ -100,9 +100,12 @@ func _init_relics() -> void:
 		enemy.add_child(esc)
 		esc.setup(stack, player_controller, player_controller.deck_manager, Phase.Side.ENEMY)
 
-	# 传递 EnemyData 给 EnemyController
-	if has_node("EnemyController"):
-		($EnemyController as EnemyController).setup(enemy_data)
+	# 传递 EnemyData 给 EnemyController（位于 BattlefieldLayer/Enemy 下）
+	var enemy_controller := get_node_or_null("BattlefieldLayer/Enemy/EnemyController")
+	if enemy_controller and enemy_controller is EnemyController:
+		(enemy_controller as EnemyController).setup(enemy_data)
+	else:
+		push_warning("[BattleController] 未找到 EnemyController，敌方回合将无法执行")
 
 	# 初始化遗物
 	var charm := BLOODLUST_CHARM_SCRIPT.new()

@@ -50,8 +50,9 @@ func take_damage(amount: int, source: String) -> void:
 	var effect: BaseEffect = DamageChoiceScript.new()
 	effect.setup({"amount": amount})
 	effect_stack.push(effect, ctx)
+	effect_stack.resolve_all()
 
-	print("[PlayerLifeComponent] 受伤 %d 点，压入 DamageChoiceEffect, source=%s" % [amount, source])
+	print("[PlayerLifeComponent] 受伤 %d 点，DamageChoiceEffect 已结算, source=%s" % [amount, source])
 
 
 func heal(amount: int) -> int:

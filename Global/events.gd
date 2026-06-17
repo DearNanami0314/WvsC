@@ -51,6 +51,9 @@ signal player_turn_ended
 # 玩家受到伤害（用于红闪、音效等表现）
 # 玩家死亡
 signal player_died
+# 受伤选择请求（amount: 伤害值, options: {"hand": N, "draw": N, "discard": N} 各堆可用数量）
+# UI 层监听此信号弹出选择面板，完成后回调 PlayerLifeComponent 的 apply_damage_choice()
+signal damage_choice_requested(amount: int, options: Dictionary)
 
 # -------------------------
 # 牌堆相关
@@ -63,6 +66,8 @@ signal draw_failed
 signal card_discarded(card, reason: String)
 # 牌堆数量变化（参数：就绪牌堆数量, 弃牌堆数量）
 signal deck_count_changed(draw_count: int, discard_count: int)
+# 销毁区数量变化（参数：销毁区数量）
+signal destroy_count_changed(count: int)
 # -------------------------
 # 敌人流程相关
 # -------------------------

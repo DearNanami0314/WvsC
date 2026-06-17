@@ -15,6 +15,8 @@ extends Node
 var draw_pile: Array = []
 # 弃牌堆（已打出的牌）
 var discard_pile: Array = []
+# 销毁区（永久损失的牌，不可恢复）
+var destroyed_pile: Array = []
 
 
 # =========================================================
@@ -27,8 +29,9 @@ func init_deck(deck_data: Array) -> void:
 	draw_pile = deck_data.duplicate()
 	# 洗牌
 	shuffle_draw_pile()
-	# 清空弃牌堆
+	# 清空弃牌堆与销毁区
 	discard_pile.clear()
+	destroyed_pile.clear()
 	# 广播初始数量
 	_update_deck_count()
 	print("[DeckManager] 初始化完成：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
@@ -79,6 +82,37 @@ func shuffle_draw_pile() -> void:
 	draw_pile.shuffle()
 
 
+# =========================================================
+# 销毁
+# =========================================================
+
+## 将一张牌移入销毁区（永久损失）
+func destroy_card(card) -> void:
+	destroyed_pile.append(card)
+	_update_deck_count()
+	print("[DeckManager] 销毁1张：销毁区=%d" % destroyed_pile.size())
+	Events.append_battle_log("销毁1张牌（永久损失）：销毁区=%d" % destroyed_pile.size())
+
+
+## 从弃牌堆中销毁指定数量的牌
+## 返回实际销毁数量
+func destroy_cards_from_discard(count: int) -> int:
+	var actual := mini(count, discard_pile.size())
+	for _i in range(actual):
+		var card = discard_pile.pop_back()
+		destroyed_pile.append(card)
+	_update_deck_count()
+	if actual > 0:
+		print("[DeckManager] 销毁%d张：弃牌堆=%d, 销毁区=%d" % [actual, discard_pile.size(), destroyed_pile.size()])
+		Events.append_battle_log("从弃牌堆销毁%d张" % actual)
+	return actual
+
+
+# =========================================================
+# 广播
+# =========================================================
+
 # 广播牌堆数量变化
 func _update_deck_count() -> void:
 	Events.deck_count_changed.emit(draw_pile.size(), discard_pile.size())
+	Events.destroy_count_changed.emit(destroyed_pile.size())

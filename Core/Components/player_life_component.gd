@@ -2,13 +2,13 @@ class_name PlayerLifeComponent
 extends "res://Core/Components/life_component.gd"
 
 # =========================================================
-# 玩家生命组件 (Demo 0.9)
-# 职责：take_damage() 构建 DiscardEffect 压入 EffectStack
-#       手牌不足时触发 died → Events.player_died
+# 玩家生命组件 (Demo 0.7)
+# 职责：take_damage() 压入 DamageChoiceEffect 到 EffectStack
+#       DamageChoiceEffect 内部执行三选一策略
 # 依赖：注入 HandManager + DeckManager + EffectStack
 # =========================================================
 
-const DiscardEffectScript := preload("res://Core/Effects/discard_effect.gd")
+const DamageChoiceScript := preload("res://Core/Effects/damage_choice_effect.gd")
 
 # -------------------------
 # 运行时变量
@@ -38,34 +38,20 @@ func take_damage(amount: int, source: String) -> void:
 	if hand_manager == null or deck_manager == null or effect_stack == null:
 		return
 
-	var hand_before: int = hand_manager.get_card_count()
-
-	# 死亡判定：手牌不足
-	if hand_before < amount:
-		print("[PlayerLifeComponent] 手牌不足: hand=%d, damage=%d → 死亡" % [hand_before, amount])
-		_emit_death(source)
-		Events.append_battle_log("玩家手牌枯竭，战斗失败")
-		Events.player_died.emit()
-		return
-
-	# 构建 DiscardEffect 列表，每张牌一个效果
+	# 构建上下文，压入单一 DamageChoiceEffect
+	# DamageChoiceEffect 内部执行三选一策略（手牌→就绪堆→弃牌堆销毁）
 	var ctx := {
 		"hand_manager": hand_manager,
 		"deck_manager": deck_manager,
+		"effect_stack": effect_stack,
 		"source": source,
 	}
 
-	var effects: Array[BaseEffect] = []
-	for _i in range(amount):
-		var e: BaseEffect = DiscardEffectScript.new()
-		e.setup({"amount": 1, "source": "damage:" + source})
-		effects.append(e)
+	var effect: BaseEffect = DamageChoiceScript.new()
+	effect.setup({"amount": amount})
+	effect_stack.push(effect, ctx)
 
-	# 逆序压入 EffectStack
-	for i in range(effects.size() - 1, -1, -1):
-		effect_stack.push(effects[i], ctx)
-
-	print("[PlayerLifeComponent] 受伤弃牌: %d 张压入栈, source=%s" % [amount, source])
+	print("[PlayerLifeComponent] 受伤 %d 点，压入 DamageChoiceEffect, source=%s" % [amount, source])
 
 
 func heal(amount: int) -> int:

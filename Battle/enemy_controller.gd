@@ -68,7 +68,8 @@ func _start_enemy_action() -> void:
 		var damage := maxi(_data.base_damage, 0)
 		print("[EnemyController] 执行动作：对玩家造成伤害 amount=%d" % damage)
 		Events.append_battle_log("敌方攻击：造成伤害 %d" % damage)
-		BattleAPI.deal_damage("enemy_attack", BattleAPI._player_controller, damage)
+		# 异步：等待玩家三选一弹窗完成后再继续
+		await BattleAPI.player_take_damage_async("enemy_attack", damage)
 
 	Events.enemy_action_completed.emit(self)
 

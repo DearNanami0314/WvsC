@@ -12,13 +12,14 @@ config_version=5
 
 config/name="WvsC"
 run/main_scene="res://Battle/battle.tscn"
-config/features=PackedStringArray("4.6", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Events="*uid://bwdkqdw46seqa"
 BattleAPI="*uid://dcy3b3vcmm3q3"
+ChoiceService="*res://Core/Choice/choice_service.gd"
 
 [debug]
 

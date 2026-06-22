@@ -3,12 +3,12 @@ extends "res://Core/Components/life_component.gd"
 
 # =========================================================
 # 玩家生命组件 (Demo 0.7)
-# 职责：take_damage() 压入 DamageChoiceEffect 到 EffectStack
-#       DamageChoiceEffect 内部执行三选一策略
+# 职责：非交互式伤害的兜底结算（DOT/中毒/测试）—— 自动从手牌弃置
+#       交互式三选一由 HandCardComponent 负责（敌方攻击走 BattleAPI.player_take_damage_async）
 # 依赖：注入 HandManager + DeckManager + EffectStack
 # =========================================================
 
-const DamageChoiceScript := preload("res://Core/Effects/damage_choice_effect.gd")
+const DiscardEffectScript := preload("res://Core/Effects/discard_effect.gd")
 
 # -------------------------
 # 运行时变量
@@ -32,27 +32,26 @@ func setup(hm: Node, dm: Node, stack: EffectStack) -> void:
 # 公开接口（重写基类）
 # =========================================================
 
+## 非交互式伤害兜底：自动从手牌弃置 N 张（DOT/测试场景）
+## 交互式三选一不走这里，走 HandCardComponent.absorb_damage_async()
 func take_damage(amount: int, source: String) -> void:
 	if amount <= 0:
 		return
 	if hand_manager == null or deck_manager == null or effect_stack == null:
 		return
 
-	# 构建上下文，压入单一 DamageChoiceEffect
-	# DamageChoiceEffect 内部执行三选一策略（手牌→就绪堆→弃牌堆销毁）
 	var ctx := {
 		"hand_manager": hand_manager,
 		"deck_manager": deck_manager,
-		"effect_stack": effect_stack,
 		"source": source,
 	}
-
-	var effect: BaseEffect = DamageChoiceScript.new()
-	effect.setup({"amount": amount})
-	effect_stack.push(effect, ctx)
+	for _i in range(amount):
+		var e: BaseEffect = DiscardEffectScript.new()
+		e.setup({"amount": 1, "source": "dot:" + source})
+		effect_stack.push(e, ctx)
 	effect_stack.resolve_all()
 
-	print("[PlayerLifeComponent] 受伤 %d 点，DamageChoiceEffect 已结算, source=%s" % [amount, source])
+	print("[PlayerLifeComponent] 非交互受伤 %d 点（自动弃手牌）, source=%s" % [amount, source])
 
 
 func heal(amount: int) -> int:

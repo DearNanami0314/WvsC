@@ -55,12 +55,11 @@ func deal_damage(source: String, target_node: Node, amount: int, damage_type: St
 
 
 # =========================================================
-# 公开接口 — 玩家受伤（交互式三选一）
+# 公开接口 — 玩家受伤（委托给 HandCardComponent）
 # =========================================================
 
-## 玩家受伤的异步入口：护甲吸收 → 算选项 → 死亡判定 → 弹窗等待选择 → 结算
-## 调用方（EnemyController 等）需 await 此方法，确保选择+结算完成后再继续回合
-## choice 规则（选项1）：整额单选，目标堆需 ≥remaining 张才可选；无单堆可承受 → 死亡
+## 玩家受伤的异步入口：护甲吸收（同步）后委托 HandCardComponent 处理选择+结算
+## 调用方（EnemyController 等）需 await 此方法
 func player_take_damage_async(source: String, amount: int) -> int:
 	var remaining := maxi(amount, 0)
 	var player: Node = _player_controller
@@ -75,86 +74,15 @@ func player_take_damage_async(source: String, amount: int) -> int:
 		_emit_damage_signal(source, player, amount, amount)
 		return amount
 
-	# 2. 统计各堆可用数量
-	var hand_manager: Node = player.get("hand_manager") as Node
-	var deck_manager: Node = player.get("deck_manager") as Node
-	var available_hand := 0
-	if hand_manager and hand_manager.has_method("get_card_count"):
-		available_hand = hand_manager.get_card_count()
-	var available_draw: int = deck_manager.draw_pile.size() if deck_manager else 0
-	var available_discard: int = deck_manager.discard_pile.size() if deck_manager else 0
+	# 2. 委托 HandCardComponent 处理：算选项 → 选择 → 结算 → 死亡判定
+	var hand_card: Node = _find_component(player, "HandCardComponent")
+	if hand_card and hand_card.has_method("absorb_damage_async"):
+		await hand_card.absorb_damage_async(source, remaining)
+	else:
+		push_warning("[BattleAPI] 未找到 HandCardComponent，伤害未结算")
 
-	# 3. 死亡判定（选项1：无单堆可承受 remaining → 死亡）
-	var can_hand := available_hand >= remaining
-	var can_draw := available_draw >= remaining
-	var can_discard := available_discard >= remaining
-	if not (can_hand or can_draw or can_discard):
-		_append_log("无单堆可承受 %d 点伤害 (手=%d 就绪=%d 弃=%d) → 死亡" % [remaining, available_hand, available_draw, available_discard])
-		_emit_damage_signal(source, player, amount, remaining)
-		_emit_player_died()
-		return remaining
-
-	# 4. 发请求信号 → 等待玩家选择
-	var options := {
-		"amount": remaining,
-		"hand": available_hand, "hand_enabled": can_hand,
-		"draw": available_draw, "draw_enabled": can_draw,
-		"discard": available_discard, "discard_enabled": can_discard,
-	}
-	var events := _get_events()
-	if events == null:
-		return remaining
-
-	events.damage_choice_requested.emit(remaining, options)
-	var choice: String = await events.damage_choice_selected
-
-	# 5. 按选择结算（走效果栈）
-	_apply_damage_choice(choice, remaining, source, player, hand_manager, deck_manager)
 	_emit_damage_signal(source, player, amount, remaining)
 	return remaining
-
-
-## 根据玩家选择压入对应 Effect 并同步结算
-func _apply_damage_choice(choice: String, count: int, source: String, player: Node, hand_manager: Node, deck_manager: Node) -> void:
-	var stack: EffectStack = null
-	if player.has_method("get_effect_stack"):
-		stack = player.get_effect_stack()
-	if stack == null:
-		_append_log("受伤结算跳过：无 effect_stack")
-		return
-
-	var ctx := {
-		"hand_manager": hand_manager,
-		"deck_manager": deck_manager,
-		"effect_stack": stack,
-		"source": source,
-	}
-
-	match choice:
-		"draw":
-			var e = load("res://Core/Effects/discard_from_draw_effect.gd").new()
-			e.setup({"amount": count})
-			stack.push(e, ctx)
-		"discard":
-			var e = load("res://Core/Effects/destroy_from_discard_effect.gd").new()
-			e.setup({"amount": count})
-			stack.push(e, ctx)
-		_:  # "hand" 默认
-			for _i in range(count):
-				var e = load("res://Core/Effects/discard_effect.gd").new()
-				e.setup({"amount": 1, "source": "damage:" + source})
-				stack.push(e, ctx)
-
-	stack.resolve_all()
-	_append_log("受伤结算: choice=%s, count=%d" % [choice, count])
-
-
-func _emit_player_died() -> void:
-	var events := _get_events()
-	if events:
-		events.append_battle_log("玩家牌库枯竭，战斗失败")
-		if events.has_signal("player_died"):
-			events.player_died.emit()
 
 
 # =========================================================

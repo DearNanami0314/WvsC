@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="Skill" format=3]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cb6isv0ybnol3"]
 
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_config"]
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_config"]
 
 [sub_resource type="Resource" id="CFG"]
 script = ExtResource("2_config")
 effect_script_path = "res://Core/Effects/heal_effect.gd"
-params = {"amount": 1}
+params = {
+"amount": 1
+}
 
 [resource]
 script = ExtResource("1_skill")

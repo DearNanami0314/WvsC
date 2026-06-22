@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="Skill" format=3]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bk4pgu1lit21y"]
 
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_config"]
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_config"]
 
 [sub_resource type="Resource" id="CFG"]
 script = ExtResource("2_config")
 effect_script_path = "res://Core/Effects/strip_block_effect.gd"
-params = {"amount": 1}
+params = {
+"amount": 1
+}
 
 [resource]
 script = ExtResource("1_skill")
@@ -14,5 +16,4 @@ id = "single_club"
 skill_name = "破甲一击"
 description = "♣ 单张：消除单个敌人 1 点护甲。"
 pattern_type = 1
-target_type = 3
 effects = Array[ExtResource("2_config")]([SubResource("CFG")])

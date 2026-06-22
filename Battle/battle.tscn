@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://buv35a6fb2jfl" path="res://Scenes/UI/enemy_hud.tscn" id="7_enemy_hud"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="8_system_hud"]
 [ext_resource type="PackedScene" uid="uid://drogstguabolo" path="res://Scenes/UI/log.tscn" id="9_log"]
-[ext_resource type="PackedScene" uid="uid://bdmgchoiui0001" path="res://Scenes/UI/damage_choice_ui.tscn" id="10_dmgchoice"]
 
 [node name="Battle" type="Node2D" unique_id=854905099]
 script = ExtResource("1_battle")
@@ -45,5 +44,3 @@ script = ExtResource("2_turn")
 
 [node name="PlayerController" type="Node" parent="." unique_id=1516783396]
 script = ExtResource("3_player")
-
-[node name="DamageChoiceUI" parent="." instance=ExtResource("10_dmgchoice")]

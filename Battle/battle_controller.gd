@@ -7,6 +7,9 @@ const STATUS_COMPONENT_SCRIPT := preload("res://Core/Status/status_component.gd"
 const PLAYER_LIFE_SCRIPT := preload("res://Core/Components/player_life_component.gd")
 const ENEMY_LIFE_SCRIPT := preload("res://Core/Components/enemy_life_component.gd")
 const BLOCK_COMPONENT_SCRIPT := preload("res://Core/Components/block_component.gd")
+const HAND_CARD_COMPONENT_SCRIPT := preload("res://Core/Components/hand_card_component.gd")
+const CHOICE_OVERLAY_SCENE := preload("res://Scenes/UI/choice_overlay.tscn")
+const UI_CHOICE_PROVIDER_SCRIPT := preload("res://Core/Choice/providers/ui_choice_provider.gd")
 const ENEMY_DATA_SCRIPT := preload("res://Data/Enemies/villager.tres")
 
 # =========================================================
@@ -31,10 +34,25 @@ func _ready() -> void:
 	Events.draw_failed.connect(_on_draw_failed)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
 
+	# Demo 0.7: 初始化通用选择服务（UI provider）
+	_init_choice_service()
+
 	# Demo 0.6: 初始化被动遗物
 	_init_relics()
 
 	start_battle()
+
+
+## 创建 ChoiceOverlay 并装入 ChoiceService 的 UI provider
+func _init_choice_service() -> void:
+	var overlay := CHOICE_OVERLAY_SCENE.instantiate()
+	add_child(overlay)
+	var provider = UI_CHOICE_PROVIDER_SCRIPT.new()
+	provider.name = "UIChoiceProvider"
+	add_child(provider)
+	provider.setup(overlay)
+	ChoiceService.install_provider(provider)
+	print("[BattleController] ChoiceService UI provider 已装载")
 
 
 const MANUAL_TEST_MODE := true
@@ -81,6 +99,12 @@ func _init_relics() -> void:
 	psc.name = "StatusComponent"
 	player_controller.add_child(psc)
 	psc.setup(stack, player_controller, player_controller.deck_manager, Phase.Side.PLAYER)
+
+	# 手牌结算组件（受伤三选一编排）
+	var hc := HAND_CARD_COMPONENT_SCRIPT.new()
+	hc.name = "HandCardComponent"
+	player_controller.add_child(hc)
+	hc.setup(player_controller.hand_manager, player_controller.deck_manager, stack)
 
 	# 初始化敌方组件 (Life + Block + Status)
 	var enemy_data: EnemyData = ENEMY_DATA_SCRIPT

@@ -50,9 +50,16 @@ func _init_choice_service() -> void:
 	var provider = UI_CHOICE_PROVIDER_SCRIPT.new()
 	provider.name = "UIChoiceProvider"
 	add_child(provider)
-	provider.setup(overlay)
+
+	# 取 HandUI 供"受伤弃手牌"走手牌区点选
+	var hand_ui: Node = null
+	var player_hud := get_node_or_null("PlayerHUD")
+	if player_hud and player_hud.has_method("get_hand_ui"):
+		hand_ui = player_hud.get_hand_ui()
+
+	provider.setup(overlay, hand_ui)
 	ChoiceService.install_provider(provider)
-	print("[BattleController] ChoiceService UI provider 已装载")
+	print("[BattleController] ChoiceService UI provider 已装载 (hand_ui=%s)" % [hand_ui != null])
 
 
 const MANUAL_TEST_MODE := true

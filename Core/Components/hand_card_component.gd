@@ -85,12 +85,14 @@ func absorb_damage_async(source: String, amount: int) -> void:
 			e.setup({"amount": amount})
 			_effect_stack.push(e, ctx)
 		"discard_hand":
-			var picked: Array = await _pick_cards(_hand_manager.get_cards(), amount, "选择要弃置的手牌")
+			# 手牌区点选高亮（复用弃牌阶段交互）
+			var picked: Array = await _pick_cards(_hand_manager.get_cards(), amount, "选择要弃置的手牌", "hand_select")
 			ctx["cards"] = picked
 			var e = DiscardCardsScript.new()
 			_effect_stack.push(e, ctx)
 		"destroy_discard":
-			var picked: Array = await _pick_cards(_deck_manager.discard_pile, amount, "选择要销毁的弃牌（永久）")
+			# 弃牌堆的牌不在手牌区，用弹窗列表选
+			var picked: Array = await _pick_cards(_deck_manager.discard_pile, amount, "选择要销毁的弃牌（永久）", "overlay")
 			ctx["cards"] = picked
 			var e = DestroySelectedScript.new()
 			_effect_stack.push(e, ctx)
@@ -102,7 +104,8 @@ func absorb_damage_async(source: String, amount: int) -> void:
 
 
 ## 二级多选：从 card_pool 中选 count 张牌
-func _pick_cards(card_pool: Array, count: int, title: String) -> Array:
+## ui_mode: "hand_select"(手牌区点选) | "overlay"(弹窗列表)
+func _pick_cards(card_pool: Array, count: int, title: String, ui_mode: String = "overlay") -> Array:
 	var options: Array = []
 	for i in range(card_pool.size()):
 		var card = card_pool[i]
@@ -120,6 +123,7 @@ func _pick_cards(card_pool: Array, count: int, title: String) -> Array:
 		"title": title,
 		"prompt": "需选择 %d 张" % count,
 		"mode": "multi", "min": count, "max": count, "cancelable": false,
+		"ui": ui_mode,
 		"options": options,
 	}
 

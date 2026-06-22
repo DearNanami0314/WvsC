@@ -46,6 +46,17 @@ signal player_hand_drawn
 signal player_hand_discarded
 # 玩家手牌内容变化（参数：当前手牌数组拷贝）
 signal hand_changed(cards: Array)
+# -------------------------
+# 手牌区交互式选择（受伤弃手牌等复用弃牌阶段的选牌高亮）
+# -------------------------
+# 进入手牌选择模式（prompt: 提示文案, min/max: 选牌数量约束）
+signal hand_selection_started(prompt: String, min_count: int, max_count: int)
+# 选择中数量变化（current: 已选数, min/max: 约束）
+signal hand_selection_count_changed(current: int, min_count: int, max_count: int)
+# 玩家点击"确认选择"按钮（由 PlayerHUD 发射）
+signal hand_selection_confirm_pressed
+# 退出手牌选择模式
+signal hand_selection_ended
 # 玩家点击“结束回合”
 signal player_turn_ended
 # 玩家受到伤害（用于红闪、音效等表现）

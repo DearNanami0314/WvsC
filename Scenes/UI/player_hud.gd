@@ -13,6 +13,7 @@ extends CanvasLayer
 @onready var play_cards_button: Button = %PlayCardsButton
 @onready var end_play_phase_button: Button = %EndPlayPhaseButton
 @onready var discard_selected_button: Button = %DiscardSelectedButton
+@onready var confirm_selection_button: Button = %ConfirmSelectionButton
 @onready var subtitle_label: Label = %SubtitleLabel
 
 var current_phase: int = Phase.PlayerPhase.TURN_START
@@ -30,10 +31,43 @@ func _ready() -> void:
 	play_cards_button.pressed.connect(_on_play_cards_button_pressed)
 	end_play_phase_button.pressed.connect(_on_end_play_phase_button_pressed)
 	discard_selected_button.pressed.connect(_on_discard_selected_button_pressed)
+	confirm_selection_button.pressed.connect(_on_confirm_selection_button_pressed)
 
 	Events.turn_started.connect(_on_turn_started)
 	Events.phase_changed.connect(_on_phase_changed)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
+	Events.hand_selection_started.connect(_on_hand_selection_started)
+	Events.hand_selection_count_changed.connect(_on_hand_selection_count_changed)
+	Events.hand_selection_ended.connect(_on_hand_selection_ended)
+
+
+# =========================================================
+# 手牌交互式选择（受伤弃手牌等）
+# =========================================================
+
+func _on_confirm_selection_button_pressed() -> void:
+	Events.hand_selection_confirm_pressed.emit()
+
+
+func _on_hand_selection_started(prompt: String, min_count: int, _max_count: int) -> void:
+	# 选择期间禁用常规按钮，显示确认按钮
+	play_cards_button.disabled = true
+	end_play_phase_button.disabled = true
+	discard_selected_button.disabled = true
+	confirm_selection_button.visible = true
+	confirm_selection_button.disabled = (0 < min_count)  # 0张时若min>0则不可确认
+	_show_subtitle(prompt, true)
+
+
+func _on_hand_selection_count_changed(current: int, min_count: int, max_count: int) -> void:
+	confirm_selection_button.disabled = current < min_count or current > max_count
+	confirm_selection_button.text = "确认选择 (%d/%d)" % [current, max_count]
+
+
+func _on_hand_selection_ended() -> void:
+	confirm_selection_button.visible = false
+	subtitle_label.visible = false
+	_update_buttons_by_phase(current_phase)
 
 
 func get_hand_ui() -> HandUI:

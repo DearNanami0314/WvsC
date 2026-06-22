@@ -104,17 +104,23 @@ alignment = 1
 [node name="PlayCardsButton" type="Button" parent="Root/ActionButtons" unique_id=130462599]
 unique_name_in_owner = true
 layout_mode = 2
-text = "打出"
+text = "鎵撳嚭"
 
 [node name="EndPlayPhaseButton" type="Button" parent="Root/ActionButtons" unique_id=1064337968]
 unique_name_in_owner = true
 layout_mode = 2
-text = "结束"
+text = "缁撴潫"
 
 [node name="DiscardSelectedButton" type="Button" parent="Root/ActionButtons" unique_id=2055720553]
 unique_name_in_owner = true
 layout_mode = 2
-text = "弃置"
+text = "寮冪疆"
+
+[node name="ConfirmSelectionButton" type="Button" parent="Root/ActionButtons" unique_id=2055720554]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "确认选择"
 
 [node name="SubtitleLabel" type="Label" parent="Root" unique_id=1699628203]
 unique_name_in_owner = true
@@ -135,7 +141,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 28
-text = "阶段字幕"
+text = "闃舵瀛楀箷"
 horizontal_alignment = 1
 vertical_alignment = 1
 

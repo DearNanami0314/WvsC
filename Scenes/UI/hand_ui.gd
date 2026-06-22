@@ -15,9 +15,59 @@ var skill_resolver = SKILL_RESOLVER_SCRIPT.new()
 var selected_ids: Dictionary = {}
 var selected_cards: Array = []
 
+# 交互式选择模式（受伤弃手牌等）
+var _selection_mode := false
+var _select_min := 0
+var _select_max := 0
+signal _selection_done(cards: Array)
+
 
 func _ready() -> void:
 	Events.hand_changed.connect(_on_hand_changed)
+	Events.hand_selection_confirm_pressed.connect(_on_selection_confirm)
+
+
+# =========================================================
+# 交互式选牌（可 await）— 受伤弃手牌复用此机制
+# 进入选择模式：玩家在手牌区点选高亮，确认后返回选中的牌
+# =========================================================
+func select_cards_async(min_count: int, max_count: int, prompt: String) -> Array:
+	_selection_mode = true
+	_select_min = min_count
+	_select_max = max_count
+	selected_ids.clear()
+	_refresh_selection_highlight()
+	Events.hand_selection_started.emit(prompt, min_count, max_count)
+	Events.hand_selection_count_changed.emit(0, min_count, max_count)
+
+	var cards: Array = await _selection_done
+
+	_selection_mode = false
+	selected_ids.clear()
+	_refresh_selection_highlight()
+	Events.hand_selection_ended.emit()
+	return cards
+
+
+func _on_selection_confirm() -> void:
+	if not _selection_mode:
+		return
+	var count := selected_ids.size()
+	if count < _select_min or count > _select_max:
+		return
+	var result: Array = []
+	for child in get_children():
+		var card_ui := child as CardUI
+		if card_ui and card_ui.card_data and selected_ids.has(card_ui.card_data.id):
+			result.append(card_ui.card_data)
+	_selection_done.emit(result)
+
+
+func _refresh_selection_highlight() -> void:
+	for child in get_children():
+		var card_ui := child as CardUI
+		if card_ui and card_ui.card_data:
+			card_ui.selected = selected_ids.has(card_ui.card_data.id)
 
 
 func _on_hand_changed(cards: Array) -> void:
@@ -43,6 +93,18 @@ func _render_cards(cards: Array) -> void:
 
 func _on_card_ui_clicked(card_data: CardData) -> void:
 	if not card_data:
+		return
+
+	# 选择模式：受伤弃手牌等，限制 max，不做牌型预览
+	if _selection_mode:
+		if selected_ids.has(card_data.id):
+			selected_ids.erase(card_data.id)
+		else:
+			if selected_ids.size() >= _select_max:
+				return  # 已达上限，忽略
+			selected_ids[card_data.id] = true
+		_refresh_selection_highlight()
+		Events.hand_selection_count_changed.emit(selected_ids.size(), _select_min, _select_max)
 		return
 
 	if selected_ids.has(card_data.id):

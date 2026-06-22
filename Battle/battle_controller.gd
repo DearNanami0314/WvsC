@@ -82,7 +82,38 @@ func start_battle() -> void:
 			test_deck.append(card)
 	player_controller.init_deck(test_deck)
 
+	# 钩子1（持有型JQK）：扫描牌库，压入持有型牌的 hold 效果（给玩家持续增益）
+	_apply_hold_effects(test_deck)
+
 	turn_manager.start_player_turn()
+
+
+## 钩子1（持有型）：牌库中所有持有型牌的 hold 效果压入栈结算一次
+func _apply_hold_effects(deck: Array) -> void:
+	var stack: EffectStack = player_controller.get_effect_stack()
+	if stack == null:
+		return
+	var ctx := {
+		"player_controller": player_controller,
+		"deck_manager": player_controller.deck_manager,
+		"hand_manager": player_controller.hand_manager,
+		"effect_stack": stack,
+		"source": "passive_hold",
+		"source_node": player_controller,
+		"targets": [player_controller],
+	}
+	var pushed := 0
+	for card in deck:
+		var cd := card as CardData
+		if cd == null or cd.special == null or not cd.special.has_hold():
+			continue
+		var effects: Array = cd.special.hold_sequence.create_effects()
+		for e in effects:
+			stack.push(e, ctx)
+			pushed += 1
+	if pushed > 0:
+		stack.resolve_all()
+		print("[BattleController] 持有型牌生效: 压入 %d 个 hold 效果" % pushed)
 
 
 func _init_relics() -> void:

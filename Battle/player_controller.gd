@@ -177,6 +177,18 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 	}
 	for key in target_context.keys():
 		resolve_context[key] = target_context[key]
+
+	# 钩子3（主动型JQK）：单张且为主动型牌时，二选一（普通技能 vs 特殊技能）
+	if pattern_type == PatternTypes.Type.SINGLE:
+		var active_card := cards[0] as CardData
+		if active_card and active_card.special and active_card.special.has_active():
+			var used_special: bool = await _resolve_active_card(active_card, resolve_context)
+			if used_special:
+				for c in cards:
+					play_card(c)
+				print("[PlayerController] 主动型牌使用特殊技能: %s" % active_card.get_short_text())
+				return true
+
 	skill_resolver.resolve_played_cards(cards, pattern_type, resolve_context)
 
 	for c in cards:
@@ -184,6 +196,42 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 
 	print("[PlayerController] 已打出 %d 张，牌型=%s" % [cards.size(), PatternTypes.to_text(pattern_type)])
 	return true
+
+
+## 钩子3（主动型）：弹 ChoiceService 二选一，返回是否使用了特殊技能
+func _resolve_active_card(card: CardData, resolve_context: Dictionary) -> bool:
+	var sp: CardSpecialData = card.special
+	var request := {
+		"title": sp.active_choice_title,
+		"prompt": card.get_short_text(),
+		"mode": "single", "min": 1, "max": 1, "cancelable": false,
+		"options": [
+			{"id": "special", "label": sp.active_label, "enabled": true, "payload": null},
+			{"id": "normal", "label": sp.normal_label, "enabled": true, "payload": null},
+		],
+	}
+	var result: Dictionary = await ChoiceService.request_choice(request)
+	var ids: Array = result.get("ids", [])
+	if ids.is_empty() or str(ids[0]) != "special":
+		return false
+
+	# 使用特殊技能：把 active_sequence 压入效果栈结算
+	var stack: EffectStack = skill_resolver.effect_stack
+	var effects: Array = sp.active_sequence.create_effects()
+	var ctx := resolve_context.duplicate()
+	ctx["targets"] = _resolve_active_targets(card, resolve_context)
+	ctx["source_node"] = self
+	for i in range(effects.size() - 1, -1, -1):
+		stack.push(effects[i], ctx)
+	stack.resolve_all()
+	return true
+
+
+func _resolve_active_targets(_card: CardData, context: Dictionary) -> Array:
+	# 主动型牌目标：默认取 enemy_target（单体）或玩家自身
+	if context.has("enemy_target") and context.get("enemy_target") != null:
+		return [context.get("enemy_target")]
+	return [self]
 
 
 func _on_discard_cards_requested(cards: Array) -> void:

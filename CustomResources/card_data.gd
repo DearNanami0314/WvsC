@@ -32,6 +32,10 @@ enum CardType {
 @export var tags: PackedStringArray = PackedStringArray()
 @export var special_skill_id: String = ""
 
+@export_group("Special Behavior")
+## 特殊牌行为（JQK/Joker）。普通牌为 null。
+@export var special: CardSpecialData
+
 
 func get_suit_symbol() -> String:
 	match suit:

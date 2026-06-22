@@ -52,9 +52,10 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 		events_bus.skill_resolve_started.emit(cards.duplicate(), pattern_type)
 
 	var skill: Resource = get_skill_for_pattern(pattern_type, cards)
-	var skill_name: String = skill.get("skill_name") if skill else "Unknown"
+	var skill_name_val = skill.get("skill_name") if skill else null
+	var skill_name: String = str(skill_name_val) if skill_name_val != null else "Unknown"
 	var pattern_text = PATTERN_TYPES_SCRIPT.to_text(pattern_type)
-	var target_type: String = skill.get_target_type_key() if skill.has_method("get_target_type_key") else "none"
+	var target_type: String = skill.get_target_type_key() if skill and skill.has_method("get_target_type_key") else "none"
 	var targets = _resolve_targets(target_type, context)
 
 	# 构建效果上下文（targets + 原有 context）
@@ -65,11 +66,27 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 	effect_context["source_node"] = context.get("player_controller")
 
 	# 数据驱动：Skill → create_effects() → 逆序压入 EffectStack
-	var effects: Array[BaseEffect] = skill.create_effects()
+	var effects: Array[BaseEffect] = []
+	if skill and skill.has_method("create_effects"):
+		effects = skill.create_effects()
 	var total_damage := _calc_total_damage(effects)
+
+	# 钩子2（被动型JQK）：非单张牌型时，扫描被动牌收集额外效果
+	var before_effects: Array = []
+	var after_effects: Array = []
+	if pattern_type != PATTERN_TYPES_SCRIPT.Type.SINGLE:
+		_collect_passive_trigger_effects(cards, before_effects, after_effects)
+
+	# LIFO 压栈：后压先弹。顺序 = BEFORE触发 → 主技能 → AFTER触发
+	# 所以压入顺序相反：先压 AFTER，再压主技能，最后压 BEFORE
+	for i in range(after_effects.size() - 1, -1, -1):
+		effect_stack.push(after_effects[i], effect_context)
 
 	for i in range(effects.size() - 1, -1, -1):
 		effect_stack.push(effects[i], effect_context)
+
+	for i in range(before_effects.size() - 1, -1, -1):
+		effect_stack.push(before_effects[i], effect_context)
 
 	# LIFO 结算：支持结算中动态压入连锁效果
 	effect_stack.resolve_all()
@@ -127,6 +144,22 @@ func get_skill_for_pattern(pattern_type: int, cards: Array = []) -> Resource:
 	unknown_skill.target_type = Skill.TargetType.NONE
 	unknown_skill.effects = []
 	return unknown_skill
+
+
+## 钩子2（被动型JQK）：扫描被选中的牌，按时机收集额外效果
+## before/after 为出参数组，收集对应时机的 BaseEffect 实例
+func _collect_passive_trigger_effects(cards: Array, before: Array, after: Array) -> void:
+	for card in cards:
+		var cd := card as CardData
+		if cd == null or cd.special == null:
+			continue
+		if not cd.special.has_trigger():
+			continue
+		var seq_effects: Array = cd.special.trigger_sequence.create_effects()
+		if cd.special.trigger_timing == CardSpecialData.TriggerTiming.BEFORE_PATTERN:
+			before.append_array(seq_effects)
+		else:
+			after.append_array(seq_effects)
 
 
 func _calc_total_damage(effects: Array[BaseEffect]) -> int:

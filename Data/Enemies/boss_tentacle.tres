@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "boss_tentacle"
+enemy_name = "千面之魔触须"
+max_hp = 50
+base_damage = 3
+ai_attack_weight = 4
+ai_defend_weight = 1
+description = "千面之魔的延伸触须，拥有腐蚀和第二阶段形态。"
+time_bar_start = 12
+time_bar_tick = 1
+time_bar_skill_id = "boss_mind_blast"

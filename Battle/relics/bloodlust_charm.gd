@@ -1,4 +1,4 @@
-class_name BloodlustCharm
+﻿class_name BloodlustCharm
 extends "res://Core/relic_base.gd"
 
 # =========================================================
@@ -13,7 +13,7 @@ const TRIGGER_THRESHOLD := 3
 
 func _on_setup() -> void:
 	Events.damage_dealt.connect(_on_damage_dealt)
-	print("[BloodlustCharm] 遗物已激活：伤害 >= %d 时额外抽 1 张牌" % TRIGGER_THRESHOLD)
+	Log.d("[BloodlustCharm] 遗物已激活：伤害 >= %d 时额外抽 1 张牌" % TRIGGER_THRESHOLD)
 
 
 func _on_damage_dealt(_source: String, _target: String, _amount: int, final_amount: int) -> void:
@@ -26,6 +26,6 @@ func _on_damage_dealt(_source: String, _target: String, _amount: int, final_amou
 	effect.setup({"amount": 1})
 	effect_stack.push(effect, {"source": "bloodlust_charm"})
 
-	print("[BloodlustCharm] 触发遗物：伤害 %d >= %d，压入额外抽牌效果" % [final_amount, TRIGGER_THRESHOLD])
+	Log.d("[BloodlustCharm] 触发遗物：伤害 %d >= %d，压入额外抽牌效果" % [final_amount, TRIGGER_THRESHOLD])
 	if Events:
 		Events.append_battle_log("嗜血护符触发：额外抽 1 张牌")

@@ -1,4 +1,4 @@
-class_name DeckManager
+﻿class_name DeckManager
 extends Node
 
 # =========================================================
@@ -34,7 +34,7 @@ func init_deck(deck_data: Array) -> void:
 	destroyed_pile.clear()
 	# 广播初始数量
 	_update_deck_count()
-	print("[DeckManager] 初始化完成：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
+	Log.d("[DeckManager] 初始化完成：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 	Events.append_battle_log("牌堆初始化：抽牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 
 
@@ -46,7 +46,7 @@ func init_deck(deck_data: Array) -> void:
 func draw_card():
 	# 当前规则：抽牌堆为空则直接抽牌失败（与弃牌堆无关）
 	if draw_pile.is_empty():
-		print("[DeckManager] 抽牌失败：就绪牌堆为空")
+		Log.d("[DeckManager] 抽牌失败：就绪牌堆为空")
 		Events.append_battle_log("抽牌失败：抽牌堆为空")
 		Events.draw_failed.emit()
 		return null
@@ -54,7 +54,7 @@ func draw_card():
 	# 抽牌（从数组头部取出）
 	var card = draw_pile.pop_front()
 	_update_deck_count()
-	print("[DeckManager] 抽1张：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
+	Log.d("[DeckManager] 抽1张：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 	Events.append_battle_log("抽1张：抽牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 	Events.card_drawn.emit(card)
 	return card
@@ -68,7 +68,7 @@ func draw_card():
 func discard_card(card, reason: String = "unknown") -> void:
 	discard_pile.append(card)
 	_update_deck_count()
-	print("[DeckManager] 弃1张：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
+	Log.d("[DeckManager] 弃1张：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 	Events.append_battle_log("弃1张：抽牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 	Events.card_discarded.emit(card, reason)
 
@@ -90,7 +90,7 @@ func shuffle_draw_pile() -> void:
 func destroy_card(card) -> void:
 	destroyed_pile.append(card)
 	_update_deck_count()
-	print("[DeckManager] 销毁1张：销毁区=%d" % destroyed_pile.size())
+	Log.d("[DeckManager] 销毁1张：销毁区=%d" % destroyed_pile.size())
 	Events.append_battle_log("销毁1张牌（永久损失）：销毁区=%d" % destroyed_pile.size())
 
 
@@ -103,7 +103,7 @@ func destroy_cards_from_discard(count: int) -> int:
 		destroyed_pile.append(card)
 	_update_deck_count()
 	if actual > 0:
-		print("[DeckManager] 销毁%d张：弃牌堆=%d, 销毁区=%d" % [actual, discard_pile.size(), destroyed_pile.size()])
+		Log.d("[DeckManager] 销毁%d张：弃牌堆=%d, 销毁区=%d" % [actual, discard_pile.size(), destroyed_pile.size()])
 		Events.append_battle_log("从弃牌堆销毁%d张" % actual)
 	return actual
 
@@ -112,7 +112,34 @@ func destroy_cards_from_discard(count: int) -> int:
 # 广播
 # =========================================================
 
-# 广播牌堆数量变化
+## 暴露手牌管理器引用（供 CorruptionEffect 等效果使用）
+func get_hand_manager():
+	if Engine.get_main_loop() == null:
+		return null
+	var root = Engine.get_main_loop().get("root") as Node
+	if root == null:
+		return null
+	if not root.has_node("Events"):
+		return null
+	# 通过 PlayerController 获取 hand_manager 引用
+	var pc: Node = _find_player_controller()
+	if pc and pc.has_method("get_hand_manager"):
+		return pc.get_hand_manager()
+	return null
+
+
+func _find_player_controller() -> Node:
+	var root = Engine.get_main_loop().get("root") as Node
+	if root == null:
+		return null
+	# 遍历场景树找 PlayerController
+	var battle = root.get_node_or_null("Battle")
+	if battle:
+		return battle.get_node_or_null("PlayerController")
+	return null
+
+
+## 广播牌堆数量变化
 func _update_deck_count() -> void:
 	Events.deck_count_changed.emit(draw_pile.size(), discard_pile.size())
 	Events.destroy_count_changed.emit(destroyed_pile.size())

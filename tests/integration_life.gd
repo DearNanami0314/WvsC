@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 生命组件集成测试 (Demo 0.8)
@@ -16,7 +16,7 @@ var _died_calls: Array[String] = []
 
 
 func _ready() -> void:
-	print("[integration_life] ====== START ======")
+	Log.d("[integration_life] ====== START ======")
 	var fail := 0
 
 	# === EnemyLifeComponent ===
@@ -107,17 +107,17 @@ func _ready() -> void:
 	fail += _chk("draw pile size=2", dm2.draw_pile.size() == 2)
 	fail += _chk("discard pile left=1", dm2.discard_pile.size() == 1)
 
-	print("[integration_life] ====== END ======")
+	Log.d("[integration_life] ====== END ======")
 	if fail > 0:
-		print("[integration_life] FAIL: %d" % fail)
+		Log.d("[integration_life] FAIL: %d" % fail)
 		get_tree().quit(1)
-	print("[integration_life] ALL PASS")
+	Log.d("[integration_life] ALL PASS")
 	get_tree().quit(0)
 
 
 func _chk(label: String, cond: bool) -> int:
 	if cond:
-		print("  v " + label)
+		Log.d("  v " + label)
 		return 0
-	print("  x " + label)
+	Log.d("  x " + label)
 	return 1

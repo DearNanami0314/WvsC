@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 受伤三选一 + 二级选牌集成测试 (Demo 0.7)
@@ -17,13 +17,13 @@ var _died := false
 
 
 func _ready() -> void:
-	print("[integration_damage_choice] ====== START ======")
+	Log.d("[integration_damage_choice] ====== START ======")
 	var failures := 0
 	if Events.has_signal("player_died"):
 		Events.player_died.connect(func(): _died = true)
 
 	# 测试1: 弃手牌(一级) → 二级选2张
-	print("--- 测试1: 弃手牌 → 选2张 ---")
+	Log.d("--- 测试1: 弃手牌 → 选2张 ---")
 	var p1 := AutoProviderScript.new(); add_child(p1)
 	p1.strategy = "by_id"
 	p1.forced_ids = [["discard_hand"], ["card_0", "card_1"]]
@@ -36,7 +36,7 @@ func _ready() -> void:
 	failures += _assert("销毁区空", c1.dm.destroyed_pile.size() == 0)
 
 	# 测试2: 弃就绪堆(一级,无二级)
-	print("--- 测试2: 弃就绪堆(无二级) ---")
+	Log.d("--- 测试2: 弃就绪堆(无二级) ---")
 	var p2 := AutoProviderScript.new(); add_child(p2)
 	p2.strategy = "by_id"; p2.forced_ids = [["discard_draw"]]
 	ChoiceService.install_provider(p2)
@@ -47,7 +47,7 @@ func _ready() -> void:
 	failures += _assert("弃牌堆 0→3", c2.dm.discard_pile.size() == 3)
 
 	# 测试3: 销毁弃牌堆(一级) → 二级选2张
-	print("--- 测试3: 销毁弃牌堆 → 选2张 ---")
+	Log.d("--- 测试3: 销毁弃牌堆 → 选2张 ---")
 	var p3 := AutoProviderScript.new(); add_child(p3)
 	p3.strategy = "by_id"; p3.forced_ids = [["destroy_discard"], ["card_0", "card_1"]]
 	ChoiceService.install_provider(p3)
@@ -58,7 +58,7 @@ func _ready() -> void:
 	failures += _assert("手牌不变=1", c3.hm.get_card_count() == 1)
 
 	# 测试4: 三堆都<N → 死亡
-	print("--- 测试4: 无单堆可承受 → 死亡 ---")
+	Log.d("--- 测试4: 无单堆可承受 → 死亡 ---")
 	_died = false
 	var p4 := AutoProviderScript.new(); add_child(p4)
 	ChoiceService.install_provider(p4)
@@ -67,12 +67,12 @@ func _ready() -> void:
 	failures += _assert("触发死亡", _died)
 	failures += _assert("牌堆未动", c4.hm.get_card_count() == 2 and c4.dm.draw_pile.size() == 2)
 
-	print("[integration_damage_choice] ====== END ======")
+	Log.d("[integration_damage_choice] ====== END ======")
 	if failures > 0:
-		print("[integration_damage_choice] FAIL: %d case(s)" % failures)
+		Log.d("[integration_damage_choice] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	else:
-		print("[integration_damage_choice] ALL PASS")
+		Log.d("[integration_damage_choice] ALL PASS")
 		get_tree().quit(0)
 
 
@@ -95,7 +95,7 @@ func _make_ctx(hand_n: int, draw_n: int, discard_n: int) -> Dictionary:
 
 func _assert(label: String, cond: bool) -> int:
 	if cond:
-		print("  v %s" % label)
+		Log.d("  v %s" % label)
 		return 0
-	print("  x %s" % label)
+	Log.d("  x %s" % label)
 	return 1

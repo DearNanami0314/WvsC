@@ -1,4 +1,4 @@
-class_name StatusComponent
+﻿class_name StatusComponent
 extends Node
 
 # =========================================================
@@ -72,7 +72,7 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null)
 			existing.current_stacks = mini(existing.current_stacks + stacks, status_data.max_stacks)
 		# REFRESH: 层数不变
 		existing.remaining_duration = maxi(existing.remaining_duration, status_data.default_duration)
-		print("[StatusComponent] 刷新状态: %s, stacks=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.remaining_duration])
+		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.remaining_duration])
 		return
 
 	# 新状态
@@ -93,13 +93,18 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null)
 	var context := _build_effect_context(status, source)
 	_push_effects(status_data.on_apply_effects, context)
 
-	print("[StatusComponent] 施加状态: %s, stacks=%d/%d, duration=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, status.remaining_duration])
+	Log.d("[StatusComponent] 施加状态: %s, stacks=%d/%d, duration=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, status.remaining_duration])
 	Events.append_battle_log("施加 %s (%d 层)" % [status_data.status_name, status.current_stacks])
 
 
 # =========================================================
 # 移除状态
 # =========================================================
+
+## 返回当前所有状态的快照（供 DamageEffect 等读取修正值）
+func get_statuses() -> Array[Status]:
+	return _statuses.duplicate()
+
 
 func get_status_stacks(status_id: String) -> int:
 	var st := _find_status(status_id)
@@ -119,7 +124,7 @@ func remove_status(status: Status) -> void:
 	var context := _build_effect_context(status)
 	_push_effects(status.data.on_remove_effects, context)
 
-	print("[StatusComponent] 移除状态: %s" % status.data.status_name)
+	Log.d("[StatusComponent] 移除状态: %s" % status.data.status_name)
 	Events.append_battle_log("%s 已移除" % status.data.status_name)
 	_statuses.erase(status)
 
@@ -136,6 +141,9 @@ func _on_periodic_event(event_name: String) -> void:
 	if entries.is_empty():
 		return
 
+	# 先收集所有要触发的效果，再统一衰减层数
+	# （避免衰减后 min_stacks 检查影响同批次其他状态）
+	var triggered: Array[Status] = []
 	for entry in entries:
 		var st: Status = entry.status
 		var trigger: StatusTrigger = entry.trigger
@@ -145,6 +153,15 @@ func _on_periodic_event(event_name: String) -> void:
 		var context := _build_effect_context(st)
 		# PERIODIC 触发器按层数重复效果
 		_push_effects(trigger.effects, context, st.current_stacks)
+		triggered.append(st)
+
+	# 衰减层数（中毒等 DOT 状态：每 tick 减 tick_decay 层）
+	for st in triggered:
+		if st.data.tick_decay > 0:
+			st.current_stacks = maxi(st.current_stacks - st.data.tick_decay, 0)
+			# 层数归零 → 移除状态
+			if st.current_stacks == 0:
+				remove_status(st)
 
 	if effect_stack.is_empty():
 		return
@@ -323,7 +340,29 @@ func _dispatch_reactive(signal_name: String, signal_args: Dictionary) -> void:
 		for key in signal_args:
 			context[key] = signal_args[key]
 
-		_push_effects(trigger.effects, context)
+		# 荆棘等反弹类效果：根据伤害来源修正 targets
+		if signal_name == "damage_dealt":
+			# 只在自身受击时反弹（防止链式自触发）
+			var target_name: String = str(signal_args.get("target", ""))
+			if not _is_owner_target(target_name):
+				continue
+			var dmg_source: String = str(signal_args.get("source", ""))
+			var reflect_target: Node = _resolve_damage_source_node(dmg_source)
+			# 反弹目标必须是伤害来源（敌人）；无法解析来源则不反弹
+			if reflect_target == null:
+				continue
+			# 反弹目标 = 伤害来源（敌人），而非携带者
+			context["targets"] = [reflect_target]
+			# 覆盖source为状态来源，防止反弹伤害再次触发荆棘
+			context["source"] = "status:%s" % st.data.id
+			# 按层数重复反弹效果
+			_push_effects(trigger.effects, context, st.current_stacks)
+		else:
+			_push_effects(trigger.effects, context)
+
+	# 立即结算所有反应效果，防止堆积到下一轮
+	if effect_stack != null:
+		effect_stack.resolve_all()
 
 
 ## 将 ConfiguredEffect 列表转为 BaseEffect 实例并逆序压入栈
@@ -350,13 +389,17 @@ func _push_effects(configs: Array[ConfiguredEffect], context: Dictionary, repeat
 
 
 func _build_effect_context(status: Status, source_override: Node = null) -> Dictionary:
+	# PERIODIC 触发器（中毒/虚损等）默认目标 = 携带者自身（状态组件的父节点）
+	# 例如：敌人身上的中毒 → 伤害敌人；玩家身上的中毒 → 伤害玩家
+	var owner_node := get_parent()
 	var ctx := {
-		"source": source_override if source_override else "status:%s" % status.data.id,
+		"source": str(source_override) if source_override else "status:%s" % status.data.id,
 		"status_data": status.data,
 		"status_stacks": status.current_stacks,
 		"player_controller": _player_controller,
 		"deck_manager": _deck_manager,
-		"targets": ["player"],  # 默认目标为玩家自身
+		"targets": [owner_node] if owner_node != null else [],
+		"source_node": owner_node,
 	}
 	return ctx
 
@@ -375,3 +418,41 @@ func _phase_to_event_name(phase: int) -> String:
 			return "turn_end"
 		_:
 			return ""
+
+
+## 根据伤害来源字符串解析对应的节点
+## "enemy_0" → EnemyContainer 下的 Enemy_0 节点
+## "player_skill" / "status:xxx" / 其他 → 返回 null（不反弹）
+func _resolve_damage_source_node(source: String) -> Node:
+	# 只处理敌人来源（格式 "enemy_N"）
+	if not source.begins_with("enemy_"):
+		return null
+	# 解析索引
+	var suffix := source.substr(6)
+	if not suffix.is_valid_int():
+		return null
+	var idx := suffix.to_int()
+	# 从场景树查找 EnemyContainer/Enemy_N
+	var ml = Engine.get_main_loop()
+	if ml == null:
+		return null
+	var root = ml.get("root") as Node
+	if root == null:
+		return null
+	var battle = root.get_node_or_null("Battle")
+	if battle == null:
+		return null
+	var container = battle.get_node_or_null("BattlefieldLayer/EnemyContainer")
+	if container == null:
+		return null
+	# 敌人节点名 = "Enemy_" + idx
+	return container.get_node_or_null("Enemy_" + str(idx))
+
+
+## 检查伤害目标是否是本 StatusComponent 的拥有者
+## 荆棘等反弹效果只在自身受击时触发，防止链式自触发
+func _is_owner_target(target_name: String) -> bool:
+	var parent_node = get_parent()
+	if parent_node == null:
+		return false
+	return parent_node.name == target_name

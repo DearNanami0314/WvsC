@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 const TurnManagerScript := preload("res://Core/Turn/turn_manager.gd")
 const PhaseScript := preload("res://Core/Turn/phase.gd")
@@ -11,7 +11,7 @@ var _phase_history: Array[int] = []
 
 
 func _ready() -> void:
-	print("[test_turn_manager] start")
+	Log.d("[test_turn_manager] start")
 	
 	# 实例化 Events
 	_events = EventsScript.new()
@@ -53,7 +53,7 @@ func _ready() -> void:
 	assert(manager.current_side == PhaseScript.Side.ENEMY)
 	assert(_turn_started_sides == [PhaseScript.Side.PLAYER, PhaseScript.Side.ENEMY])
 	
-	print("[test_turn_manager] PASS")
+	Log.d("[test_turn_manager] PASS")
 	get_tree().quit(0)
 
 

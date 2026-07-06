@@ -1,4 +1,4 @@
-class_name BlockComponent
+﻿class_name BlockComponent
 extends Node
 
 # =========================================================
@@ -42,7 +42,7 @@ func absorb_damage(damage: int) -> int:
 		return damage
 	var absorbed := mini(damage, current_block)
 	current_block -= absorbed
-	print("[BlockComponent] 护甲吸收: absorbed=%d, remaining_block=%d" % [absorbed, current_block])
+	Log.d("[BlockComponent] 护甲吸收: absorbed=%d, remaining_block=%d" % [absorbed, current_block])
 	return damage - absorbed
 
 

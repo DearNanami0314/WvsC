@@ -1,25 +1,13 @@
 [gd_scene format=3 uid="uid://cd5ikoyivmbwp"]
 
-[ext_resource type="Script" path="res://Scenes/UI/battle_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" uid="uid://brfpvct3j285e" path="res://Scenes/UI/hand_ui.tscn" id="2_hand"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/pattern_hint_ui.tscn" id="3_pattern"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/intent_ui.tscn" id="4_intent"]
-[ext_resource type="FontFile" uid="uid://1jly0smcxdgu" path="res://Art/pixel_rpg.ttf" id="5_2xnho"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="5_mx1kb"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
 
-[sub_resource type="Theme" id="Theme_4e0sn"]
-default_font = ExtResource("5_2xnho")
-default_font_size = 24
-Panel/styles/panel = null
-
-[sub_resource type="Theme" id="Theme_2xnho"]
-default_font = ExtResource("5_2xnho")
-default_font_size = 24
-
 [node name="BattleHUD" type="CanvasLayer" unique_id=570325503]
-script = ExtResource("1_hud")
 
 [node name="HUDRoot" type="Control" parent="." unique_id=1976737251]
 layout_mode = 3
@@ -66,7 +54,6 @@ layout_mode = 1
 offset_left = -60.0
 offset_top = 2.0
 offset_right = 0.0
-theme = SubResource("Theme_4e0sn")
 
 [node name="HandUI" parent="HUDRoot" unique_id=1367187827 instance=ExtResource("2_hand")]
 unique_name_in_owner = true
@@ -83,7 +70,6 @@ offset_top = 137.0
 offset_right = 273.0
 offset_bottom = 162.0
 scale = Vector2(1.5, 1.5)
-theme = SubResource("Theme_2xnho")
 theme_override_constants/separation = 2
 alignment = 1
 

@@ -1,4 +1,4 @@
-class_name HandManager
+﻿class_name HandManager
 extends Node
 
 # =========================================================
@@ -34,7 +34,8 @@ func setup(deck_mgr: DeckManager) -> void:
 # 添加一张牌到手牌
 func add_card(card) -> void:
 	cards.append(card)
-	print("[HandManager] 手牌 +1，当前: %d" % cards.size())
+	Log.d("[HandManager] 手牌 +1，当前: %d" % cards.size())
+	Log.d("[DBG-HandMgr] add_card → hand_changed.emit, 手牌数=%d" % cards.size())
 	Events.hand_changed.emit(cards.duplicate())
 
 
@@ -43,23 +44,24 @@ func remove_card(card) -> void:
 	var idx = cards.find(card)
 	if idx >= 0:
 		cards.remove_at(idx)
+		Log.d("[DBG-HandMgr] remove_card → hand_changed.emit, 手牌数=%d" % cards.size())
 		Events.hand_changed.emit(cards.duplicate())
 
 
 # 弃置所有手牌（回合结束时）
 func discard_all() -> void:
 	if cards.is_empty():
-		print("[HandManager] 回合结束时无手牌可弃")
+		Log.d("[HandManager] 回合结束时无手牌可弃")
 		Events.hand_changed.emit(cards.duplicate())
 		Events.player_hand_discarded.emit()
 		return
 
-	print("[HandManager] 开始弃牌，共 %d 张" % cards.size())
+	Log.d("[HandManager] 开始弃牌，共 %d 张" % cards.size())
 	while not cards.is_empty():
 		var card = cards.pop_front()
 		deck_manager.discard_card(card)
 		Events.hand_changed.emit(cards.duplicate())
-	print("[HandManager] 弃牌完成，当前手牌: %d" % cards.size())
+	Log.d("[HandManager] 弃牌完成，当前手牌: %d" % cards.size())
 	Events.player_hand_discarded.emit()
 
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/character_data.gd" id="1_char"]
+[ext_resource type="Resource" path="res://Data/Cards/joker_big.tres" id="2_big"]
+[ext_resource type="Resource" path="res://Data/Cards/joker_small.tres" id="3_small"]
+[ext_resource type="Resource" path="res://Data/Skills/merlin_pair_heal.tres" id="4_pair"]
+[ext_resource type="Resource" path="res://Data/Skills/merlin_straight_dmg.tres" id="5_straight"]
+[ext_resource type="Resource" path="res://Data/Skills/merlin_flush_shield.tres" id="6_flush"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="7_skill"]
+
+[resource]
+script = ExtResource("1_char")
+id = "merlin"
+display_name = "梅林"
+base_hp = 60
+big_joker = ExtResource("2_big")
+little_joker = ExtResource("3_small")
+exclusive_skills = Array[ExtResource("7_skill")]([ExtResource("4_pair"), ExtResource("5_straight"), ExtResource("6_flush")])
+base_cards_per_turn = 5
+base_max_hand_size = 8
+initial_hand_size = 5
+base_gold = 0

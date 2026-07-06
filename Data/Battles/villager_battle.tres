@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://Data/Enemies/villager.tres" id="3_villager"]
+
+[resource]
+script = ExtResource("1_config")
+battle_id = "villager_battle"
+battle_type = 0
+display_name = "被侵蚀的村民"
+description = "两个被侵蚀的村民挡住了去路。这是教学战斗。"
+enemies = Array[ExtResource("2_enemy")]([ExtResource("3_villager"), ExtResource("3_villager")])
+layout_mode = 0
+can_flee = true
+gold_reward_min = 5
+gold_reward_max = 5
+drops_relic = false

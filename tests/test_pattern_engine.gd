@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 const PatternEngineScript := preload("res://Core/Pattern/pattern_engine.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
@@ -6,7 +6,7 @@ const CardDataScript := preload("res://CustomResources/card_data.gd")
 
 
 func _init() -> void:
-	print("[test_pattern_engine] ====== 开始 ======")
+	Log.d("[test_pattern_engine] ====== 开始 ======")
 
 	var engine := PatternEngineScript.new()
 	var failures := 0
@@ -222,12 +222,12 @@ func _init() -> void:
 		PatternTypesScript.Type.INVALID
 	)
 
-	print("[test_pattern_engine] ====== 结束 ======")
+	Log.d("[test_pattern_engine] ====== 结束 ======")
 	if failures > 0:
-		print("[test_pattern_engine] FAIL: %d case(s) failed" % failures)
+		Log.d("[test_pattern_engine] FAIL: %d case(s) failed" % failures)
 		quit(1)
 
-	print("[test_pattern_engine] ALL PASS")
+	Log.d("[test_pattern_engine] ALL PASS")
 	quit(0)
 
 
@@ -241,8 +241,8 @@ func _make_card(rank: int, suit: int) -> CardData:
 
 func _assert_eq(label: String, actual, expected) -> int:
 	if actual == expected:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
 
-	print("  ✗ %s: expected=%s, actual=%s" % [label, str(expected), str(actual)])
+	Log.d("  ✗ %s: expected=%s, actual=%s" % [label, str(expected), str(actual)])
 	return 1

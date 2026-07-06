@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 战斗 API 委托层 (Demo 0.8, Autoload 单例名: BattleAPI)
@@ -30,10 +30,26 @@ func register_deck_manager(dm: Node) -> void:
 # =========================================================
 
 ## target_node: 目标实体节点（其下应有 LifeComponent / BlockComponent 子节点）
-func deal_damage(source: String, target_node: Node, amount: int, damage_type: String = "physical") -> int:
+func deal_damage(source: String, target_node: Node, amount: int, _damage_type: String = "physical") -> int:
 	var remaining := maxi(amount, 0)
+	Log.d("[DBG-BattleAPI] deal_damage: source=%s target=%s amount=%d" % [source, target_node.name if target_node else "null", remaining])
 	if remaining <= 0 or target_node == null:
 		return 0
+
+	# 0. 闪避检查（神圣之盾/庇护）：优先于护甲结算
+	var tgt_sc := _find_component(target_node, "StatusComponent")
+	if tgt_sc and tgt_sc.has_method("get_status_stacks"):
+		if tgt_sc.get_status_stacks("divine_shield") > 0:
+			# 闪避：消耗一层，完全免疫本次伤害
+			var status = tgt_sc.get_statuses()
+			for st in status:
+				if st.data.id == "divine_shield":
+					tgt_sc.remove_status(st)
+					break
+			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
+			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining)
+			_emit_damage_signal(source, target_node, amount, 0)
+			return 0
 
 	# 1. 护甲吸收
 	var block: BlockComponent = _find_component(target_node, "BlockComponent") as BlockComponent
@@ -50,6 +66,35 @@ func deal_damage(source: String, target_node: Node, amount: int, damage_type: St
 		life.take_damage(remaining, source)
 
 	# 3. 信号
+	_emit_damage_signal(source, target_node, amount, remaining)
+	return remaining
+
+
+## 无视护甲的伤害（力场伤害等）
+func deal_damage_ignore_block(source: String, target_node: Node, amount: int, _damage_type: String = "force") -> int:
+	var remaining := maxi(amount, 0)
+	if remaining <= 0 or target_node == null:
+		return 0
+
+	# 0. 闪避检查（神圣之盾/庇护）：优先于一切
+	var tgt_sc := _find_component(target_node, "StatusComponent")
+	if tgt_sc and tgt_sc.has_method("get_status_stacks"):
+		if tgt_sc.get_status_stacks("divine_shield") > 0:
+			var status = tgt_sc.get_statuses()
+			for st in status:
+				if st.data.id == "divine_shield":
+					tgt_sc.remove_status(st)
+					break
+			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
+			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining)
+			_emit_damage_signal(source, target_node, amount, 0)
+			return 0
+
+	# 跳过护甲，直接扣生命
+	var life: LifeComponent = _find_component(target_node, "LifeComponent") as LifeComponent
+	if life:
+		life.take_damage(remaining, source)
+
 	_emit_damage_signal(source, target_node, amount, remaining)
 	return remaining
 
@@ -101,11 +146,22 @@ func heal(amount: int, context: Dictionary = {}) -> int:
 		_append_log("[BattleAPI] 治疗跳过：缺少 deck_manager")
 		return 0
 
+	# 从弃牌堆最底部（最早进入的牌）取 X 张
 	var moved := 0
+	var picked_cards: Array = []
 	while moved < requested and not deck_manager.discard_pile.is_empty():
-		var card = deck_manager.discard_pile.pop_back()
-		deck_manager.draw_pile.append(card)
+		# pop_front = 取最底部（最早进入弃牌堆的牌）
+		var card = deck_manager.discard_pile.pop_front()
+		picked_cards.append(card)
 		moved += 1
+
+	# 洗混取出的牌
+	if picked_cards.size() > 1:
+		picked_cards.shuffle()
+
+	# 放入就绪牌堆底部
+	for card in picked_cards:
+		deck_manager.draw_pile.append(card)
 
 	if deck_manager.has_method("_update_deck_count"):
 		deck_manager._update_deck_count()
@@ -179,7 +235,14 @@ func draw_cards(count: int, context: Dictionary = {}) -> int:
 func _find_component(parent: Node, node_name: String) -> Node:
 	if parent == null:
 		return null
-	return parent.get_node_or_null(node_name)
+	var comp = parent.get_node_or_null(node_name)
+	if comp != null:
+		return comp
+	# 组件不在target上 → 查父节点（如 EnemyUI → Enemy_0）
+	var grandparent = parent.get_parent()
+	if grandparent != null:
+		return grandparent.get_node_or_null(node_name)
+	return null
 
 
 func _emit_damage_signal(source: String, target_node: Node, amount: int, final_amount: int) -> void:

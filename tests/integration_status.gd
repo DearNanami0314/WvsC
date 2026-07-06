@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 状态系统集成测试 (Deemo 0.7)
@@ -16,7 +16,7 @@ var _damage_count := 0
 
 
 func _ready() -> void:
-	print("[integration_status] ====== START ======")
+	Log.d("[integration_status] ====== START ======")
 	var failures := 0
 	Events.damage_dealt.connect(_on_damage_dealt)
 
@@ -77,11 +77,11 @@ func _ready() -> void:
 	sc._tick_durations()
 	failures += _assert("bare: removed cleanly", sc._statuses.is_empty())
 
-	print("[integration_status] ====== END ======")
+	Log.d("[integration_status] ====== END ======")
 	if failures > 0:
-		print("[integration_status] FAIL: %d case(s)" % failures)
+		Log.d("[integration_status] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
-	print("[integration_status] ALL PASS")
+	Log.d("[integration_status] ALL PASS")
 	get_tree().quit(0)
 
 
@@ -109,7 +109,7 @@ func _on_damage_dealt(_s: String, _t: String, _a: int, _f: int) -> void:
 
 func _assert(label: String, cond: bool) -> int:
 	if cond:
-		print("  v %s" % label)
+		Log.d("  v %s" % label)
 		return 0
-	print("  x %s" % label)
+	Log.d("  x %s" % label)
 	return 1

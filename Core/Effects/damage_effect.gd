@@ -17,7 +17,16 @@ func execute(context: Dictionary) -> void:
 	var targets: Array = context.get("targets", [])
 	var source := _get_source_label(context)
 	var damage_type := str(params.get("damage_type", "physical"))
+	var ignore_block: bool = bool(params.get("ignore_block", false))
 	var source_node: Node = context.get("source_node") as Node
+	# 腐蚀惩罚：效果减半
+	var corruption_penalty: bool = bool(context.get("corruption_penalty", false))
+	if corruption_penalty:
+		amount = ceili(float(amount) * 0.5)
+	# 全局加成（♠J 持有效果）
+	var char_stats = context.get("character_stats")
+	if char_stats and char_stats.bonus_damage > 0:
+		amount += char_stats.bonus_damage
 	var applied := 0
 
 	for target in targets:
@@ -25,10 +34,13 @@ func execute(context: Dictionary) -> void:
 			continue
 
 		var final_dmg := _calc_final_damage(amount, source_node, target as Node)
-		BattleAPI.deal_damage(source, target as Node, final_dmg, damage_type)
+		if ignore_block:
+			BattleAPI.deal_damage_ignore_block(source, target as Node, final_dmg, damage_type)
+		else:
+			BattleAPI.deal_damage(source, target as Node, final_dmg, damage_type)
 		applied += 1
 
-	_append_log("伤害效果：amount=%d, applied=%d, source=%s" % [amount, applied, source])
+	_append_log("伤害效果：amount=%d, applied=%d, source=%s, ignore_block=%s" % [amount, applied, source, str(ignore_block)])
 
 
 func _calc_final_damage(base: int, source_node: Node, target_node: Node) -> int:
@@ -46,6 +58,15 @@ func _calc_final_damage(base: int, source_node: Node, target_node: Node) -> int:
 		if tgt_sc and tgt_sc.has_method("get_status_stacks"):
 			if tgt_sc.get_status_stacks("vulnerable") > 0:
 				dmg = ceili(float(dmg) * VULNERABLE_MULTIPLIER)
+
+	# 目标减伤（如阿瓦隆庇护: 每层 -1 伤害）
+	if target_node:
+		var tgt_sc := _find_component(target_node, "StatusComponent")
+		if tgt_sc and tgt_sc.has_method("get_statuses"):
+			for status in tgt_sc.get_statuses():
+				var reduction: int = status.data.flat_damage_reduction
+				if reduction > 0:
+					dmg -= reduction * status.current_stacks
 
 	return maxi(dmg, 0)
 

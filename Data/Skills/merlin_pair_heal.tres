@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://ckdtguja73tn2"]
+
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_config"]
+
+[sub_resource type="Resource" id="CFG_Heal"]
+script = ExtResource("2_config")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 6
+}
+
+[sub_resource type="Resource" id="CFG_Draw"]
+script = ExtResource("2_config")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount": 1
+}
+
+[resource]
+script = ExtResource("1_skill")
+id = "merlin_pair_heal"
+skill_name = "元素调和"
+description = "对子技能：恢复 6 点生命，抽 1 张牌。"
+pattern_type = 2
+target_type = 1
+effects = Array[ExtResource("2_config")]([SubResource("CFG_Heal"), SubResource("CFG_Draw")])

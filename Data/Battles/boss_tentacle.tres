@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://Data/Enemies/boss_tentacle.tres" id="3_boss"]
+
+[resource]
+script = ExtResource("1_config")
+battle_id = "boss_tentacle"
+battle_type = 2
+display_name = "千面之魔的试炼"
+description = "千面之魔的触须从虚空中伸出，它拥有腐蚀和二阶段形态。在时间条满之前击败它！"
+enemies = Array[ExtResource("2_enemy")]([ExtResource("3_boss")])
+layout_mode = 0
+can_flee = false
+gold_reward_min = 30
+gold_reward_max = 50
+drops_relic = true

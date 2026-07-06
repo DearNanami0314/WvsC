@@ -2,18 +2,20 @@
 
 [ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
 [ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_config"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="3_vuln"]
 
 [sub_resource type="Resource" id="CFG"]
 script = ExtResource("2_config")
-effect_script_path = "res://Core/Effects/strip_block_effect.gd"
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
-"amount": 1
+"stacks": 1,
+"status_data": ExtResource("3_vuln")
 }
 
 [resource]
 script = ExtResource("1_skill")
 id = "single_club"
-skill_name = "破甲一击"
-description = "♣ 单张：消除单个敌人 1 点护甲。"
+skill_name = "弱点洞察"
+description = "♣单张：对单个敌人施加1层易伤（受到伤害+50%）。"
 pattern_type = 1
 effects = Array[ExtResource("2_config")]([SubResource("CFG")])

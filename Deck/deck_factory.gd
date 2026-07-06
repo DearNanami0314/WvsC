@@ -1,0 +1,109 @@
+﻿class_name DeckFactory
+extends RefCounted
+
+# =========================================================
+# 牌组工厂
+# 职责：构建初始牌组 — 循环生成 40 张基础 A~10
+#        + 从 Data/Cards/ 可加载特殊牌（JQK/Joker）
+# 数据驱动：增删特殊牌只需新建/删除 .tres 文件，零代码改动
+#
+# 所有卡牌均通过 CardInstance.from_template() 实例化。
+# 这样每张卡都是独立对象，.tres 共享引用不会导致腐蚀串扰。
+# =========================================================
+
+# -------------------------
+# Constants
+# -------------------------
+const SPECIAL_CARDS_DIR := "res://Data/Cards/"
+
+
+# =========================================================
+# 公开接口
+# =========================================================
+
+## 构建起始牌组（40 张 A~10 + 所有特殊牌）
+static func build_starting_deck() -> Array:
+	var deck: Array = []
+
+	# 基础 40 张：4 花色 × A~10（rank 1~10）
+	for suit in CardData.Suit.values():
+		for rank in range(1, 11):
+			deck.append(_make_base_card(suit, rank))
+
+	# 特殊牌：扫描 Data/Cards/ 目录下所有 .tres 文件
+	_load_special_cards(deck)
+
+	Log.d("[DeckFactory] 起始牌组构建完成: 基础=%d, 特殊=%d, 总计=%d" \
+		% [40, deck.size() - 40, deck.size()])
+	return deck
+
+
+## 单独构建基础牌（不包含特殊牌），用于纯基础测试
+static func build_base_deck() -> Array:
+	var deck: Array = []
+	for suit in CardData.Suit.values():
+		for rank in range(1, 11):
+			deck.append(_make_base_card(suit, rank))
+	return deck
+
+
+## 从 CharacterData 构建角色牌组（A~10基础牌 + JQK特殊牌）
+## 大小王不加入牌组，由 CharacterStats 独立持有（左下角图标系统）
+static func build_character_deck(char_data: CharacterData) -> Array:
+	var deck: Array = []
+
+	# 生成 40 张基础牌（A~10 × 4 花色）
+	for suit in CardData.Suit.values():
+		for rank in range(1, 11):
+			deck.append(_make_base_card(suit, rank))
+
+	# JQK 特殊牌（从 Data/Cards/ 目录扫描，跳过 Joker）
+	_load_special_cards(deck)
+
+	Log.d("[DeckFactory] 角色牌组构建完成: 总计=%d (不含大小王)" % deck.size())
+	return deck
+
+
+# =========================================================
+# 内部实现
+# =========================================================
+
+## 创建一张基础牌（A~10，普通类型）
+static func _make_base_card(suit: int, rank: int) -> CardData:
+	var card := CardData.new()
+	card.suit = suit as CardData.Suit
+	card.rank = rank
+	card.id = "%d_%d" % [suit, rank]
+	card.display_name = card.get_short_text()
+	# 包装为独立实例
+	return CardInstance.from_template(card)
+
+
+## 从 Data/Cards/ 加载特殊牌 .tres 文件，包装为独立实例
+static func _load_special_cards(deck: Array) -> void:
+	var dir := DirAccess.open(SPECIAL_CARDS_DIR)
+	if dir == null:
+		return
+
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	var loaded := 0
+	while not file_name.is_empty():
+		if file_name.ends_with(".tres") or file_name.ends_with(".res"):
+			# 跳过大小王（独立系统，不加入牌组）
+			if file_name.begins_with("joker"):
+				file_name = dir.get_next()
+				continue
+			var path := SPECIAL_CARDS_DIR.path_join(file_name)
+			var card := load(path)
+			if card is CardData:
+				# 包装为独立实例，避免 .tres 共享引用
+				deck.append(CardInstance.from_template(card))
+				loaded += 1
+			else:
+				push_warning("[DeckFactory] 跳过非 CardData 资源: %s" % path)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+
+	if loaded > 0:
+		Log.d("[DeckFactory] 加载了 %d 张特殊牌" % loaded)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fraying"
+status_name = "虚损"
+description = "摸牌阶段少摸X张牌（至少摸0张），摸牌阶段结束后移除此状态。"
+max_stacks = 5
+default_duration = 0
+stack_behavior = 1
+disposition = 1
+dispellable = true

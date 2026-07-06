@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 const SkillResolverScript := preload("res://Core/Resolver/skill_resolver.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
@@ -23,7 +23,7 @@ func _setup_autoloads() -> void:
 
 
 func _init() -> void:
-	print("[test_skill_resolver_chain] ====== 开始 ======")
+	Log.d("[test_skill_resolver_chain] ====== 开始 ======")
 	_setup_autoloads()
 
 	var resolver = SkillResolverScript.new()
@@ -93,10 +93,10 @@ func _init() -> void:
 	failures += _assert_effect_count("四条技能效果数量", four_kind_result, 1)
 
 	if failures > 0:
-		print("[test_skill_resolver_chain] FAIL: %d case(s) failed" % failures)
+		Log.d("[test_skill_resolver_chain] FAIL: %d case(s) failed" % failures)
 		quit(1)
 
-	print("[test_skill_resolver_chain] ALL PASS")
+	Log.d("[test_skill_resolver_chain] ALL PASS")
 	quit(0)
 
 
@@ -110,36 +110,36 @@ func _make_card(rank: int, suit: int) -> CardData:
 
 func _assert_damage(label: String, results: Array, expected_damage: int) -> int:
 	if results.is_empty():
-		print("  ✗ %s: results is empty" % label)
+		Log.d("  ✗ %s: results is empty" % label)
 		return 1
 
 	var actual_damage = int(results[0].get("damage", -1))
 	if actual_damage == expected_damage:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
 
-	print("  ✗ %s: expected=%d, actual=%d" % [label, expected_damage, actual_damage])
+	Log.d("  ✗ %s: expected=%d, actual=%d" % [label, expected_damage, actual_damage])
 	return 1
 
 
 func _assert_effect_count(label: String, results: Array, expected_count: int) -> int:
 	if results.is_empty():
-		print("  ✗ %s: results is empty" % label)
+		Log.d("  ✗ %s: results is empty" % label)
 		return 1
 
 	var effects: Array = results[0].get("effects", [])
 	if effects.size() == expected_count:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
 
-	print("  ✗ %s: expected=%d, actual=%d" % [label, expected_count, effects.size()])
+	Log.d("  ✗ %s: expected=%d, actual=%d" % [label, expected_count, effects.size()])
 	return 1
 
 
 func _assert_text(label: String, actual: String, expected: String) -> int:
 	if actual == expected:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
 
-	print("  ✗ %s: expected=%s, actual=%s" % [label, expected, actual])
+	Log.d("  ✗ %s: expected=%s, actual=%s" % [label, expected, actual])
 	return 1

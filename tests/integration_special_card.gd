@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 特殊牌三钩子集成测试 (Demo 0.7)
@@ -19,7 +19,7 @@ var _draw_called := 0
 
 
 func _ready() -> void:
-	print("[integration_special_card] ====== START ======")
+	Log.d("[integration_special_card] ====== START ======")
 	var failures := 0
 
 	# === 数据资源自检 ===
@@ -38,7 +38,7 @@ func _ready() -> void:
 	failures += _assert("has_active=false", not sp.has_active())
 
 	# === 钩子2 被动型: 对子里含一张被动牌(组牌抽1) ===
-	print("--- 钩子2: 被动型(组牌抽1) ---")
+	Log.d("--- 钩子2: 被动型(组牌抽1) ---")
 	_draw_called = 0
 	var deck := DeckManagerScript.new(); add_child(deck)
 	for i in range(3):
@@ -59,7 +59,7 @@ func _ready() -> void:
 	failures += _assert("被动抽牌触发(draw_cards被调1次)", _draw_called == 1)
 
 	# === 钩子2 否定: 单张不触发被动 ===
-	print("--- 钩子2否定: 单张不触发被动 ---")
+	Log.d("--- 钩子2否定: 单张不触发被动 ---")
 	_draw_called = 0
 	var single := _make_card(5, CardData.Suit.CLUB)
 	single.card_type = CardData.CardType.PASSIVE_TRIGGER
@@ -68,7 +68,7 @@ func _ready() -> void:
 	failures += _assert("单张不触发被动抽牌", _draw_called == 0)
 
 	# === 钩子1 持有型: hold_sequence.create_effects 可实例化 ===
-	print("--- 钩子1: 持有型数据 ---")
+	Log.d("--- 钩子1: 持有型数据 ---")
 	var hold_cfg := ConfigEffectScript.new()
 	hold_cfg.effect_script_path = "res://Core/Effects/draw_effect.gd"
 	hold_cfg.params = {"amount": 1}
@@ -80,17 +80,17 @@ func _ready() -> void:
 	failures += _assert("hold create_effects 返回1", hold_sp.hold_sequence.create_effects().size() == 1)
 
 	# === 钩子3 主动型: active 数据自检 ===
-	print("--- 钩子3: 主动型数据 ---")
+	Log.d("--- 钩子3: 主动型数据 ---")
 	var act_sp := CardSpecialScript.new()
 	act_sp.active_sequence = seq
 	failures += _assert("has_active=true", act_sp.has_active())
 
-	print("[integration_special_card] ====== END ======")
+	Log.d("[integration_special_card] ====== END ======")
 	if failures > 0:
-		print("[integration_special_card] FAIL: %d case(s)" % failures)
+		Log.d("[integration_special_card] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	else:
-		print("[integration_special_card] ALL PASS")
+		Log.d("[integration_special_card] ALL PASS")
 		get_tree().quit(0)
 
 
@@ -107,7 +107,7 @@ func _make_card(rank: int, suit: int) -> CardData:
 
 func _assert(label: String, cond: bool) -> int:
 	if cond:
-		print("  v %s" % label)
+		Log.d("  v %s" % label)
 		return 0
-	print("  x %s" % label)
+	Log.d("  x %s" % label)
 	return 1

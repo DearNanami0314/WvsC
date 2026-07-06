@@ -33,8 +33,11 @@ func execute(context: Dictionary) -> void:
 		if target is Node:
 			if target.has_node("StatusComponent"):
 				comp = target.get_node("StatusComponent") as StatusComponent
-			elif target.has_method("get_node"):
-				comp = target.get_node("StatusComponent") as StatusComponent
+			else:
+				# 组件不在target上 → 查父节点（如 EnemyUI → Enemy_0）
+				var parent = target.get_parent()
+				if parent and parent.has_node("StatusComponent"):
+					comp = parent.get_node("StatusComponent") as StatusComponent
 
 		if comp == null:
 			_append_log("施加状态跳过：目标无 StatusComponent")

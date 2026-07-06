@@ -1,4 +1,4 @@
-class_name HandUI
+﻿class_name HandUI
 extends HBoxContainer
 
 const CARD_UI_SCENE := preload("res://Scenes/CardUI/card_ui.tscn")
@@ -21,10 +21,14 @@ var _select_min := 0
 var _select_max := 0
 signal _selection_done(cards: Array)
 
+## 主动型牌（K）预览是否显示特殊技能（默认是）
+var _preview_is_special: bool = true
+
 
 func _ready() -> void:
 	Events.hand_changed.connect(_on_hand_changed)
 	Events.hand_selection_confirm_pressed.connect(_on_selection_confirm)
+	Events.skill_toggle_requested.connect(_on_skill_toggle_requested)
 
 
 # =========================================================
@@ -58,7 +62,7 @@ func _on_selection_confirm() -> void:
 	var result: Array = []
 	for child in get_children():
 		var card_ui := child as CardUI
-		if card_ui and card_ui.card_data and selected_ids.has(card_ui.card_data.id):
+		if card_ui and card_ui.card_data and selected_ids.has(_get_card_key(card_ui.card_data)):
 			result.append(card_ui.card_data)
 	_selection_done.emit(result)
 
@@ -67,7 +71,7 @@ func _refresh_selection_highlight() -> void:
 	for child in get_children():
 		var card_ui := child as CardUI
 		if card_ui and card_ui.card_data:
-			card_ui.selected = selected_ids.has(card_ui.card_data.id)
+			card_ui.selected = selected_ids.has(_get_card_key(card_ui.card_data))
 
 
 func _on_hand_changed(cards: Array) -> void:
@@ -75,7 +79,7 @@ func _on_hand_changed(cards: Array) -> void:
 
 
 func _render_cards(cards: Array) -> void:
-	# 清理失效选中（手牌变化后可能已有卡被打出）
+	Log.d("[DBG-HandUI] _render_cards: 手牌数=%d, 选中数=%d" % [cards.size(), selected_ids.size()])
 	_prune_selection(cards)
 
 	for child in get_children():
@@ -86,46 +90,61 @@ func _render_cards(cards: Array) -> void:
 		add_child(card_ui)
 		card_ui.card_data = card_data
 		card_ui.clicked.connect(_on_card_ui_clicked)
-		card_ui.selected = selected_ids.has(card_data.id)
+		card_ui.selected = selected_ids.has(_get_card_key(card_data))
+		# 腐蚀视觉效果
+		if card_data is CardInstance and card_data.corrupted:
+			card_ui.corrupted = true
 
 	_update_pattern_hint()
 
 
 func _on_card_ui_clicked(card_data: CardData) -> void:
 	if not card_data:
+		Log.d("[DBG-HandUI] 点击收到 null card_data, 丢弃")
 		return
+
+	var card_key := _get_card_key(card_data)
+	Log.d("[DBG-HandUI] 点击 id=%s key=%s" % [card_data.id, card_key])
 
 	# 选择模式：受伤弃手牌等，限制 max，不做牌型预览
 	if _selection_mode:
-		if selected_ids.has(card_data.id):
-			selected_ids.erase(card_data.id)
+		if selected_ids.has(card_key):
+			selected_ids.erase(card_key)
 		else:
 			if selected_ids.size() >= _select_max:
-				return  # 已达上限，忽略
-			selected_ids[card_data.id] = true
+				Log.d("[DBG-HandUI] 选择模式已达上限 %d, 忽略" % _select_max)
+				return
+			selected_ids[card_key] = true
 		_refresh_selection_highlight()
 		Events.hand_selection_count_changed.emit(selected_ids.size(), _select_min, _select_max)
 		return
 
-	if selected_ids.has(card_data.id):
-		selected_ids.erase(card_data.id)
+	# 正常选牌模式
+	var was_selected := selected_ids.has(card_key)
+	if was_selected:
+		selected_ids.erase(card_key)
 		Events.card_unselected.emit(card_data)
+		Log.d("[DBG-HandUI] → 取消选中, 当前选中数=%d" % selected_ids.size())
 	else:
-		selected_ids[card_data.id] = true
+		selected_ids[card_key] = true
 		Events.card_selected.emit(card_data)
+		Log.d("[DBG-HandUI] → 设为选中, 当前选中数=%d" % selected_ids.size())
+
+	# 选中变化时重置为特殊技能优先
+	_preview_is_special = true
 
 	# 刷新当前 UI 的高亮状态
 	for child in get_children():
 		var card_ui := child as CardUI
 		if card_ui:
-			card_ui.selected = selected_ids.has(card_ui.card_data.id)
+			card_ui.selected = selected_ids.has(_get_card_key(card_ui.card_data))
 
 	_update_pattern_hint()
 
 
 func request_play_selected() -> void:
 	if selected_cards.is_empty():
-		print("[HandUI] 当前未选牌，无法打出")
+		Log.d("[HandUI] 当前未选牌，无法打出")
 		return
 
 	Events.play_cards_requested.emit(selected_cards.duplicate())
@@ -133,31 +152,31 @@ func request_play_selected() -> void:
 
 func request_discard_selected() -> void:
 	if selected_cards.is_empty():
-		print("[HandUI] 当前未选牌，无法弃置")
+		Log.d("[HandUI] 当前未选牌，无法弃置")
 		return
 
 	Events.discard_cards_requested.emit(selected_cards.duplicate())
 
 
 func _prune_selection(current_cards: Array) -> void:
-	var alive_ids := {}
+	var alive_keys := {}
 	for c: CardData in current_cards:
-		alive_ids[c.id] = true
+		alive_keys[_get_card_key(c)] = true
 
 	var to_remove: Array = []
-	for id in selected_ids.keys():
-		if not alive_ids.has(id):
-			to_remove.append(id)
+	for key in selected_ids.keys():
+		if not alive_keys.has(key):
+			to_remove.append(key)
 
-	for id in to_remove:
-		selected_ids.erase(id)
+	for key in to_remove:
+		selected_ids.erase(key)
 
 
 func _update_pattern_hint() -> void:
 	selected_cards.clear()
 	for child in get_children():
 		var card_ui := child as CardUI
-		if card_ui and card_ui.card_data and selected_ids.has(card_ui.card_data.id):
+		if card_ui and card_ui.card_data and selected_ids.has(_get_card_key(card_ui.card_data)):
 			selected_cards.append(card_ui.card_data)
 
 	var pattern_type: int = pattern_engine.detect(selected_cards)
@@ -171,10 +190,57 @@ func _emit_skill_preview(pattern_type: int) -> void:
 		Events.skill_preview_updated.emit(pattern_type, "", "none", [])
 		return
 
-	var skill: Skill = skill_resolver.get_skill_for_pattern(pattern_type)
+	var skill: Skill = skill_resolver.get_skill_for_pattern(pattern_type, selected_cards)
+	var skill_name := skill.skill_name if skill else "null"
+	var target_type := skill.get_target_type_key() if skill and skill.has_method("get_target_type_key") else "none"
+
+	# 单张主动型牌：优先展示特殊技能（蛇毒/猎刃印记等）
+	if pattern_type == PatternTypes.Type.SINGLE and selected_cards.size() == 1:
+		var card := selected_cards[0] as CardData
+		if card and card.special and card.special.has_active():
+			if _preview_is_special:
+				skill_name = card.special.active_label
+				# 按花色判断目标类型：♠♣→单体敌人(拖拽)，♥♦→自身(点击)
+				target_type = _get_active_target_type(card)
+			# else: 保持默认的单张花色技能（暗影刺击等）
+
+	Log.d("[DBG-HandUI] 技能预览: pattern=%d cards=%d skill=%s target=%s" % [
+		pattern_type, selected_cards.size(), skill_name, target_type,
+	])
 	Events.skill_preview_updated.emit(
 		pattern_type,
-		skill.skill_name,
-		skill.get_target_type_key(),
+		skill_name,
+		target_type,
 		selected_cards.duplicate(),
 	)
+
+
+## 切换主动型牌的特殊/通用技能预览
+func _on_skill_toggle_requested() -> void:
+	if selected_cards.size() != 1:
+		return
+	var card := selected_cards[0] as CardData
+	if card == null or card.special == null or not card.special.has_active():
+		return
+	_preview_is_special = not _preview_is_special
+	Log.d("[HandUI] 切换技能预览: is_special=%s" % str(_preview_is_special))
+	_update_pattern_hint()
+
+
+## 根据花色判断主动型K牌的目标类型
+## ♠♣ → single_enemy（拖拽选敌）；♥♦ → self（点击直接释放）
+func _get_active_target_type(card: CardData) -> String:
+	match card.suit:
+		CardData.Suit.SPADE, CardData.Suit.CLUB:
+			return "single_enemy"
+		CardData.Suit.HEART, CardData.Suit.DIAMOND:
+			return "self"
+		_:
+			return "single_enemy"
+
+
+## 获取卡牌的唯一标识（CardInstance 用 instance_id，普通 CardData 用 id）
+func _get_card_key(card: CardData) -> String:
+	if card is CardInstance and card.instance_id != "":
+		return card.instance_id
+	return card.id

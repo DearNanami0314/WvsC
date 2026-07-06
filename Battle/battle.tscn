@@ -23,8 +23,7 @@ centered = false
 
 [node name="EffectsContainer" type="Node2D" parent="BattlefieldLayer" unique_id=458393121]
 
-[node name="Enemy" parent="BattlefieldLayer" unique_id=1827590552 instance=ExtResource("5_enemy")]
-position = Vector2(1046, 432)
+[node name="EnemyContainer" type="Node2D" parent="BattlefieldLayer" unique_id=482939111]
 
 [node name="PlayerHUD" parent="." unique_id=1075620541 instance=ExtResource("6_player_hud")]
 
@@ -37,7 +36,7 @@ visible = false
 offset_left = 246.0
 offset_top = 129.0
 offset_right = 318.0
-offset_bottom = 177.0
+offset_bottom = 175.0
 
 [node name="TurnManager" type="Node" parent="." unique_id=609286993]
 script = ExtResource("2_turn")

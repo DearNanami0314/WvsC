@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "suppress"
+status_name = "抑制"
+description = "无法打出非单张牌型。"
+max_stacks = 1
+default_duration = 2
+stack_behavior = 0
+disposition = 1
+dispellable = true

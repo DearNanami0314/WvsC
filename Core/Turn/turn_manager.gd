@@ -1,4 +1,4 @@
-class_name TurnManager
+﻿class_name TurnManager
 extends Node
 
 # =========================================================
@@ -18,8 +18,9 @@ var current_phase: Phase.PlayerPhase = Phase.PlayerPhase.TURN_START
 # 当前回合数（从1开始）
 var turn_number := 0
 
-# 每个阶段最短停留时长（秒）
-@export var min_phase_duration_seconds: float = 1.0
+# 每个阶段最短停留时长（秒）— 用于显示阶段字幕
+# 自动推进阶段（TURN_START/DRAW）会快速流过，0.3s 足以看到字幕
+@export var min_phase_duration_seconds: float = 0.3
 
 var _phase_advance_locked := false
 var _pending_phase_advance := false
@@ -38,7 +39,7 @@ func start_player_turn() -> void:
 	_phase_advance_locked = false
 	_pending_phase_advance = false
 	_phase_lock_timer = null
-	print("[TurnManager] === 玩家回合 %d 开始 ===" % turn_number)
+	Log.d("[TurnManager] === 玩家回合 %d 开始 ===" % turn_number)
 	Events.append_battle_log("玩家回合 %d 开始" % turn_number)
 	Events.turn_started.emit(current_side)
 	# 自动推进到第一个阶段
@@ -51,7 +52,7 @@ func start_enemy_turn() -> void:
 	_phase_advance_locked = false
 	_pending_phase_advance = false
 	_phase_lock_timer = null
-	print("[TurnManager] === 敌方回合 开始 ===")
+	Log.d("[TurnManager] === 敌方回合 开始 ===")
 	Events.append_battle_log("敌方回合开始")
 	Events.turn_started.emit(current_side)
 
@@ -67,7 +68,7 @@ func advance_phase() -> void:
 		return
 
 	var phase_name: String = Phase.PlayerPhase.keys()[current_phase]
-	print("[TurnManager] 阶段 -> %s" % phase_name)
+	Log.d("[TurnManager] 阶段 -> %s" % phase_name)
 	Events.append_battle_log("阶段切换：%s" % phase_name)
 	_lock_phase_advance_if_needed()
 	Events.phase_changed.emit(current_phase)
@@ -93,7 +94,7 @@ func _perform_phase_advance() -> void:
 		_phase_advance_locked = false
 		_pending_phase_advance = false
 		_phase_lock_timer = null
-		print("[TurnManager] === 玩家回合 %d 结束 ===" % turn_number)
+		Log.d("[TurnManager] === 玩家回合 %d 结束 ===" % turn_number)
 		Events.append_battle_log("玩家回合 %d 结束" % turn_number)
 		Events.turn_ended.emit(current_side)
 		return

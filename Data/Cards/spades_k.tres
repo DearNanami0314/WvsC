@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dp33nt55u064n"]
+
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4"]
+[ext_resource type="Resource" uid="uid://bnxgakaeaid4d" path="res://Data/Statuses/poison.tres" id="5_poison"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("4")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 5,
+"status_data": ExtResource("5_poison")
+}
+
+[sub_resource type="Resource" id="Seq_1"]
+script = ExtResource("3")
+effects = Array[ExtResource("4")]([SubResource("Effect_1")])
+
+[sub_resource type="Resource" id="Special_1"]
+script = ExtResource("2")
+active_sequence = SubResource("Seq_1")
+active_choice_title = "选择效果"
+active_label = "蛇毒 (5层中毒)"
+normal_label = "作为普通牌"
+
+[resource]
+script = ExtResource("1")
+id = "spades_k"
+rank = 13
+card_type = 3
+display_name = "♠K"
+description = "主动型：单独打出时，可选择造成 5 层中毒。"
+tags = PackedStringArray("jqk", "spade")
+special = SubResource("Special_1")

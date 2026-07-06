@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pressure"
+status_name = "压力"
+description = "弃牌阶段手牌上限减少X（每层-1）。"
+max_stacks = 5
+default_duration = 3
+stack_behavior = 1
+disposition = 1
+dispellable = true

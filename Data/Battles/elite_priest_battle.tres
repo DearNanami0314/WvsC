@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://Data/Enemies/fanatic_priest.tres" id="3_priest"]
+
+[resource]
+script = ExtResource("1_config")
+battle_id = "elite_priest_battle"
+battle_type = 1
+display_name = "狂信者祭司"
+description = "狂信者祭司正在进行亵渎咏唱，在时间条满之前击败她！"
+enemies = Array[ExtResource("2_enemy")]([ExtResource("3_priest")])
+layout_mode = 0
+can_flee = false
+gold_reward_min = 15
+gold_reward_max = 15
+drops_relic = false

@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://ti21ke0ykxjt"]
+
+[ext_resource type="Script" uid="uid://di51yt7hrh1n8" path="res://Scenes/UI/log_panel.gd" id="1_panel"]
+
+[node name="LogPanel" type="CanvasLayer" unique_id=1954401554]
+layer = 100
+script = ExtResource("1_panel")
+
+[node name="Root" type="Control" parent="." unique_id=1260960297]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BG" type="ColorRect" parent="Root" unique_id=763925803]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Margin" type="MarginContainer" parent="Root" unique_id=1847517206]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin" unique_id=117259723]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="ModeLabel" type="Label" parent="Root/Margin/VBox" unique_id=599534017]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "[详细模式] Tab→简略 | ESC关闭"
+
+[node name="LogText" type="RichTextLabel" parent="Root/Margin/VBox" unique_id=928238345]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(800, 400)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+scroll_following = true
+
+[node name="Footer" type="HBoxContainer" parent="Root/Margin/VBox" unique_id=1694295342]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CmdPrompt" type="Label" parent="Root/Margin/VBox/Footer" unique_id=912380510]
+layout_mode = 2
+text = ">"
+
+[node name="CmdInput" type="LineEdit" parent="Root/Margin/VBox/Footer" unique_id=179371913]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入指令... (Kill/Skill/Effect/Status_on/Status_off/Status_trigger)"

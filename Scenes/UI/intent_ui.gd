@@ -16,7 +16,7 @@ func _ready() -> void:
 	_show_default()
 
 
-func _on_enemy_intent_changed(action: String, value: int) -> void:
+func _on_enemy_intent_changed(_enemy_index: int, action: String, value: int) -> void:
 	match action:
 		"attack":
 			intent_label.text = "Intent: Attack (%d)" % value
@@ -27,7 +27,7 @@ func _on_enemy_intent_changed(action: String, value: int) -> void:
 	show()
 
 
-func _on_enemy_action_completed(_enemy) -> void:
+func _on_enemy_action_completed(_enemy, _enemy_index: int) -> void:
 	# 动作完成后保持显示（已被 enemy_intent_changed 更新为下回合预测）
 	pass
 

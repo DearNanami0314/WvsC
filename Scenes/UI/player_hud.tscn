@@ -3,15 +3,11 @@
 [ext_resource type="Script" uid="uid://b7gg2u520d7cl" path="res://Scenes/UI/player_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" uid="uid://brfpvct3j285e" path="res://Scenes/UI/hand_ui.tscn" id="2_hand"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/pattern_hint_ui.tscn" id="3_pattern"]
-[ext_resource type="FontFile" uid="uid://1jly0smcxdgu" path="res://Art/pixel_rpg.ttf" id="5_2xnho"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="5_mx1kb"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
 [ext_resource type="PackedScene" uid="uid://bxyj7m5wcqiv0" path="res://Scenes/UI/pile_ui.tscn" id="7_pile"]
-
-[sub_resource type="Theme" id="Theme_2xnho"]
-default_font = ExtResource("5_2xnho")
-default_font_size = 24
+[ext_resource type="PackedScene" path="res://Scenes/UI/joker_panel.tscn" id="8_joker"]
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=96245151]
 script = ExtResource("1_hud")
@@ -73,7 +69,7 @@ alignment = 1
 [node name="PatternHintUI" parent="Root/HintArea" unique_id=211828687 instance=ExtResource("3_pattern")]
 layout_mode = 2
 
-[node name="SkillHintUI" parent="Root/HintArea" unique_id=1438846190 instance=ExtResource("5_skill_hint")]
+[node name="SkillHintUI" parent="Root/HintArea" unique_id=1438686190 instance=ExtResource("5_skill_hint")]
 layout_mode = 2
 
 [node name="SkillTokenUI" parent="Root" unique_id=350881208 instance=ExtResource("6_skill_token")]
@@ -97,24 +93,24 @@ offset_left = 887.0
 offset_top = 670.0
 offset_right = 1071.0
 offset_bottom = 711.0
-theme = SubResource("Theme_2xnho")
+theme_override_font_sizes/font_size = 24
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="PlayCardsButton" type="Button" parent="Root/ActionButtons" unique_id=130462599]
 unique_name_in_owner = true
 layout_mode = 2
-text = "鎵撳嚭"
+text = "打出"
 
 [node name="EndPlayPhaseButton" type="Button" parent="Root/ActionButtons" unique_id=1064337968]
 unique_name_in_owner = true
 layout_mode = 2
-text = "缁撴潫"
+text = "结束"
 
 [node name="DiscardSelectedButton" type="Button" parent="Root/ActionButtons" unique_id=2055720553]
 unique_name_in_owner = true
 layout_mode = 2
-text = "寮冪疆"
+text = "弃置"
 
 [node name="ConfirmSelectionButton" type="Button" parent="Root/ActionButtons" unique_id=2055720554]
 unique_name_in_owner = true
@@ -141,7 +137,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 28
-text = "闃舵瀛楀箷"
+text = "阶段字幕"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -152,3 +148,6 @@ offset_left = -118.0
 offset_top = -183.0
 offset_right = 122.0
 offset_bottom = -3.0
+
+[node name="JokerPanel" parent="Root" instance=ExtResource("8_joker")]
+unique_name_in_owner = true

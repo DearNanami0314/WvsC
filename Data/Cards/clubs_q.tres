@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="5_vuln"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("4")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"status_data": ExtResource("5_vuln"),
+"stacks": 1
+}
+
+[sub_resource type="Resource" id="Seq_1"]
+script = ExtResource("3")
+effects = Array[ExtResource("4")]([SubResource("Effect_1")])
+
+[sub_resource type="Resource" id="Special_1"]
+script = ExtResource("2")
+trigger_sequence = SubResource("Seq_1")
+trigger_timing = 1
+
+[resource]
+script = ExtResource("1")
+id = "clubs_q"
+suit = 2
+rank = 12
+cost = 0
+card_type = 2
+display_name = "♣Q"
+description = "被动型：随牌型打出时，附加 1 层易伤。"
+tags = PackedStringArray("jqk", "club")
+special = SubResource("Special_1")

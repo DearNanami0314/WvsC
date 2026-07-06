@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4"]
+[sub_resource type="Resource" id="Special_1"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = "hearts_j"
+suit = 1
+rank = 11
+cost = 0
+card_type = 1
+display_name = "♥J"
+description = "持有型：在牌库时，恢复生命 +1。"
+tags = PackedStringArray("jqk", "heart")
+special = SubResource("Special_1")

@@ -13,18 +13,20 @@ params = {
 
 [sub_resource type="Resource" id="BerserkTrigger"]
 script = ExtResource("2_trigger")
-trigger_type = 2
-event_name = ""
+trigger_type = 0
+event_name = "turn_start"
 signal_name = ""
-trigger_id = "consume"
+trigger_id = ""
 effects = Array[ExtResource("3_config")]([SubResource("ConsumeDamage")])
 
 [resource]
 script = ExtResource("1_data")
 id = "berserk"
 status_name = "狂暴"
-description = "手动触发（consume）：消耗所有层数，每层造成 3 点伤害。"
+description = "每回合开始时，每层造成 3 点伤害（自动触发）。"
 max_stacks = 5
 default_duration = 0
-stack_behavior = 0
+stack_behavior = 1
 triggers = Array[ExtResource("2_trigger")]([SubResource("BerserkTrigger")])
+disposition = 1
+dispellable = true

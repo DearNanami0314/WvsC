@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "strength"
+status_name = "力量"
+description = "每层使造成的伤害 +1。"
+max_stacks = 99
+default_duration = 0
+stack_behavior = 1
+disposition = 0
+dispellable = true

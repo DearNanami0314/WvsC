@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # 技能结算端到端集成测试 (Demo 0.6)
@@ -17,7 +17,7 @@ var _heal_events: Array = []
 
 
 func _ready() -> void:
-	print("[integration_skill_resolve] ====== 开始 ======")
+	Log.d("[integration_skill_resolve] ====== 开始 ======")
 	var failures := 0
 
 	# 监听 BattleAPI 通过 Events 发射的信号
@@ -66,12 +66,12 @@ func _ready() -> void:
 	failures += _assert("治疗后就绪堆+2", deck.draw_pile.size() == 2)
 	failures += _assert("治疗后弃牌堆-2", deck.discard_pile.size() == 1)
 
-	print("[integration_skill_resolve] ====== 结束 ======")
+	Log.d("[integration_skill_resolve] ====== 结束 ======")
 	if failures > 0:
-		print("[integration_skill_resolve] FAIL: %d case(s)" % failures)
+		Log.d("[integration_skill_resolve] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	else:
-		print("[integration_skill_resolve] ALL PASS")
+		Log.d("[integration_skill_resolve] ALL PASS")
 		get_tree().quit(0)
 
 
@@ -93,7 +93,7 @@ func _make_card(rank: int, suit: int) -> CardData:
 
 func _assert(label: String, condition: bool) -> int:
 	if condition:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
-	print("  ✗ %s" % label)
+	Log.d("  ✗ %s" % label)
 	return 1

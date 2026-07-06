@@ -14,5 +14,5 @@ offset_right = 41.0
 offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 100
+theme_override_constants/separation = 0
 script = ExtResource("1_hand")

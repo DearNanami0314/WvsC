@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://Data/Enemies/villager.tres" id="3_villager"]
+[ext_resource type="Resource" path="res://Data/Enemies/deep_one.tres" id="4_deepone"]
+
+[resource]
+script = ExtResource("1_config")
+battle_id = "villager_deepone_battle"
+battle_type = 0
+display_name = "伏击"
+description = "一个村民和一个深潜者仆从伏击了你。深潜者会施加腐蚀。"
+enemies = Array[ExtResource("2_enemy")]([ExtResource("3_villager"), ExtResource("4_deepone")])
+layout_mode = 0
+can_flee = true
+gold_reward_min = 8
+gold_reward_max = 8
+drops_relic = false

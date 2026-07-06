@@ -15,6 +15,7 @@ extends CanvasLayer
 @onready var discard_selected_button: Button = %DiscardSelectedButton
 @onready var confirm_selection_button: Button = %ConfirmSelectionButton
 @onready var subtitle_label: Label = %SubtitleLabel
+@onready var joker_panel = $Root/JokerPanel
 
 var current_phase: int = Phase.PlayerPhase.TURN_START
 var subtitle_tween: Tween
@@ -72,6 +73,17 @@ func _on_hand_selection_ended() -> void:
 
 func get_hand_ui() -> HandUI:
 	return hand_ui
+
+
+## 初始化大小王面板
+func setup_jokers(big: CardData, little: CardData) -> void:
+	if joker_panel:
+		joker_panel.setup(big, little)
+
+
+## 获取大小王面板
+func get_joker_panel():
+	return joker_panel
 
 
 func _on_play_cards_button_pressed() -> void:

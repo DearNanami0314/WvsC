@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # F2 程序化端到端测试 v2：绕过 class_name 限制，直接验证核心链路
@@ -22,7 +22,7 @@ var _block_events: Array = []
 
 
 func _ready() -> void:
-	print("[e2e_combat_loop] ====== START ======")
+	Log.d("[e2e_combat_loop] ====== START ======")
 	var failures := 0
 
 	Events.damage_dealt.connect(_on_damage_dealt)
@@ -30,7 +30,7 @@ func _ready() -> void:
 	Events.block_added.connect(_on_block_added)
 
 	# === 测试1: DamageEffect → BattleAPI → damage_dealt ===
-	print("--- 测试1: DamageEffect → Block吸收 → damage_dealt ---")
+	Log.d("--- 测试1: DamageEffect → Block吸收 → damage_dealt ---")
 	_damage_events.clear()
 
 	var Dmg = load(DamageEffectPath)
@@ -60,7 +60,7 @@ func _ready() -> void:
 	failures += _assert("护甲清零", block.current_block == 0)
 
 	# === 测试2: 多次伤害串行 (LIFO) ===
-	print("--- 测试2: EffectStack 多次伤害 LIFO ---")
+	Log.d("--- 测试2: EffectStack 多次伤害 LIFO ---")
 	_damage_events.clear()
 
 	var fx1 = Dmg.new(); fx1.setup({"amount": 2})
@@ -77,7 +77,7 @@ func _ready() -> void:
 	failures += _assert("第一次=2", int(_damage_events[0].amount) == 2)
 
 	# === 测试3: Heal → heal_applied ===
-	print("--- 测试3: HealEffect → heal_applied ---")
+	Log.d("--- 测试3: HealEffect → heal_applied ---")
 	_heal_events.clear()
 
 	for i in range(3):
@@ -98,7 +98,7 @@ func _ready() -> void:
 	failures += _assert("heal_applied信号", _heal_events.size() == 1)
 
 	# === 测试4: Block + StripBlock 链 ===
-	print("--- 测试4: Block → StripBlock 链 ---")
+	Log.d("--- 测试4: Block → StripBlock 链 ---")
 	_block_events.clear()
 
 	var target2 := Node.new()
@@ -123,7 +123,7 @@ func _ready() -> void:
 	failures += _assert("block_added信号", _block_events.size() > 0)
 
 	# === 测试5: 边界安全 ===
-	print("--- 测试5: EffectStack 安全边界 ---")
+	Log.d("--- 测试5: EffectStack 安全边界 ---")
 	var stack5 := EffectStackScript.new()
 	stack5.resolve_all()
 	failures += _assert("空栈无异常", true)
@@ -132,12 +132,12 @@ func _ready() -> void:
 	failures += _assert("push null 忽略", stack5.is_empty())
 
 	# === 结果 ===
-	print("[e2e_combat_loop] ====== END ======")
+	Log.d("[e2e_combat_loop] ====== END ======")
 	if failures > 0:
-		print("[e2e_combat_loop] FAIL: %d case(s)" % failures)
+		Log.d("[e2e_combat_loop] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	else:
-		print("[e2e_combat_loop] ALL PASS")
+		Log.d("[e2e_combat_loop] ALL PASS")
 		get_tree().quit(0)
 
 
@@ -155,7 +155,7 @@ func _on_block_added(target: String, amount: int) -> void:
 
 func _assert(label: String, condition: bool) -> int:
 	if condition:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
-	print("  ✗ %s" % label)
+	Log.d("  ✗ %s" % label)
 	return 1

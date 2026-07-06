@@ -1,4 +1,4 @@
-class_name EffectStack
+﻿class_name EffectStack
 extends RefCounted
 
 # =========================================================
@@ -36,6 +36,7 @@ func push(effect: BaseEffect, context: Dictionary) -> void:
 ## 循环弹出栈顶执行，直到栈空或达到最大结算深度
 func resolve_all() -> void:
 	var iterations := 0
+	Log.d("[DBG-EffectStack] resolve_all: 开始, stack_size=%d" % _stack.size())
 
 	while not _stack.is_empty():
 		iterations += 1

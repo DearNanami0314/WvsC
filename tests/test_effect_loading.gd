@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 const DamageEffectScript := preload("res://Core/Effects/damage_effect.gd")
 const BlockEffectScript := preload("res://Core/Effects/block_effect.gd")
@@ -10,7 +10,7 @@ const BaseEffectScript := preload("res://Core/Effects/effect_base.gd")
 
 
 func _init() -> void:
-	print("[test_effect_loading] ====== 开始 ======")
+	Log.d("[test_effect_loading] ====== 开始 ======")
 
 	var effects := [
 		BaseEffectScript.new(),
@@ -30,5 +30,5 @@ func _init() -> void:
 		effect.setup({"amount": 1})
 		effect.execute({})
 
-	print("[test_effect_loading] ALL PASS")
+	Log.d("[test_effect_loading] ALL PASS")
 	quit(0)

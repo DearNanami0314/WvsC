@@ -125,17 +125,25 @@ func _on_token_button_pressed() -> void:
 
 
 func _on_token_button_gui_input(event: InputEvent) -> void:
-	if current_target_type != "single_enemy":
+	if not (event is InputEventMouseButton) or not event.pressed:
 		return
 
-	if not (event is InputEventMouseButton):
+	# 右键切换主动型牌的特殊/通用技能
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		if current_cards.size() == 1:
+			var card := current_cards[0] as CardData
+			if card and card.special and card.special.has_active():
+				Events.skill_toggle_requested.emit()
+				accept_event()
+				return
 		return
 
-	if event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
-		return
-
-	request_cast()
-	accept_event()
+	# 左键施放（仅限 single_enemy 目标类型时走拖拽流程）
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		if current_target_type != "single_enemy":
+			return
+		request_cast()
+		accept_event()
 
 
 func _on_battle_over_screen_requested(_text: String, _type) -> void:
@@ -154,7 +162,15 @@ func _update_visibility() -> void:
 func _update_token_text() -> void:
 	var skill_text := current_skill_name if not current_skill_name.is_empty() else "无"
 	var action_text := "拖拽" if current_target_type == "single_enemy" else "点击"
-	token_button.text = "%s施放\n%s" % [action_text, skill_text]
+
+	# 主动型牌显示切换提示
+	var toggle_hint := ""
+	if current_cards.size() == 1:
+		var card := current_cards[0] as CardData
+		if card and card.special and card.special.has_active():
+			toggle_hint = "\n右键切换"
+
+	token_button.text = "%s施放\n%s%s" % [action_text, skill_text, toggle_hint]
 
 
 func _update_target_highlight(point: Vector2) -> void:
@@ -182,6 +198,14 @@ func _build_target_context() -> Dictionary:
 		"skill_name": current_skill_name,
 		"target_type": current_target_type,
 	}
+
+	# 主动型牌：传递当前显示的是特殊还是通用技能
+	if current_cards.size() == 1:
+		var card := current_cards[0] as CardData
+		if card and card.special and card.special.has_active():
+			# 当前技能名匹配特殊技能名 → 用特殊；否则用通用
+			var is_special := current_skill_name == card.special.active_label
+			target_context["use_special"] = is_special
 
 	match current_target_type:
 		"player":

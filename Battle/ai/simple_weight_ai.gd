@@ -1,4 +1,4 @@
-class_name SimpleWeightAI
+﻿class_name SimpleWeightAI
 extends EnemyAIBase
 
 # =========================================================
@@ -17,7 +17,7 @@ func decide_action(context: Dictionary) -> String:
 	var total := attack + defend
 
 	if total <= 0:
-		print("[SimpleWeightAI] 权重均为0，回退 attack")
+		Log.d("[SimpleWeightAI] 权重均为0，回退 attack")
 		return EnemyAIBase.ACTION_ATTACK
 
 	var turn_index: int = int(context.get("enemy_turn_index", 0))
@@ -25,7 +25,7 @@ func decide_action(context: Dictionary) -> String:
 	# 使用基类常量（继承 EnemyAIBase 后）
 	var action := EnemyAIBase.ACTION_ATTACK if bucket < attack else EnemyAIBase.ACTION_DEFEND
 
-	print("[SimpleWeightAI] 决策 action=%s, turn_index=%d, attack_weight=%d, defend_weight=%d, bucket=%d/%d" % [
+	Log.d("[SimpleWeightAI] 决策 action=%s, turn_index=%d, attack_weight=%d, defend_weight=%d, bucket=%d/%d" % [
 		action,
 		turn_index,
 		attack,

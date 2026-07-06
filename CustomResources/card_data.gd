@@ -13,7 +13,8 @@ enum CardType {
 	PASSIVE_HOLD,
 	PASSIVE_TRIGGER,
 	ACTIVE,
-	JOKER,
+	BIG_JOKER,
+	SMALL_JOKER,
 }
 
 @export_group("Card Attributes")
@@ -82,7 +83,7 @@ func is_jqk() -> bool:
 
 
 func is_joker() -> bool:
-	return card_type == CardType.JOKER
+	return card_type in [CardType.BIG_JOKER, CardType.SMALL_JOKER]
 
 
 func is_face_card() -> bool:

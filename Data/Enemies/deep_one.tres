@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "deep_one"
+enemy_name = "深潜者仆从"
+max_hp = 12
+base_damage = 3
+ai_attack_weight = 4
+ai_defend_weight = 1
+description = "来自深海的低语者，会定期施加腐蚀诅咒。"
+corrosion_interval = 3
+corrosion_amount = 1

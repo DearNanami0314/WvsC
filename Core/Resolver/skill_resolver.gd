@@ -1,4 +1,4 @@
-class_name SkillResolver
+﻿class_name SkillResolver
 extends RefCounted
 
 const PATTERN_TYPES_SCRIPT := preload("res://Core/Pattern/pattern_types.gd")
@@ -8,10 +8,10 @@ const SKILL_SINGLE_SPADE := preload("res://Data/Skills/single_spade.tres")
 const SKILL_SINGLE_HEART := preload("res://Data/Skills/single_heart.tres")
 const SKILL_SINGLE_CLUB := preload("res://Data/Skills/single_club.tres")
 const SKILL_SINGLE_DIAMOND := preload("res://Data/Skills/single_diamond.tres")
-const SKILL_PAIR_SCRIPT := preload("res://Data/Skills/pair_double_strike.tres")
+const SKILL_PAIR_SCRIPT := preload("res://Data/Skills/merlin_pair_heal.tres")
 const SKILL_THREE_SCRIPT := preload("res://Data/Skills/three_great_bash.tres")
-const SKILL_STRAIGHT_SCRIPT := preload("res://Data/Skills/straight_storm_blade.tres")
-const SKILL_FLUSH_SCRIPT := preload("res://Data/Skills/flush_element_burst.tres")
+const SKILL_STRAIGHT_SCRIPT := preload("res://Data/Skills/merlin_straight_dmg.tres")
+const SKILL_FLUSH_SCRIPT := preload("res://Data/Skills/merlin_flush_shield.tres")
 const SKILL_FULL_HOUSE_SCRIPT := preload("res://Data/Skills/full_house_iron_assault.tres")
 const SKILL_FOUR_KIND_SCRIPT := preload("res://Data/Skills/four_kind_ruin_fist.tres")
 
@@ -46,7 +46,7 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 	if cards.is_empty():
 		return results
 
-	print("[SkillResolver] 开始结算：数量=%d, 牌型=%s" % [cards.size(), PATTERN_TYPES_SCRIPT.to_text(pattern_type)])
+	Log.d("[SkillResolver] 开始结算：数量=%d, 牌型=%s" % [cards.size(), PATTERN_TYPES_SCRIPT.to_text(pattern_type)])
 	var events_bus: Node = _get_events_bus()
 	if events_bus:
 		events_bus.skill_resolve_started.emit(cards.duplicate(), pattern_type)
@@ -100,7 +100,7 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 			"amount": amount,
 		})
 
-	print("[SkillResolver] Detected %s, Triggered %s, Effects=%d, TotalDamage=%d" % [
+	Log.d("[SkillResolver] Detected %s, Triggered %s, Effects=%d, TotalDamage=%d" % [
 		pattern_text,
 		skill_name,
 		effect_results.size(),
@@ -124,7 +124,7 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 
 	if events_bus:
 		events_bus.skill_resolve_finished.emit(cards.duplicate(), pattern_type, results.duplicate(true))
-	print("[SkillResolver] 结算完成：数量=%d, 牌型=%s" % [cards.size(), PATTERN_TYPES_SCRIPT.to_text(pattern_type)])
+	Log.d("[SkillResolver] 结算完成：数量=%d, 牌型=%s" % [cards.size(), PATTERN_TYPES_SCRIPT.to_text(pattern_type)])
 	return results
 
 
@@ -144,6 +144,19 @@ func get_skill_for_pattern(pattern_type: int, cards: Array = []) -> Resource:
 	unknown_skill.target_type = Skill.TargetType.NONE
 	unknown_skill.effects = []
 	return unknown_skill
+
+
+## 按技能名或 id 查找 Skill（指令系统用）
+func find_skill_by_name(skill_name: String) -> Skill:
+	# 搜索牌型技能数据库
+	for skill in _skill_database.values():
+		if skill and (skill.skill_name == skill_name or skill.id == skill_name):
+			return skill
+	# 搜索单张花色技能
+	for skill in _single_skills.values():
+		if skill and (skill.skill_name == skill_name or skill.id == skill_name):
+			return skill
+	return null
 
 
 ## 钩子2（被动型JQK）：扫描被选中的牌，按时机收集额外效果
@@ -183,12 +196,40 @@ func _resolve_targets(target_type: String, context: Dictionary) -> Array:
 			return [player_controller] if player_controller != null else []
 		"single_enemy":
 			var enemy_target = context.get("enemy_target")
-			return [enemy_target] if enemy_target != null else []
+			if enemy_target != null:
+				return [enemy_target]
+			# 无指定目标 → 自动选第一个活着的敌人
+			var auto_target = _find_first_living_enemy()
+			if auto_target:
+				Log.d("[SkillResolver] 自动选择目标: %s" % auto_target.name)
+				return [auto_target]
+			return []
 		"all_enemies":
 			var enemy_targets = context.get("enemy_targets", [])
 			return enemy_targets if enemy_targets is Array else []
 		_:
 			return []
+
+
+## 从场景树查找第一个活着的敌人节点
+func _find_first_living_enemy() -> Node:
+	var ml = Engine.get_main_loop()
+	if ml == null:
+		return null
+	var root = ml.get("root") as Node
+	if root == null:
+		return null
+	var battle = root.get_node_or_null("Battle")
+	if battle == null:
+		return null
+	var container = battle.get_node_or_null("BattlefieldLayer/EnemyContainer")
+	if container == null:
+		return null
+	for child in container.get_children():
+		var life = child.get_node_or_null("LifeComponent") as LifeComponent
+		if life and not life.is_dead():
+			return child
+	return null
 
 
 func _get_events_bus() -> Node:

@@ -1,4 +1,4 @@
-class_name PlayerLifeComponent
+﻿class_name PlayerLifeComponent
 extends "res://Core/Components/life_component.gd"
 
 # =========================================================
@@ -51,23 +51,31 @@ func take_damage(amount: int, source: String) -> void:
 		effect_stack.push(e, ctx)
 	effect_stack.resolve_all()
 
-	print("[PlayerLifeComponent] 非交互受伤 %d 点（自动弃手牌）, source=%s" % [amount, source])
+	Log.d("[PlayerLifeComponent] 非交互受伤 %d 点（自动弃手牌）, source=%s" % [amount, source])
 
 
 func heal(amount: int) -> int:
 	if amount <= 0 or deck_manager == null:
 		return 0
 
+	# 从弃牌堆最底部（最早进入的牌）取 X 张，洗混后放就绪牌堆底部
 	var moved := 0
+	var picked_cards: Array = []
 	while moved < amount and not deck_manager.discard_pile.is_empty():
-		var card = deck_manager.discard_pile.pop_back()
-		deck_manager.draw_pile.append(card)
+		var card = deck_manager.discard_pile.pop_front()
+		picked_cards.append(card)
 		moved += 1
+
+	if picked_cards.size() > 1:
+		picked_cards.shuffle()
+
+	for card in picked_cards:
+		deck_manager.draw_pile.append(card)
 
 	if deck_manager.has_method("_update_deck_count"):
 		deck_manager._update_deck_count()
 
-	print("[PlayerLifeComponent] 治疗: moved=%d" % moved)
+	Log.d("[PlayerLifeComponent] 治疗: moved=%d" % moved)
 	var events := _get_events()
 	if events and events.has_signal("heal_applied"):
 		events.heal_applied.emit(amount, moved)

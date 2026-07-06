@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Exploration/exploration_manager.gd" id="1_em"]
+[ext_resource type="PackedScene" path="res://Scenes/Exploration/narrative_panel.tscn" id="2_np"]
+[ext_resource type="PackedScene" path="res://Scenes/Exploration/choice_panel.tscn" id="3_cp"]
+[ext_resource type="PackedScene" path="res://Scenes/Exploration/shop_panel.tscn" id="4_sp"]
+[ext_resource type="PackedScene" path="res://Scenes/Exploration/settlement_panel.tscn" id="5_stp"]
+
+[node name="ExplorationManager" type="Node2D"]
+script = ExtResource("1_em")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Background" type="TextureRect" parent="BackgroundLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+
+[node name="NarrativePanel" parent="." instance=ExtResource("2_np")]
+
+[node name="ChoicePanel" parent="." instance=ExtResource("3_cp")]
+
+[node name="ShopPanel" parent="." instance=ExtResource("4_sp")]
+
+[node name="SettlementPanel" parent="." instance=ExtResource("5_stp")]

@@ -1,4 +1,4 @@
-class_name PatternEngine
+﻿class_name PatternEngine
 extends RefCounted
 
 # =========================================================
@@ -34,13 +34,22 @@ func detect(cards: Array) -> PatternTypes.Type:
 
 func _detect_five_cards(cards: Array) -> PatternTypes.Type:
 	# 按优先级识别：葫芦 > 同花 > 顺子
-	if _is_full_house(cards):
+	var is_fh := _is_full_house(cards)
+	var is_fl := _is_flush(cards)
+	var is_st := _is_straight(cards)
+	var suits: Array = []
+	for c in cards:
+		var card := c as CardData
+		if card:
+			suits.append(card.suit)
+	Log.d("[DBG-PatternEngine] 5张牌检测: full_house=%s flush=%s straight=%s suits=%s" % [is_fh, is_fl, is_st, str(suits)])
+	if is_fh:
 		return PatternTypes.Type.FULL_HOUSE
 
-	if _is_flush(cards):
+	if is_fl:
 		return PatternTypes.Type.FLUSH
 
-	if _is_straight(cards):
+	if is_st:
 		return PatternTypes.Type.STRAIGHT
 
 	return PatternTypes.Type.INVALID

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="WvsC"
-run/main_scene="res://Battle/battle.tscn"
+run/main_scene="res://Scenes/Exploration/exploration.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 Events="*uid://bwdkqdw46seqa"
 BattleAPI="*uid://dcy3b3vcmm3q3"
 ChoiceService="*res://Core/Choice/choice_service.gd"
+RunManager="*res://Global/run_manager.gd"
+Log="*res://Global/log_manager.gd"
 
 [debug]
 

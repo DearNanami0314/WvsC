@@ -29,6 +29,8 @@ signal play_cards_requested(cards: Array)
 signal discard_cards_requested(cards: Array)
 # 当前选牌对应的技能预览发生变化
 signal skill_preview_updated(pattern_type: int, skill_name: String, target_type: String, cards: Array)
+# 请求切换主动型牌的技能（特殊↔通用）
+signal skill_toggle_requested
 # 请求按目标上下文施放当前技能
 signal skill_cast_requested(cards: Array, target_context: Dictionary)
 # 当前选牌组成的牌型变化
@@ -79,14 +81,18 @@ signal destroy_count_changed(count: int)
 # -------------------------
 # 敌人流程相关
 # -------------------------
-# 敌方意图变化（参数：动作类型 "attack"/"defend", 数值如伤害量）
-signal enemy_intent_changed(action: String, value: int)
-# 单个敌人动作执行完成（参数：敌人实例）
-signal enemy_action_completed(enemy)
+# 敌方意图变化（参数：序号, 动作类型 "attack"/"defend", 数值如伤害量）
+signal enemy_intent_changed(enemy_index: int, action: String, value: int)
+# 单个敌人动作执行完成（参数：敌人实例, 序号）
+signal enemy_action_completed(enemy, enemy_index: int)
 # 敌方整回合执行完成
 signal enemy_turn_ended
-# 敌方死亡（参数：死亡来源标签）
-signal enemy_died
+# 敌方死亡（参数：序号, 死亡来源标签）
+signal enemy_died(enemy_index: int)
+# 敌方时间条位置变化（参数：序号, 当前位置）
+signal enemy_time_bar_changed(enemy_index: int, position: int)
+# 敌方时间条触发技能（参数：序号, 技能ID）
+signal enemy_time_bar_triggered(enemy_index: int, skill_id: String)
 # -------------------------
 # 回合与阶段相关
 # -------------------------
@@ -127,8 +133,35 @@ signal cards_drawn(count: int)
 # 追加一条战斗日志（用于右下角 Log 面板）
 signal battle_log_appended(message: String)
 
+# -------------------------
+# 探索系统相关 (Demo 1.0)
+# -------------------------
+# 叙事文本展示（参数：正文, 标题, 说话人）
+signal narrative_displayed(text: String, title: String, speaker: String)
+# 玩家点击叙事面板的"继续"按钮
+signal narrative_continue_requested
+# 进入了一个节点（参数：节点ID）
+signal node_entered(node_id: String)
+# 周目完成
+signal run_completed
+# 周目失败
+signal run_failed
+# 金币变化（参数：当前金币数）
+signal gold_changed(amount: int)
+# 战斗结束返回探索（参数：结果文案）
+signal battle_returned(result: String)
+# 事件选项展示（参数：节点ID）
+signal event_choice_presented(node_id: String)
+# 玩家选择了某个选项（参数：选项索引）
+signal event_choice_selected(index: int)
+# 商店开启（参数：节点ID）
+signal shop_opened(node_id: String)
+# 商店关闭
+signal shop_closed
+
 
 func append_battle_log(message: String) -> void:
 	if message.is_empty():
 		return
+	Log.s(message)
 	battle_log_appended.emit(message)

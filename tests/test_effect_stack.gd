@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 # =========================================================
 # EffectStack LIFO 连锁测试 (Demo 0.6)
@@ -28,7 +28,7 @@ class StubEffect:
 
 
 func _init() -> void:
-	print("[test_effect_stack] ====== 开始 ======")
+	Log.d("[test_effect_stack] ====== 开始 ======")
 	var failures := 0
 
 	# --- 测试1：基本 LIFO 顺序 ---
@@ -82,17 +82,17 @@ func _init() -> void:
 	stack4.push(null, {})
 	failures += _assert_eq("push null 被忽略", str(stack4.is_empty()), str(true))
 
-	print("[test_effect_stack] ====== 结束 ======")
+	Log.d("[test_effect_stack] ====== 结束 ======")
 	if failures > 0:
-		print("[test_effect_stack] FAIL: %d case(s) failed" % failures)
+		Log.d("[test_effect_stack] FAIL: %d case(s) failed" % failures)
 		quit(1)
-	print("[test_effect_stack] ALL PASS")
+	Log.d("[test_effect_stack] ALL PASS")
 	quit(0)
 
 
 func _assert_eq(label: String, actual: String, expected: String) -> int:
 	if actual == expected:
-		print("  ✓ %s" % label)
+		Log.d("  ✓ %s" % label)
 		return 0
-	print("  ✗ %s: expected=%s, actual=%s" % [label, expected, actual])
+	Log.d("  ✗ %s: expected=%s, actual=%s" % [label, expected, actual])
 	return 1

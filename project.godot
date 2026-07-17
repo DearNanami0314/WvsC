@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="WvsC"
-run/main_scene="res://Scenes/Exploration/exploration.tscn"
+run/main_scene="res://Scenes/UI/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,7 @@ Events="*uid://bwdkqdw46seqa"
 BattleAPI="*uid://dcy3b3vcmm3q3"
 ChoiceService="*res://Core/Choice/choice_service.gd"
 RunManager="*res://Global/run_manager.gd"
+SaveManager="*res://Global/save_manager.gd"
 Log="*res://Global/log_manager.gd"
 
 [debug]
@@ -35,6 +36,7 @@ window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/vsync/vsync_mode=2
 window/size/centered=true
 
 [gui]
@@ -49,6 +51,5 @@ theme/custom_font="uid://1jly0smcxdgu"
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

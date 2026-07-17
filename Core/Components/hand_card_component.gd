@@ -134,7 +134,7 @@ func _pick_cards(card_pool: Array, count: int, title: String, ui_mode: String = 
 func _emit_player_died() -> void:
 	var events := _get_events()
 	if events:
-		events.append_battle_log("玩家牌库枯竭，战斗失败")
+		events.append_battle_log("玩家牌库枯竭，战斗失败", "DEATH")
 		if events.has_signal("player_died"):
 			events.player_died.emit()
 
@@ -148,7 +148,7 @@ func _get_events() -> Node:
 	return null
 
 
-func _append_log(message: String) -> void:
+func _append_log(message: String, category: String = "DAMAGE") -> void:
 	var events := _get_events()
 	if events and events.has_method("append_battle_log"):
-		events.append_battle_log(message)
+		events.append_battle_log(message, category)

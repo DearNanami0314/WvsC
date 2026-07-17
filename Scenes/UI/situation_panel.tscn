@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/situation_panel.gd" id="1_sp"]
+
+[node name="SituationPanel" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_sp")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BG" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.85)
+mouse_filter = 0
+
+[node name="CenterContainer" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="Root/CenterContainer"]
+custom_minimum_size = Vector2(1100, 880)
+
+[node name="VBox" type="VBoxContainer" parent="Root/CenterContainer/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Root/CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "当前情况"
+horizontal_alignment = 1
+
+[node name="Content" type="RichTextLabel" parent="Root/CenterContainer/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+text = "加载中..."
+
+[node name="ButtonRow" type="HBoxContainer" parent="Root/CenterContainer/Panel/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/CenterContainer/Panel/VBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(160, 40)
+text = "关闭（ESC）"

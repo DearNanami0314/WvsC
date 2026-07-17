@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = "vulnerable"
 status_name = "易伤"
-description = "受到伤害提高 50%。"
+description = "受到伤害提高 50%。释放者回合开始时 -1 层。"
 max_stacks = 1
-default_duration = 2
 stack_behavior = 0
 disposition = 1
 dispellable = true
+decays_caster_turn = true

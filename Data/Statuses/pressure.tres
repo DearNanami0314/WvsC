@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = "pressure"
 status_name = "压力"
-description = "弃牌阶段手牌上限减少X（每层-1）。"
+description = "弃牌阶段手牌上限减少 X（每层 1）。释放者回合开始时 -1 层。"
 max_stacks = 5
-default_duration = 3
 stack_behavior = 1
 disposition = 1
 dispellable = true
+decays_caster_turn = true

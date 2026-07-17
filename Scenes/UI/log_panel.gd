@@ -4,7 +4,7 @@ extends CanvasLayer
 # =========================================================
 # 日志面板 UI
 # 职责：全屏半透明覆盖层，显示日志 + 输入指令
-# 按键：Enter 显隐 | Tab 切换简略/详细 | 滚轮滚动
+# 按键：F2 或点击「日志」按钮显隐 | Tab 切换简略/详细 | 滚轮滚动
 # =========================================================
 
 @onready var root: Control = $Root
@@ -31,25 +31,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed:
 		return
 
-	# Enter：面板隐藏时显示；面板可见时由 LineEdit 处理
-	if event.keycode == KEY_ENTER and not _is_visible:
-		_set_visible(true)
-		_refresh()
-		cmd_input.grab_focus()
+	# Escape：隐藏面板
+	if event.keycode == KEY_ESCAPE and _is_visible:
+		_set_visible(false)
 		get_viewport().set_input_as_handled()
 		return
 
-	# Tab：切换简略/详细模式
+
+## _input 优先于 _gui_input / _unhandled_input 触发
+## 用于 Tab 键拦截：LineEdit grab_focus 后会吞掉 Tab（默认用于焦点切换）
+## 必须用 _input 抢在 Control 默认行为之前处理
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed:
+		return
 	if event.keycode == KEY_TAB and _is_visible:
 		_detailed_mode = not _detailed_mode
 		_update_mode_label()
 		_refresh()
-		get_viewport().set_input_as_handled()
-		return
-
-	# Escape：隐藏面板
-	if event.keycode == KEY_ESCAPE and _is_visible:
-		_set_visible(false)
 		get_viewport().set_input_as_handled()
 		return
 
@@ -71,6 +69,16 @@ func _set_visible(v: bool) -> void:
 	_is_visible = v
 	# 直接控制 Root 的 visible，隐藏所有子节点（含容器）
 	root.visible = v
+
+
+## 外部快捷键调用（F2 / 系统HUD日志按钮）
+func toggle_from_shortcut() -> void:
+	if _is_visible:
+		_set_visible(false)
+	else:
+		_set_visible(true)
+		_refresh()
+		cmd_input.grab_focus()
 
 
 func _refresh() -> void:

@@ -28,4 +28,4 @@ func _on_damage_dealt(_source: String, _target: String, _amount: int, final_amou
 
 	Log.d("[BloodlustCharm] 触发遗物：伤害 %d >= %d，压入额外抽牌效果" % [final_amount, TRIGGER_THRESHOLD])
 	if Events:
-		Events.append_battle_log("嗜血护符触发：额外抽 1 张牌")
+		Events.append_battle_log("嗜血护符触发：额外抽 1 张牌", "HAND")

@@ -27,6 +27,10 @@ signal card_unselected(card)
 signal play_cards_requested(cards: Array)
 # 请求弃置当前选中的牌组（弃牌阶段）
 signal discard_cards_requested(cards: Array)
+# 弃牌阶段设置选牌上限（player_controller 发出，hand_ui 监听）
+signal discard_limit_set(count: int)
+# 请求理牌（hand_ui 按键发出，player_controller 监听 → hand_manager.sort_hand）
+signal sort_hand_requested
 # 当前选牌对应的技能预览发生变化
 signal skill_preview_updated(pattern_type: int, skill_name: String, target_type: String, cards: Array)
 # 请求切换主动型牌的技能（特殊↔通用）
@@ -160,8 +164,11 @@ signal shop_opened(node_id: String)
 signal shop_closed
 
 
-func append_battle_log(message: String) -> void:
+## 追加一条战斗日志 — 转发到 Log.s() 并广播信号
+## category 参考（参考 _category_color）：
+##   TURN / HAND / SKILL / STATUS / DAMAGE / DEATH / RESULT / SYSTEM
+func append_battle_log(message: String, category: String = "GENERAL") -> void:
 	if message.is_empty():
 		return
-	Log.s(message)
+	Log.s(message, category)
 	battle_log_appended.emit(message)

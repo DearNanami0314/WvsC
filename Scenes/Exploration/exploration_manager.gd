@@ -48,6 +48,7 @@ var current_node: ExploreNodeBase = null
 # =========================================================
 
 func _ready() -> void:
+	Log.d("[ExplorationManager] ====== _ready 入口 ======")
 	# 连接信号
 	Events.narrative_continue_requested.connect(_on_narrative_continue)
 	Events.event_choice_selected.connect(_on_choice_selected)
@@ -59,14 +60,21 @@ func _ready() -> void:
 		Log.d("[ExplorationManager] 无活跃周目，等待 RunManager.start_new_run()")
 		return
 
+	Log.d("[ExplorationManager] run_state 存在: current_node_id=%s" % RunManager.run_state.current_node_id)
+	Log.d("[ExplorationManager] _last_battle_result=%s" % RunManager.get_last_battle_result())
+
 	# 检查是否从战斗返回
 	if not RunManager.get_last_battle_result().is_empty():
+		Log.d("[ExplorationManager] 检测到战斗返回，调用 _on_battle_returned")
 		# 恢复当前节点（从 RunManager 的 pending battle node）
 		current_node = RunManager.get_pending_battle_node()
+		Log.d("[ExplorationManager] pending battle node=%s" % str(current_node))
 		_on_battle_returned(RunManager.get_last_battle_result())
 		RunManager.clear_pending_battle()
+		Log.d("[ExplorationManager] pending battle 已清除")
 	else:
 		# 新周目开始，进入起始节点
+		Log.d("[ExplorationManager] 非战斗返回路径 → _enter_current_node")
 		_enter_current_node()
 
 
@@ -75,11 +83,13 @@ func _ready() -> void:
 # =========================================================
 
 func _enter_current_node() -> void:
+	Log.d("[ExplorationManager] ====== _enter_current_node 入口 ======")
 	if RunManager.run_state == null:
 		push_error("[ExplorationManager] run_state 为空")
 		return
 
 	if not RunManager.run_state.has_current_node():
+		Log.d("[ExplorationManager] current_node_id 为空 → 周目结束 → run_completed.emit")
 		# current_node_id 为空 = 周目结束
 		Events.run_completed.emit()
 		return
@@ -87,18 +97,25 @@ func _enter_current_node() -> void:
 	current_node = RunManager.run_state.get_current_node()
 	if current_node == null:
 		push_error("[ExplorationManager] 未找到节点: %s" % RunManager.run_state.current_node_id)
+		Log.d("[ExplorationManager] 未找到节点 → run_completed.emit")
 		Events.run_completed.emit()
 		return
 
+	Log.d("[ExplorationManager] 进入节点: %s (%s) [type=%s]" % [current_node.id, current_node.display_name, current_node.get_class()])
+	Events.node_entered.emit(current_node.id)
+
 	# 检查进入条件
 	if not current_node.can_enter(RunManager.character_stats):
-		push_warning("[ExplorationManager] 不满足节点进入条件: %s" % current_node.id)
-		# 跳过此节点，尝试下一个
+		push_warning("[ExplorationManager] 不满足节点进入条件: %s → 跳过到 %s" % [current_node.id, current_node.next_node_id])
 		_advance_to(current_node.next_node_id)
 		return
 
-	Log.d("[ExplorationManager] 进入节点: %s (%s)" % [current_node.id, current_node.display_name])
-	Events.node_entered.emit(current_node.id)
+	# 进入节点时自动存档（探索/战斗节点开始时）
+	if RunManager.character_stats:
+		RunManager.character_stats.stage_index += 1
+	Log.d("[ExplorationManager] 调用 SaveManager.save_game()...")
+	SaveManager.save_game()
+	Log.d("[ExplorationManager] SaveManager.save_game 已返回")
 
 	# 设置背景图
 	if current_node.background:
@@ -202,19 +219,24 @@ func _enter_battle(node: BattleNode) -> void:
 
 ## 从战斗返回（exploration.tscn 重新加载时由 _ready 调用）
 func _on_battle_returned(result: String) -> void:
-	Log.d("[ExplorationManager] 战斗返回: %s" % result)
+	Log.d("[ExplorationManager] ====== _on_battle_returned 入口: result=%s, current_node=%s ======" % [result, str(current_node)])
 	if current_node is BattleNode:
 		var node := current_node as BattleNode
+		Log.d("[ExplorationManager] 当前是 BattleNode, victory_next=%s, defeat_next=%s" % [node.victory_next_node, node.defeat_next_node])
 		if result == "Victorious!":
+			Log.d("[ExplorationManager] 胜利 → _advance_to(%s)" % node.victory_next_node)
 			_advance_to(node.victory_next_node)
 		else:
 			if node.defeat_next_node.is_empty():
+				Log.d("[ExplorationManager] 失败且无 defeat_next → run_failed.emit")
 				Events.run_failed.emit()
 			else:
+				Log.d("[ExplorationManager] 失败 → _advance_to(%s)" % node.defeat_next_node)
 				_advance_to(node.defeat_next_node)
 	else:
 		# 非战斗节点但收到了战斗返回信号，异常情况
-		push_warning("[ExplorationManager] 收到战斗返回但当前节点非 BattleNode")
+		push_warning("[ExplorationManager] 收到战斗返回但当前节点非 BattleNode (type=%s)" % current_node.get_class() if current_node else "null")
+		Log.d("[ExplorationManager] 异常路径 → _enter_current_node")
 		_enter_current_node()
 
 
@@ -249,16 +271,22 @@ func _enter_settlement(node: SettlementNode) -> void:
 # =========================================================
 
 func _advance_to(node_id: String) -> void:
+	Log.d("[ExplorationManager] ====== _advance_to 入口: node_id=%s ======" % node_id)
 	# 执行离开效果
 	if current_node != null and current_node.has_exit_effect():
+		Log.d("[ExplorationManager] 执行离开效果...")
 		current_node.on_exit_effect.apply(RunManager.character_stats)
-		Log.d("[ExplorationManager] 已执行离开效果")
+		Log.d("[ExplorationManager] 离开效果已执行")
 
 	# 推进到下一节点
+	Log.d("[ExplorationManager] run_state.advance_to(%s)..." % node_id)
 	RunManager.run_state.advance_to(node_id)
+	Log.d("[ExplorationManager] advance_to 完成, new current=%s" % RunManager.run_state.current_node_id)
 
 	# 进入新节点
+	Log.d("[ExplorationManager] → _enter_current_node()")
 	_enter_current_node()
+	Log.d("[ExplorationManager] _advance_to 完成")
 
 
 # =========================================================

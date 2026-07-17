@@ -24,6 +24,14 @@ var character_id: String = ""
 var display_name: String = ""
 
 # -------------------------
+# 关卡进度
+# -------------------------
+## 当前关卡序号（从0开始，每过一个节点+1）
+var stage_index: int = 0
+## 周目轮次（每次开始新周目+1，统计用）
+var loop_count: int = 0
+
+# -------------------------
 # 生命
 # -------------------------
 ## 最大生命值（可被遗物/升级修改）
@@ -146,17 +154,23 @@ func load_from_save(save_data: Dictionary) -> void:
 	display_name = save_data.get("display_name", "")
 	max_hp = save_data.get("max_hp", 60)
 	current_hp = save_data.get("current_hp", 60)
-	draw_pile = save_data.get("draw_pile", [])
-	discard_pile = save_data.get("discard_pile", [])
-	destroyed_pile = save_data.get("destroyed_pile", [])
-	skills = save_data.get("skills", [])
+	# 牌堆(draw_pile/discard_pile/destroyed_pile)含 CardInstance(Resource)
+	# JSON 无法序列化，读档时 init_from_data 已重建牌堆，跳过 JSON 数据
 	base_cards_per_turn = save_data.get("base_cards_per_turn", 5)
 	base_max_hand_size = save_data.get("base_max_hand_size", 8)
 	modifiers = save_data.get("modifiers", {})
 	gold = save_data.get("gold", 0)
 	relics = save_data.get("relics", [])
-	flags = save_data.get("flags", [])
 	statistics = save_data.get("statistics", {})
+	stage_index = save_data.get("stage_index", 0)
+	loop_count = save_data.get("loop_count", 0)
+	# 牌堆(draw_pile/discard_pile/destroyed_pile)含 CardInstance(Resource引用)
+	# JSON 无法序列化，读档时 init_from_data 已重建牌堆，跳过 JSON 数据
+	# skills 同理（Resource 引用），init_from_data 已重置
+	# flags 需要 Array[String]
+	flags.clear()
+	for f in save_data.get("flags", []):
+		flags.append(str(f))
 
 
 ## 导出存档数据
@@ -177,6 +191,8 @@ func export_save() -> Dictionary:
 		"relics": relics,
 		"flags": flags,
 		"statistics": statistics,
+		"stage_index": stage_index,
+		"loop_count": loop_count,
 	}
 
 

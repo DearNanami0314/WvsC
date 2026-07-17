@@ -121,7 +121,7 @@ func _on_hp_changed(current: int, max_hp: int) -> void:
 
 func _activate_phase_two() -> void:
 	_phase_two_activated = true
-	Events.append_battle_log("⚠ %s 进入了第二阶段！" % _data.enemy_name)
+	Events.append_battle_log("⚠ %s 进入了第二阶段！" % _data.enemy_name, "TURN")
 	Log.d("[EnemyController] 二阶段触发: %s" % _data.enemy_name)
 
 	# 加速时间条
@@ -169,6 +169,10 @@ func execute_action() -> void:
 		return
 	if _data == null or _ai == null:
 		return
+	# 已死亡的敌人不行动
+	var life := get_parent().get_node_or_null("LifeComponent") as LifeComponent
+	if life and life.is_dead():
+		return
 
 	_is_acting = true
 	await get_tree().create_timer(maxf(action_delay_seconds, 0.0)).timeout
@@ -186,7 +190,7 @@ func execute_action() -> void:
 	if action == "defend":
 		var block_amount := maxi(_data.base_damage, 0)
 		Log.d("[EnemyController] %s 执行动作：防御 (+%d护甲)" % [_data.enemy_name, block_amount])
-		Events.append_battle_log("%s 进入防御姿态 (+%d护甲)" % [_data.enemy_name, block_amount])
+		Events.append_battle_log("%s 进入防御姿态 (+%d护甲)" % [_data.enemy_name, block_amount], "TURN")
 		var block_comp = get_parent().get_node_or_null("BlockComponent")
 		if block_comp and block_comp.has_method("add_block"):
 			block_comp.add_block(block_amount)

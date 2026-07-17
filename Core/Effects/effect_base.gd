@@ -33,10 +33,10 @@ func execute(_context: Dictionary) -> void:
 # 内部实现
 # =========================================================
 
-func _append_log(message: String) -> void:
+func _append_log(message: String, category: String = "GENERAL") -> void:
 	var events_bus: Node = _get_events_bus()
 	if events_bus != null and events_bus.has_method("append_battle_log"):
-		events_bus.append_battle_log(message)
+		events_bus.append_battle_log(message, category)
 
 
 func _get_source_label(context: Dictionary) -> String:

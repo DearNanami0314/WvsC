@@ -5,10 +5,10 @@ extends Node
 # 状态组件 (Demo 0.7)
 # 职责：挂载在角色/怪物节点下，管理所有 Status 的施加、触发、移除
 # 约定：
-#   - PERIODIC 触发器由自身监听 Events 信号驱动
-#   - REACTIVE 触发器预连接已知信号，触发时遍历匹配
+#   - PERIODIC 触发器由自身监听 Events 信号驱动（中毒/狂暴等）
+#   - REACTIVE 触发器预连接已知信号，触发时遍历匹配（荆棘等）
 #   - MANUAL 触发器由外部通过 trigger_manual() 调用
-#   - Duration 倒计时在 turn_ended 时自动 tick
+#   - "随释放者回合衰减"由 decays_caster_turn 字段标记，统一 _decay_caster_statuses 处理
 # =========================================================
 
 const PhaseScript := preload("res://Core/Turn/phase.gd")
@@ -28,16 +28,20 @@ var owner_side: int = Phase.Side.PLAYER
 var _player_controller: Node
 var _deck_manager: Node
 
+# 状态变化信号（StatusBarUI 监听刷新）
+signal statuses_changed
+
 
 # =========================================================
 # 生命周期
 # =========================================================
 
 func _ready() -> void:
-	# PERIODIC 驱动：监听回合/阶段信号
+	# PERIODIC 驱动：监听回合开始信号 + 阶段信号
 	Events.turn_started.connect(_on_turn_started)
-	Events.turn_ended.connect(_on_turn_ended)
 	Events.phase_changed.connect(_on_phase_changed)
+	# turn_ended 不再处理状态衰减（旧 _tick_durations 已删除）
+	# 衰减统一在 _on_turn_started → _decay_caster_statuses 处理
 
 	# REACTIVE 驱动：预连接已知信号
 	Events.damage_dealt.connect(_on_damage_dealt)
@@ -60,7 +64,7 @@ func setup(stack: EffectStack, player_ctrl: Node, deck_mgr: Node, side: int) -> 
 # 施加状态
 # =========================================================
 
-func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null) -> void:
+func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null, caster_side: int = -1, decay_delay: int = 0) -> void:
 	if status_data == null:
 		return
 
@@ -71,12 +75,19 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null)
 		if status_data.stack_behavior == StatusData.StackBehavior.STACK:
 			existing.current_stacks = mini(existing.current_stacks + stacks, status_data.max_stacks)
 		# REFRESH: 层数不变
-		existing.remaining_duration = maxi(existing.remaining_duration, status_data.default_duration)
-		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.remaining_duration])
+		# 更新释放者侧别（最新施加者覆盖，用于衰减时机）
+		if caster_side >= 0:
+			existing.caster_side = caster_side
+		# 衰减延迟取 max(旧, 新)，避免被覆盖丢失保护
+		existing.decay_delay = maxi(existing.decay_delay, decay_delay)
+		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, delay=%d" % [status_data.status_name, existing.current_stacks, existing.decay_delay])
+		statuses_changed.emit()
 		return
 
 	# 新状态
 	var status := status_data.create_instance(stacks)
+	status.caster_side = caster_side
+	status.decay_delay = decay_delay
 	_statuses.append(status)
 
 	# 注册触发器
@@ -93,8 +104,9 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null)
 	var context := _build_effect_context(status, source)
 	_push_effects(status_data.on_apply_effects, context)
 
-	Log.d("[StatusComponent] 施加状态: %s, stacks=%d/%d, duration=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, status.remaining_duration])
-	Events.append_battle_log("施加 %s (%d 层)" % [status_data.status_name, status.current_stacks])
+	Log.d("[StatusComponent] 施加状态: %s, stacks=%d/%d, caster_side=%d, delay=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, caster_side, decay_delay])
+	Events.append_battle_log("施加 %s (%d 层)" % [status_data.status_name, status.current_stacks], "STATUS")
+	statuses_changed.emit()
 
 
 # =========================================================
@@ -125,7 +137,8 @@ func remove_status(status: Status) -> void:
 	_push_effects(status.data.on_remove_effects, context)
 
 	Log.d("[StatusComponent] 移除状态: %s" % status.data.status_name)
-	Events.append_battle_log("%s 已移除" % status.data.status_name)
+	Events.append_battle_log("%s 已移除" % status.data.status_name, "STATUS")
+	statuses_changed.emit()
 	_statuses.erase(status)
 
 
@@ -193,7 +206,7 @@ func trigger_manual(trigger_id: String) -> bool:
 	_cleanup_periodic(st)
 	_cleanup_reactive(st)
 
-	Events.append_battle_log("手动触发: %s.%s" % [st.data.status_name, trigger_id])
+	Events.append_battle_log("手动触发: %s.%s" % [st.data.status_name, trigger_id], "STATUS")
 
 	if effect_stack != null:
 		effect_stack.resolve_all()
@@ -201,36 +214,47 @@ func trigger_manual(trigger_id: String) -> bool:
 
 
 # =========================================================
-# Duration 倒计时
-# =========================================================
-
-func _tick_durations() -> void:
-	var to_remove: Array[Status] = []
-
-	for status in _statuses:
-		if status.remaining_duration > 0:
-			status.remaining_duration -= 1
-		if status.remaining_duration == 0 and status.data.default_duration > 0:
-			to_remove.append(status)
-
-	for status in to_remove:
-		remove_status(status)
-
-
-# =========================================================
-# 信号回调 — PERIODIC 驱动
+# 信号回调 — PERIODIC 驱动 + 释放者回合衰减
 # =========================================================
 
 func _on_turn_started(side: int) -> void:
 	if side != owner_side:
 		return
+	# 1. 释放者回合衰减（先衰减，再触发 PERIODIC 效果）
+	_decay_caster_statuses(side)
+	# 2. PERIODIC trigger（中毒/狂暴等的独立结算）
 	_on_periodic_event("turn_start")
 
 
-func _on_turn_ended(side: int) -> void:
-	if side != owner_side:
-		return
-	_tick_durations()
+## 释放者回合开始时衰减：遍历所有 decays_caster_turn=true 且 caster_side 匹配的状态
+## 固定 -1 层，归零则移除
+## decay_delay > 0 时先减 delay 跳过本次衰减（保护刚施加的状态）
+func _decay_caster_statuses(side: int) -> void:
+	var to_remove: Array[Status] = []
+	for st in _statuses:
+		if not st.data.decays_caster_turn:
+			continue
+		# caster_side = -1（未设置）按携带者自己的回合衰减（兼容旧调用）
+		if st.caster_side >= 0 and st.caster_side != side:
+			continue
+		# delay > 0：跳过本次衰减，只消耗 delay
+		if st.decay_delay > 0:
+			st.decay_delay -= 1
+			Log.d("[StatusComponent] 跳过衰减 %s (delay→%d)" % [st.data.status_name, st.decay_delay])
+			continue
+		var prev := st.current_stacks
+		st.current_stacks = maxi(st.current_stacks - 1, 0)
+		Log.d("[StatusComponent] 衰减状态: %s, stacks=%d→%d (caster_side=%d)" % [
+			st.data.status_name, prev, st.current_stacks, st.caster_side
+		])
+		if st.current_stacks == 0:
+			to_remove.append(st)
+
+	for st in to_remove:
+		remove_status(st)
+
+	if not to_remove.is_empty():
+		statuses_changed.emit()
 
 
 func _on_phase_changed(phase: int) -> void:

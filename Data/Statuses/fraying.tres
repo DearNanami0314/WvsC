@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = "fraying"
 status_name = "虚损"
-description = "摸牌阶段少摸X张牌（至少摸0张），摸牌阶段结束后移除此状态。"
+description = "摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。"
 max_stacks = 5
-default_duration = 0
 stack_behavior = 1
 disposition = 1
 dispellable = true
+decays_caster_turn = true

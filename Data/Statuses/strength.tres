@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = "strength"
 status_name = "力量"
-description = "每层使造成的伤害 +1。"
+description = "每层使造成的伤害 +1。释放者回合开始时 -1 层。"
 max_stacks = 99
-default_duration = 0
 stack_behavior = 1
 disposition = 0
 dispellable = true
+decays_caster_turn = true

@@ -61,7 +61,10 @@ func init(config: RunConfig) -> void:
 ## 从存档恢复
 func load_from_save(save_data: Dictionary) -> void:
 	current_node_id = save_data.get("current_node_id", "")
-	visited_node_ids = save_data.get("visited_node_ids", [])
+	# JSON 反序列化返回 Array，需要逐个转换到 Array[String]
+	visited_node_ids.clear()
+	for id in save_data.get("visited_node_ids", []):
+		visited_node_ids.append(str(id))
 	run_seed = save_data.get("run_seed", 0)
 	rng = RandomNumberGenerator.new()
 	rng.seed = run_seed
@@ -76,6 +79,7 @@ func export_save() -> Dictionary:
 		"current_node_id": current_node_id,
 		"visited_node_ids": visited_node_ids,
 		"run_seed": run_seed,
+		"run_config_id": run_config.run_id if run_config else "",
 	}
 
 

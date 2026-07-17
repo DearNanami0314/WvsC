@@ -6,17 +6,19 @@
 #   - 持有 RunState（流程进度）+ CharacterStats（角色状态），跨场景持久
 #   - 探索场景 ↔ 战斗场景切换的中枢
 #   - 战斗结束后同步 CharacterStats 并返回探索场景
+#   - 周目结束后切回主菜单
 #
 # 信号流：
-#   start_new_run() → 创建状态 → change_scene(exploration)
+#   MainMenu → start_new_demo_run() / load_saved_run() → change_scene(exploration)
 #   [探索中] BattleNode → start_battle() → change_scene(battle)
 #   [战斗中] VictoryScreen → on_battle_resolved() → sync → change_scene(exploration)
-#   [探索中] next_node_id 为空 → run_completed
+#   [探索中] next_node_id 为空 → run_completed → end_run() → change_scene(main_menu)
 # =========================================================
 
 # -------------------------
 # 常量
 # -------------------------
+const MAIN_MENU_SCENE := "res://Scenes/UI/main_menu.tscn"
 const EXPLORATION_SCENE := "res://Scenes/Exploration/exploration.tscn"
 const BATTLE_SCENE := "res://Battle/battle.tscn"
 const CHARACTER_STATS_SCRIPT := preload("res://Core/Character/character_stats.gd")
@@ -73,6 +75,49 @@ func start_new_run(run_config: RunConfig) -> void:
 	_transition_to_exploration()
 
 
+## 主菜单调用 — 启动新的 Demo 周目（封装 _build_test_run_config + start_new_run）
+func start_new_demo_run() -> void:
+	var config := _build_test_run_config()
+	character_stats = CHARACTER_STATS_SCRIPT.new()
+	character_stats.init_from_data(config.character_data)
+	if character_stats.loop_count == 0:
+		character_stats.loop_count = 1
+	run_state = RunState.new()
+	run_state.init(config)
+	Log.s("新周目已启动：%s" % config.display_name, "SYSTEM")
+	_transition_to_exploration()
+
+
+## 主菜单调用 — 从存档加载周目（返回是否成功）
+func load_saved_run() -> bool:
+	if not SaveManager.has_save():
+		Log.d("[RunManager] 没有存档可加载")
+		return false
+
+	var save_data := SaveManager.load_game()
+	if save_data.is_empty():
+		return false
+
+	var config := _build_test_run_config()
+	if config == null:
+		return false
+
+	run_state = RunState.new()
+	run_state.run_config = config
+	run_state.load_from_save(save_data["run_state"])
+
+	character_stats = CHARACTER_STATS_SCRIPT.new()
+	character_stats.init_from_data(config.character_data)
+	character_stats.load_from_save(save_data["character_stats"])
+
+	Log.s("存档已加载：节点=%s" % run_state.current_node_id, "SYSTEM")
+	Log.d("[RunManager] ====== 周目已加载: %s (当前节点=%s) ======" % [
+		config.display_name, run_state.current_node_id
+	])
+	_transition_to_exploration()
+	return true
+
+
 ## 加载周目（从存档）
 func load_run(run_save: Dictionary, character_save: Dictionary, run_config: RunConfig) -> void:
 	run_state = RunState.new()
@@ -91,10 +136,19 @@ func load_run(run_save: Dictionary, character_save: Dictionary, run_config: RunC
 ## 结束周目
 func end_run() -> void:
 	Log.d("[RunManager] ====== 周目结束 ======")
+	# 周目结束删除存档（通关或死亡后不保留）
+	SaveManager.delete_save()
 	run_state = null
 	character_stats = null
 	_pending_battle_node = null
 	_last_battle_result = ""
+	# 切回主菜单
+	_transition_to_main_menu()
+
+
+## 切换回主菜单场景
+func _transition_to_main_menu() -> void:
+	call_deferred("_do_change_scene", MAIN_MENU_SCENE)
 
 
 # =========================================================
@@ -103,7 +157,15 @@ func end_run() -> void:
 
 ## 切换到探索场景
 func _transition_to_exploration() -> void:
-	get_tree().change_scene_to_file(EXPLORATION_SCENE)
+	call_deferred("_do_change_scene", EXPLORATION_SCENE)
+
+
+## 实际执行场景切换（deferred 调用，避免在 _ready 阶段直接 call）
+func _do_change_scene(scene_path: String) -> void:
+	Log.d("[RunManager] >>>> _do_change_scene 开始: target=%s" % scene_path)
+	Log.d("[RunManager] 当前场景: %s" % (str(get_tree().current_scene.name) if get_tree().current_scene else "null"))
+	get_tree().change_scene_to_file(scene_path)
+	Log.d("[RunManager] >>>> change_scene_to_file 已返回，新场景应已加载")
 
 
 ## 切换到战斗场景
@@ -113,21 +175,31 @@ func start_battle(node: BattleNode) -> void:
 		node.battle_config.battle_id if node.battle_config else "?",
 		node.victory_next_node
 	])
-	get_tree().change_scene_to_file(BATTLE_SCENE)
+	# 进入战斗前自动存档（保存的是战斗开始时的状态）
+	SaveManager.save_game()
+	call_deferred("_do_change_scene", BATTLE_SCENE)
 
 
 ## 战斗结束回调（由 VictoryScreen 调用）
 func on_battle_resolved(result: String) -> void:
+	Log.d("[RunManager] ====== on_battle_resolved 入口: result=%s ======" % result)
 	_last_battle_result = result
-	Log.d("[RunManager] 战斗结束: %s" % result)
+	Log.d("[RunManager] _last_battle_result 已设置: %s" % _last_battle_result)
+	Log.d("[RunManager] _pending_battle_node=%s" % str(_pending_battle_node))
 
 	# 发放奖励（仅胜利时）
 	if result == "Victorious!" and _pending_battle_node != null:
+		Log.d("[RunManager] 开始发放奖励...")
 		_grant_battle_rewards(_pending_battle_node)
+		Log.d("[RunManager] 奖励发放完成")
+	else:
+		Log.d("[RunManager] 跳过奖励发放（非胜利或无 _pending_battle_node）")
 
 	# 返回探索场景
 	# ExplorationManager._ready() 会读取 _last_battle_result 继续流程
+	Log.d("[RunManager] 调用 _transition_to_exploration()...")
 	_transition_to_exploration()
+	Log.d("[RunManager] _transition_to_exploration 已返回（call_deferred 已排队 _do_change_scene）")
 
 
 # =========================================================
@@ -160,18 +232,23 @@ func clear_pending_battle() -> void:
 
 ## 发放战斗奖励
 func _grant_battle_rewards(node: BattleNode) -> void:
+	Log.d("[RunManager] _grant_battle_rewards 入口: node=%s" % (node.id if node else "null"))
 	if character_stats == null:
+		Log.d("[RunManager] character_stats 为空，跳过奖励")
 		return
 	# 金币奖励
 	if node.rewards_gold > 0:
 		character_stats.add_gold(node.rewards_gold)
+		Log.d("[RunManager] 金币奖励 +%d (当前=%d)" % [node.rewards_gold, character_stats.gold])
 	# 固定卡牌奖励
+	Log.d("[RunManager] 固定卡牌奖励数量=%d" % node.rewards_cards.size())
 	for card in node.rewards_cards:
 		if card == null:
 			continue
 		var inst := CardInstance.from_template(card)
 		if inst:
 			character_stats.add_card_to_draw_pile(inst)
+			Log.d("[RunManager] 已添加卡牌到 draw_pile: %s" % inst.id)
 	# 随机卡牌奖励
 	if not node.rewards_random_card_pool.is_empty():
 		var pick := node.rewards_random_card_pool[randi() % node.rewards_random_card_pool.size()]
@@ -179,11 +256,10 @@ func _grant_battle_rewards(node: BattleNode) -> void:
 			var inst := CardInstance.from_template(pick)
 			if inst:
 				character_stats.add_card_to_draw_pile(inst)
+				Log.d("[RunManager] 随机卡牌奖励已添加: %s" % inst.id)
 	# 统计
 	character_stats.add_stat("battles_won", 1)
-	Log.d("[RunManager] 奖励发放: 金币+%d, 卡牌=%d" % [
-		node.rewards_gold, node.rewards_cards.size()
-	])
+	Log.d("[RunManager] _grant_battle_rewards 完成: draw_pile=%d" % character_stats.draw_pile.size())
 
 
 # =========================================================
@@ -191,14 +267,22 @@ func _grant_battle_rewards(node: BattleNode) -> void:
 # =========================================================
 
 func _ready() -> void:
-	# 开发模式：无活跃周目时自动启动测试周目
-	# 生产模式应由主菜单调用 start_new_run()
-	if run_state == null:
-		_start_test_run()
+	# 主菜单驱动流程：autoload 阶段不自动启动周目
+	# 由 MainMenu 场景的按钮触发 start_new_demo_run() 或 load_saved_run()
+	# 这里仅初始化基础资源（无操作），等待主菜单调用
+	if run_state != null:
+		# 已经在运行中（不应发生在 freshly-loaded project，但保险处理）
+		Log.d("[RunManager] _ready: 发现已有 run_state，保持现状")
+		return
+	# 检查存档存在与否，仅日志记录，不自动恢复
+	if SaveManager.has_save():
+		Log.d("[RunManager] 发现存档，等待玩家在主菜单选择是否加载")
+	else:
+		Log.d("[RunManager] 无存档，等待玩家在主菜单开始新游戏")
 
 
-## 启动测试周目（匹配Demo1.0策划案10节点流程）
-func _start_test_run() -> void:
+## 构建测试周目配置（启动新周目和加载存档共用）
+func _build_test_run_config() -> RunConfig:
 	var config := RunConfig.new()
 	config.run_id = "demo_run"
 	config.display_name = "荒芜村庄调查（Demo 1.0）"
@@ -312,15 +396,4 @@ func _start_test_run() -> void:
 	n10.next_node_id = ""
 
 	config.nodes = [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10]
-
-	# 创建角色状态（不调用 change_scene，因为主场景还没加载）
-	character_stats = CHARACTER_STATS_SCRIPT.new()
-	character_stats.init_from_data(config.character_data)
-
-	# 创建周目状态
-	run_state = RunState.new()
-	run_state.init(config)
-
-	Log.d("[RunManager] ====== Demo 1.0 周目已启动: %s ======" % config.display_name)
-	Log.d("[RunManager] 流程: 序幕→村民事件→教学战→符文选择→伏击战→商店→精英战→笔记→BOSS战→结算")
-	Log.d("[RunManager] 等待主场景加载...")
+	return config

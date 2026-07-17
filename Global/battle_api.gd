@@ -47,7 +47,7 @@ func deal_damage(source: String, target_node: Node, amount: int, _damage_type: S
 					tgt_sc.remove_status(st)
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
-			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining)
+			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
 			_emit_damage_signal(source, target_node, amount, 0)
 			return 0
 
@@ -86,7 +86,7 @@ func deal_damage_ignore_block(source: String, target_node: Node, amount: int, _d
 					tgt_sc.remove_status(st)
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
-			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining)
+			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
 			_emit_damage_signal(source, target_node, amount, 0)
 			return 0
 
@@ -265,7 +265,7 @@ func _get_events() -> Node:
 	return null
 
 
-func _append_log(message: String) -> void:
+func _append_log(message: String, category: String = "DAMAGE") -> void:
 	var events_bus: Node = _get_events()
 	if events_bus != null and events_bus.has_method("append_battle_log"):
-		events_bus.append_battle_log(message)
+		events_bus.append_battle_log(message, category)

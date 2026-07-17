@@ -40,7 +40,7 @@ func start_player_turn() -> void:
 	_pending_phase_advance = false
 	_phase_lock_timer = null
 	Log.d("[TurnManager] === 玩家回合 %d 开始 ===" % turn_number)
-	Events.append_battle_log("玩家回合 %d 开始" % turn_number)
+	Events.append_battle_log("玩家回合 %d 开始" % turn_number, "TURN")
 	Events.turn_started.emit(current_side)
 	# 自动推进到第一个阶段
 	advance_phase()
@@ -53,7 +53,7 @@ func start_enemy_turn() -> void:
 	_pending_phase_advance = false
 	_phase_lock_timer = null
 	Log.d("[TurnManager] === 敌方回合 开始 ===")
-	Events.append_battle_log("敌方回合开始")
+	Events.append_battle_log("敌方回合开始", "TURN")
 	Events.turn_started.emit(current_side)
 
 
@@ -69,7 +69,7 @@ func advance_phase() -> void:
 
 	var phase_name: String = Phase.PlayerPhase.keys()[current_phase]
 	Log.d("[TurnManager] 阶段 -> %s" % phase_name)
-	Events.append_battle_log("阶段切换：%s" % phase_name)
+	Events.append_battle_log("阶段切换：%s" % phase_name, "TURN")
 	_lock_phase_advance_if_needed()
 	Events.phase_changed.emit(current_phase)
 
@@ -95,7 +95,7 @@ func _perform_phase_advance() -> void:
 		_pending_phase_advance = false
 		_phase_lock_timer = null
 		Log.d("[TurnManager] === 玩家回合 %d 结束 ===" % turn_number)
-		Events.append_battle_log("玩家回合 %d 结束" % turn_number)
+		Events.append_battle_log("玩家回合 %d 结束" % turn_number, "TURN")
 		Events.turn_ended.emit(current_side)
 		return
 

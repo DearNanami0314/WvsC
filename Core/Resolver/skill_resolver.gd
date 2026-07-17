@@ -1,6 +1,7 @@
 ﻿class_name SkillResolver
 extends RefCounted
 
+const PhaseScript := preload("res://Core/Turn/phase.gd")
 const PATTERN_TYPES_SCRIPT := preload("res://Core/Pattern/pattern_types.gd")
 const EFFECT_STACK_SCRIPT := preload("res://Core/Resolver/effect_stack.gd")
 const SKILL_SCRIPT := preload("res://CustomResources/skill_data.gd")
@@ -64,6 +65,9 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 	effect_context["skill_name"] = skill_name
 	effect_context["pattern_type"] = pattern_type
 	effect_context["source_node"] = context.get("player_controller")
+	# 技能由玩家打出 → 释放者侧别固定为 PLAYER
+	# （未来敌方技能系统接入时，敌方 SkillResolver 传 ENEMY）
+	effect_context["caster_side"] = PhaseScript.Side.PLAYER
 
 	# 数据驱动：Skill → create_effects() → 逆序压入 EffectStack
 	var effects: Array[BaseEffect] = []
@@ -121,6 +125,8 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 
 	if events_bus:
 		events_bus.skill_resolved.emit(pattern_type, skill_name, total_damage, cards.duplicate())
+		# 简易日志：技能结算完成 — 玩家视角关键事件
+		Log.s("技能：%s（%s）→ 伤害 %d" % [skill_name, pattern_text, total_damage], "SKILL")
 
 	if events_bus:
 		events_bus.skill_resolve_finished.emit(cards.duplicate(), pattern_type, results.duplicate(true))

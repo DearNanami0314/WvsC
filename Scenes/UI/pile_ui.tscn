@@ -4,19 +4,15 @@
 [ext_resource type="Texture2D" uid="uid://d3lvy0jcogopf" path="res://Art/UI/Deck.png" id="2_deck"]
 
 [node name="PileUI" type="Control" unique_id=1901545143]
-custom_minimum_size = Vector2(23, 36)
+custom_minimum_size = Vector2(115, 210)
 layout_mode = 3
 anchors_preset = 0
-offset_left = -1.0
-offset_right = 114.0
-offset_bottom = 180.0
 script = ExtResource("1_pile")
 
 [node name="PileBack" type="TextureRect" parent="." unique_id=1002]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1.0
-offset_right = 116.0
+offset_right = 115.0
 offset_bottom = 180.0
 texture = ExtResource("2_deck")
 expand_mode = 1
@@ -25,26 +21,31 @@ stretch_mode = 6
 [node name="CardStack" type="Control" parent="." unique_id=1003]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = 1.0
-offset_right = 116.0
+offset_right = 115.0
 offset_bottom = 180.0
 
 [node name="CountLabel" type="Label" parent="." unique_id=1004]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 59.0
-offset_top = 175.0
-offset_right = 82.0
-offset_bottom = 195.41667
+offset_top = 182.0
+offset_right = 115.0
+offset_bottom = 202.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 1
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1001]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 34.0
-offset_top = 172.0
-offset_right = 57.0
-offset_bottom = 199.08333
+offset_top = 200.0
+offset_right = 115.0
+offset_bottom = 220.0
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 14
 text = "堆"
 horizontal_alignment = 1

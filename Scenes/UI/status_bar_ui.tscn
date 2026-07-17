@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://byb3cpp54mtgj"]
+
+[ext_resource type="Script" uid="uid://dasg0slso2srj" path="res://Scenes/UI/status_bar_ui.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://djlnkp6ptkejv" path="res://Scenes/UI/status_bar_entry.gd" id="2_ag11r"]
+
+[sub_resource type="Resource" id="Resource_by2le"]
+script = ExtResource("2_ag11r")
+
+[sub_resource type="Resource" id="Resource_ag11r"]
+script = ExtResource("2_ag11r")
+status_id = "block"
+
+[sub_resource type="Resource" id="Resource_yj6ie"]
+script = ExtResource("2_ag11r")
+status_id = "berserk"
+stacks = 8
+
+[sub_resource type="Resource" id="Resource_n62i0"]
+script = ExtResource("2_ag11r")
+status_id = "fraying"
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_a5n0h"]
+script = ExtResource("2_ag11r")
+status_id = "strength"
+stacks = 5
+
+[sub_resource type="Resource" id="Resource_0pns2"]
+script = ExtResource("2_ag11r")
+status_id = "vigor"
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_s8jye"]
+script = ExtResource("2_ag11r")
+status_id = "vulnerable"
+
+[node name="StatusBarUI" type="GridContainer" unique_id=427510327]
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 5
+script = ExtResource("1_script")
+debug_statuses = Array[ExtResource("2_ag11r")]([SubResource("Resource_by2le"), SubResource("Resource_ag11r"), SubResource("Resource_yj6ie"), SubResource("Resource_n62i0"), SubResource("Resource_a5n0h"), SubResource("Resource_0pns2"), SubResource("Resource_s8jye")])

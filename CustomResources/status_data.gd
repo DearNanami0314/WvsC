@@ -23,7 +23,6 @@ enum Disposition {
 @export var status_name: String = ""
 @export_multiline var description: String = ""
 @export var max_stacks: int = 1
-@export var default_duration: int = 0
 @export var stack_behavior: StackBehavior = StackBehavior.STACK
 
 @export_group("Classification")
@@ -41,7 +40,15 @@ enum Disposition {
 
 @export_group("Tick Decay")
 ## 每次 PERIODIC 触发后层数衰减量（中毒=1，每 tick 减 1 层；0=不衰减）
+## 适用于"有 PERIODIC trigger 自带衰减"的状态（如中毒）
 @export var tick_decay: int = 0
+
+@export_group("Turn Decay")
+## 是否在释放者回合开始时固定 -1 层（归零则移除）
+## 适用于"无独立 PERIODIC 效果但需要随回合消退"的状态
+## （如易伤、活力、闪避、压力等）
+## 与 tick_decay 互斥：tick_decay 走 PERIODIC 路径，此 bool 走统一衰减路径
+@export var decays_caster_turn: bool = false
 
 @export_group("Apply / Remove Effects")
 @export var on_apply_effects: Array[ConfiguredEffect] = []
@@ -54,5 +61,4 @@ func create_instance(initial_stacks: int = 1) -> Status:
 	var inst := Status.new()
 	inst.data = self
 	inst.current_stacks = clampi(initial_stacks, 1, max_stacks)
-	inst.remaining_duration = default_duration
 	return inst

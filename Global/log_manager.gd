@@ -28,7 +28,9 @@ var _simple_entries: Array = []
 var _detail_entries: Array = []
 var _batch_buffer: Dictionary = {}
 var _command_context: Node = null
-var _panel: Node = null
+var _panel: Node = null              # LogPanel 实例（跨场景持久）
+var _help_panel: Node = null         # HelpPanel 实例（跨场景持久）
+var _situation_panel: Node = null    # SituationPanel 实例（跨场景持久）
 
 # -------------------------
 # 信号
@@ -43,11 +45,26 @@ func _ready() -> void:
 	var panel_scene = load("res://Scenes/UI/log_panel.tscn")
 	if panel_scene:
 		var panel = panel_scene.instantiate()
+		# 注意：_panel 必须在 add_child 前赋值，否则 LogPanel._ready 调用 Log.s() 时
+		# LogManager._panel 仍为 null（递归调用风险）
+		_panel = panel
 		get_tree().root.call_deferred("add_child", panel)
+	# 实例化 HelpPanel 并挂到 root（跨场景持久）— 由 SystemHUD 通过 Log._help_panel 访问
+	var help_scene = load("res://Scenes/UI/help_panel.tscn")
+	if help_scene:
+		var help = help_scene.instantiate()
+		_help_panel = help
+		get_tree().root.call_deferred("add_child", help)
+	# 实例化 SituationPanel 并挂到 root（跨场景持久）— 由 SystemHUD 通过 Log._situation_panel 访问
+	var sit_scene = load("res://Scenes/UI/situation_panel.tscn")
+	if sit_scene:
+		var sit = sit_scene.instantiate()
+		_situation_panel = sit
+		get_tree().root.call_deferred("add_child", sit)
 	print("[LogManager] 初始化完成")
 	# 测试文字：验证 Log 面板能正常显示
 	s("hello world", "SYSTEM")
-	s("Log 系统已就绪 — 按 Enter 打开/关闭面板，Tab 切换简略/详细", "SYSTEM")
+	s("Log 系统已就绪 — 按 F2 或点击「日志」按钮打开/关闭面板，Tab 切换简略/详细", "SYSTEM")
 	d("[LogManager] 详细日志通道测试：如果能看到这行，说明 Log.d() 工作正常")
 
 

@@ -4,17 +4,31 @@ extends RefCounted
 # =========================================================
 # 牌组工厂
 # 职责：构建初始牌组 — 循环生成 40 张基础 A~10
-#        + 从 Data/Cards/ 可加载特殊牌（JQK/Joker）
-# 数据驱动：增删特殊牌只需新建/删除 .tres 文件，零代码改动
+#        + 从 Data/Cards/ 加载特殊牌（JQK）
+# 数据驱动：增删特殊牌只需新建/删除 .tres 文件
 #
-# 所有卡牌均通过 CardInstance.from_template() 实例化。
-# 这样每张卡都是独立对象，.tres 共享引用不会导致腐蚀串扰。
+# 注意：特殊牌用 preload 硬编码引用，不依赖 DirAccess 扫描目录。
+# 原因：DirAccess.open("res://...") 在导出的 exe 中可能无法列举
+# PCK 内的 .tres 文件，导致特殊牌（含♠J）在 exe 中丢失。
 # =========================================================
 
 # -------------------------
-# Constants
+# 特殊牌 preload 引用（新增/删除特殊牌时在这里增删一行）
 # -------------------------
-const SPECIAL_CARDS_DIR := "res://Data/Cards/"
+const SPECIAL_CARDS: Array = [
+	preload("res://Data/Cards/spades_j.tres"),
+	preload("res://Data/Cards/hearts_j.tres"),
+	preload("res://Data/Cards/clubs_j.tres"),
+	preload("res://Data/Cards/diamonds_j.tres"),
+	preload("res://Data/Cards/spades_q.tres"),
+	preload("res://Data/Cards/hearts_q.tres"),
+	preload("res://Data/Cards/clubs_q.tres"),
+	preload("res://Data/Cards/diamonds_q.tres"),
+	preload("res://Data/Cards/spades_k.tres"),
+	preload("res://Data/Cards/hearts_k.tres"),
+	preload("res://Data/Cards/clubs_k.tres"),
+	preload("res://Data/Cards/diamonds_k.tres"),
+]
 
 
 # =========================================================
@@ -30,7 +44,7 @@ static func build_starting_deck() -> Array:
 		for rank in range(1, 11):
 			deck.append(_make_base_card(suit, rank))
 
-	# 特殊牌：扫描 Data/Cards/ 目录下所有 .tres 文件
+	# 特殊牌：从 preload 列表加载
 	_load_special_cards(deck)
 
 	Log.d("[DeckFactory] 起始牌组构建完成: 基础=%d, 特殊=%d, 总计=%d" \
@@ -49,7 +63,7 @@ static func build_base_deck() -> Array:
 
 ## 从 CharacterData 构建角色牌组（A~10基础牌 + JQK特殊牌）
 ## 大小王不加入牌组，由 CharacterStats 独立持有（左下角图标系统）
-static func build_character_deck(char_data: CharacterData) -> Array:
+static func build_character_deck(_char_data: CharacterData) -> Array:
 	var deck: Array = []
 
 	# 生成 40 张基础牌（A~10 × 4 花色）
@@ -57,7 +71,7 @@ static func build_character_deck(char_data: CharacterData) -> Array:
 		for rank in range(1, 11):
 			deck.append(_make_base_card(suit, rank))
 
-	# JQK 特殊牌（从 Data/Cards/ 目录扫描，跳过 Joker）
+	# JQK 特殊牌（从 preload 列表加载）
 	_load_special_cards(deck)
 
 	Log.d("[DeckFactory] 角色牌组构建完成: 总计=%d (不含大小王)" % deck.size())
@@ -79,31 +93,16 @@ static func _make_base_card(suit: int, rank: int) -> CardData:
 	return CardInstance.from_template(card)
 
 
-## 从 Data/Cards/ 加载特殊牌 .tres 文件，包装为独立实例
+## 从 preload 列表加载特殊牌，包装为独立实例
+## 用 preload 而非 DirAccess 扫描，确保导出 exe 后特殊牌不丢失
 static func _load_special_cards(deck: Array) -> void:
-	var dir := DirAccess.open(SPECIAL_CARDS_DIR)
-	if dir == null:
-		return
-
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
 	var loaded := 0
-	while not file_name.is_empty():
-		if file_name.ends_with(".tres") or file_name.ends_with(".res"):
-			# 跳过大小王（独立系统，不加入牌组）
-			if file_name.begins_with("joker"):
-				file_name = dir.get_next()
-				continue
-			var path := SPECIAL_CARDS_DIR.path_join(file_name)
-			var card := load(path)
-			if card is CardData:
-				# 包装为独立实例，避免 .tres 共享引用
-				deck.append(CardInstance.from_template(card))
-				loaded += 1
-			else:
-				push_warning("[DeckFactory] 跳过非 CardData 资源: %s" % path)
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	for card in SPECIAL_CARDS:
+		if card is CardData:
+			deck.append(CardInstance.from_template(card))
+			loaded += 1
+		else:
+			push_warning("[DeckFactory] 跳过非 CardData 资源: %s" % str(card))
 
 	if loaded > 0:
 		Log.d("[DeckFactory] 加载了 %d 张特殊牌" % loaded)

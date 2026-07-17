@@ -76,7 +76,7 @@ func _init_choice_service() -> void:
 
 func start_battle() -> void:
 	Log.d("[BattleController] ====== 战斗开始 ======")
-	Events.append_battle_log("====== 战斗开始 ======")
+	Events.append_battle_log("====== 战斗开始 ======", "RESULT")
 
 	# 0a. 加载战斗配置
 	if battle_config == null:
@@ -106,14 +106,21 @@ func start_battle() -> void:
 	if player_hud and player_hud.has_method("setup_jokers"):
 		player_hud.setup_jokers(character_stats.big_joker, character_stats.little_joker)
 
-	# 1. 构建牌组
+	# 1. 构建牌组（draw_pile + discard_pile + destroyed_pile 都跨战斗持久）
 	var battle_deck: Array
+	var battle_discard: Array = []
+	var battle_destroyed: Array = []
 	if character_stats and not character_stats.draw_pile.is_empty():
 		character_stats.draw_pile.shuffle()
 		battle_deck = character_stats.draw_pile.duplicate()
+		battle_discard = character_stats.discard_pile.duplicate()
+		battle_destroyed = character_stats.destroyed_pile.duplicate()
+		Log.d("[BattleController] 战斗开始: 就绪=%d, 弃牌=%d, 销毁=%d（从 character_stats 加载）" % [
+			battle_deck.size(), battle_discard.size(), battle_destroyed.size()
+		])
 	else:
 		battle_deck = DeckFactory.build_starting_deck()
-	player_controller.init_deck(battle_deck)
+	player_controller.init_deck(battle_deck, battle_discard, battle_destroyed)
 
 	# 2. 初始化玩家组件
 	_init_player_components()
@@ -202,6 +209,13 @@ func _init_player_components() -> void:
 	player_controller.add_child(hc)
 	hc.setup(player_controller.hand_manager, player_controller.deck_manager, stack)
 
+	# 初始化玩家状态栏 UI
+	var player_char := get_node_or_null("BattlefieldLayer/PlayerCharacter")
+	if player_char:
+		var status_bar := player_char.get_node_or_null("StatusBarUI")
+		if status_bar and status_bar.has_method("setup"):
+			status_bar.setup(player_controller)
+
 	Log.d("[BattleController] 玩家组件初始化完成")
 
 
@@ -216,9 +230,9 @@ func _apply_hold_effects(deck: Array) -> void:
 		character_stats.bonus_damage = 0
 		character_stats.bonus_heal = 0
 		for card in deck:
-			var cd := card as CardData
-			if cd == null:
+			if not (card is CardData):
 				continue
+			var cd = card
 			if cd.id == "spades_j":
 				character_stats.bonus_damage += 1
 			elif cd.id == "hearts_j":
@@ -237,11 +251,15 @@ func _apply_hold_effects(deck: Array) -> void:
 		"source_node": player_controller,
 		"targets": [player_controller],
 		"character_stats": character_stats,
+		# 战斗开始时施加的状态跳过下次衰减，否则会被立刻衰减
+		# （_apply_hold_effects 在 _ready 阶段执行，turn_manager.start_player_turn 紧随其后）
+		"caster_side": Phase.Side.PLAYER,
+		"decay_delay": 1,
 	}
 	var pushed := 0
 	for card in deck:
-		var cd := card as CardData
-		if cd == null or cd.special == null or not cd.special.has_hold():
+		var cd = card
+		if not (cd is CardData) or cd.special == null or not cd.special.has_hold():
 			continue
 		var effects: Array = cd.special.hold_sequence.create_effects()
 		for e in effects:
@@ -285,7 +303,7 @@ func _on_turn_ended(side) -> void:
 		return
 	if side == Phase.Side.PLAYER:
 		Log.d("[BattleController] 玩家回合结束 → 进入敌方回合")
-		Events.append_battle_log("玩家回合结束，进入敌方回合")
+		Events.append_battle_log("玩家回合结束，进入敌方回合", "TURN")
 		turn_manager.start_enemy_turn()
 		_start_enemy_turn_sequence()
 
@@ -309,13 +327,17 @@ func _start_enemy_turn_sequence() -> void:
 		var ctrl: EnemyController = _enemy_controllers[enemy_idx]
 		if ctrl == null:
 			continue
+		# 跳过已死亡的敌人
+		var life := ctrl.get_parent().get_node_or_null("LifeComponent") as LifeComponent
+		if life and life.is_dead():
+			continue
 		await ctrl.execute_action()
 
 	if is_battle_over:
 		return
 
 	Log.d("[BattleController] 敌方回合结束 → 进入下一个玩家回合")
-	Events.append_battle_log("敌方回合结束，进入玩家回合")
+	Events.append_battle_log("敌方回合结束，进入玩家回合", "TURN")
 	turn_manager.start_player_turn()
 
 
@@ -330,10 +352,18 @@ func _on_battle_over_screen_requested(text: String, _type) -> void:
 		defeat_rule._dead_enemy_indices.size() if defeat_rule else -1
 	])
 	Log.d("========================================")
-	Events.append_battle_log("战斗结束：%s" % text)
+	Events.append_battle_log("战斗结束：%s" % text, "RESULT")
 
 	# 同步牌堆状态到 CharacterStats（跨战斗持久）
 	if character_stats and player_controller and player_controller.deck_manager:
+		# 战斗结束：先把手牌移入弃牌堆（不触发动画/信号）
+		var hand := player_controller.hand_manager.get_cards() if player_controller.hand_manager else []
+		if not hand.is_empty():
+			for card in hand:
+				player_controller.deck_manager.discard_pile.append(card)
+			player_controller.hand_manager.cards.clear()
+			Log.d("[BattleController] 手牌 %d 张已移入弃牌堆" % hand.size())
+		# 再同步到 CharacterStats
 		character_stats.sync_after_battle(player_controller.deck_manager)
 		Log.d("[BattleController] 牌堆状态已同步到 CharacterStats")
 
@@ -345,10 +375,18 @@ func _on_battle_over_screen_requested(text: String, _type) -> void:
 		"final_deck_size": player_controller.deck_manager.draw_pile.size() if player_controller.deck_manager else 0,
 	}
 
-	# 显示结算界面
+	# 显示结算界面 — 用 call_deferred 推到帧末执行
+	# 避免在 EffectStack.resolve_all 调用栈深处同步 add_child + show_result
+	# 防止 Godot 在迭代中修改场景树导致状态混乱
 	var is_win := text == "Victorious!"
+	call_deferred("_show_victory_screen", is_win, stats, text)
+
+
+## 在帧末显示结算界面（_on_battle_over_screen_requested 通过 call_deferred 触发）
+func _show_victory_screen(is_win: bool, stats: Dictionary, text: String) -> void:
 	var vc := VICTORY_SCREEN_SCENE.instantiate()
 	add_child(vc)
+	# add_child 触发 vc._ready 同步完成（@onready 已填充）
 	vc.show_result(is_win, stats, text)
 
 

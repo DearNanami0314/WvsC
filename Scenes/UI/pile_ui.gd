@@ -87,10 +87,13 @@ func _append_discard_card(card_data: CardData) -> void:
 	card_ui.scale = Vector2.ONE
 	card_ui.position = Vector2(card_stack.get_child_count() * 0.8, card_stack.get_child_count() * 0.5)
 
-
+	# 超过最大显示数量时移除最旧的卡牌
+	# 注意：必须用 remove_child（同步移除）而不是只 queue_free（延迟到帧末）
+	# queue_free 不会立即减少 get_child_count，while 循环会死循环
 	while card_stack.get_child_count() > max_visible_cards:
 		var oldest = card_stack.get_child(0)
-		oldest.queue_free()
+		card_stack.remove_child(oldest)  # 同步移除 → get_child_count 立即减1
+		oldest.queue_free()              # 延迟释放内存（安全）
 
 	_relayout_discard_stack()
 

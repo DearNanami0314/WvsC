@@ -52,6 +52,7 @@ func _ready() -> void:
 	Events.skill_cast_requested.connect(_on_skill_cast_requested)
 	Events.discard_cards_requested.connect(_on_discard_cards_requested)
 	Events.phase_changed.connect(_on_phase_changed)
+	Events.sort_hand_requested.connect(_on_sort_hand_requested)
 
 
 ## 注入角色运行时状态（由 BattleController 在战斗开始前调用）
@@ -74,9 +75,12 @@ func get_max_hand_size() -> int:
 
 
 # 初始化玩家牌组（战斗开始时调用）
-func init_deck(deck_data: Array) -> void:
-	deck_manager.init_deck(deck_data)
-	Log.d("[PlayerController] 初始化牌组完成，数量: %d" % deck_data.size())
+# discard_data / destroyed_data 用于跨战斗持久化弃牌堆和销毁堆
+func init_deck(deck_data: Array, discard_data: Array = [], destroyed_data: Array = []) -> void:
+	deck_manager.init_deck(deck_data, discard_data, destroyed_data)
+	Log.d("[PlayerController] 初始化牌组完成: 就绪=%d, 弃牌=%d, 销毁=%d" % [
+		deck_data.size(), discard_data.size(), destroyed_data.size()
+	])
 
 
 # =========================================================
@@ -100,22 +104,22 @@ func _on_phase_changed(phase) -> void:
 			var vigor_stacks: int = psc.get_status_stacks("vigor")
 			if vigor_stacks > 0:
 				cpt += vigor_stacks
-				Events.append_battle_log("活力：多摸 %d 张 → 本回合抽 %d" % [vigor_stacks, cpt])
+				Events.append_battle_log("活力：多摸 %d 张 → 本回合抽 %d" % [vigor_stacks, cpt], "HAND")
 			# 虚损状态：每层少摸1张（至少摸0张）
 			var fraying_stacks: int = psc.get_status_stacks("fraying")
 			if fraying_stacks > 0:
 				cpt = maxi(cpt - fraying_stacks, 0)
-				Events.append_battle_log("虚损：少摸 %d 张 → 本回合抽 %d" % [fraying_stacks, cpt])
+				Events.append_battle_log("虚损：少摸 %d 张 → 本回合抽 %d" % [fraying_stacks, cpt], "HAND")
 				call_deferred("_remove_fraying_after_draw", psc)
 		Log.d("[PlayerController] 进入 DRAW 阶段，每回合固定抽 %d 张" % cpt)
-		Events.append_battle_log("玩家进入抽牌阶段（固定抽%d）" % cpt)
+		Events.append_battle_log("玩家进入抽牌阶段（固定抽%d）" % cpt, "TURN")
 		draw_cards(cpt)
 		Events.phase_advance_requested.emit()
 		return
 
 	if phase == Phase.PlayerPhase.PLAY:
 		Log.d("[PlayerController] 进入出牌阶段（单张不限，非单张仅一次）")
-		Events.append_battle_log("玩家进入出牌阶段")
+		Events.append_battle_log("玩家进入出牌阶段", "TURN")
 		return
 
 	if phase == Phase.PlayerPhase.DISCARD:
@@ -126,16 +130,18 @@ func _on_phase_changed(phase) -> void:
 			var pressure_stacks: int = psc.get_status_stacks("pressure")
 			if pressure_stacks > 0:
 				mhs = maxi(mhs - pressure_stacks, 0)
-				Events.append_battle_log("压力：手牌上限 -%d → %d" % [pressure_stacks, mhs])
+				Events.append_battle_log("压力：手牌上限 -%d → %d" % [pressure_stacks, mhs], "HAND")
 		# ♦J 持有效果：弃牌阶段手牌上限+1
 		if _has_card_in_deck("diamonds_j"):
 			mhs += 1
-			Events.append_battle_log("♦J 效果：手牌上限 +1 → %d" % mhs)
+			Events.append_battle_log("♦J 效果：手牌上限 +1 → %d" % mhs, "HAND")
 		Log.d("[PlayerController] 进入弃牌阶段，当前手牌=%d，上限=%d" % [hand_manager.get_card_count(), mhs])
-		Events.append_battle_log("玩家进入弃牌阶段：手牌=%d/%d" % [hand_manager.get_card_count(), mhs])
+		var discard_count := hand_manager.get_card_count() - mhs
+		Events.append_battle_log("玩家进入弃牌阶段：手牌=%d/%d（需弃%d张）" % [hand_manager.get_card_count(), mhs, maxi(discard_count, 0)], "TURN")
+		Events.discard_limit_set.emit(maxi(discard_count, 0))
 		if hand_manager.get_card_count() <= mhs:
 			Log.d("[PlayerController] 无需弃牌，自动结束回合")
-			Events.append_battle_log("无需弃牌，自动结束回合")
+			Events.append_battle_log("无需弃牌，自动结束回合", "TURN")
 			Events.phase_advance_requested.emit()
 		return
 
@@ -184,7 +190,7 @@ func _cleanse_all_corruption() -> void:
 			card.corrupted = false
 			cleansed += 1
 	if cleansed > 0:
-		Events.append_battle_log("回合结束：%d 张腐蚀牌已净化" % cleansed)
+		Events.append_battle_log("回合结束：%d 张腐蚀牌已净化" % cleansed, "HAND")
 		Log.d("[PlayerController] 腐蚀净化：清除 %d 张" % cleansed)
 
 
@@ -198,13 +204,13 @@ func draw_cards(amount: int) -> void:
 		var card = deck_manager.draw_card()
 		if card == null:
 			Log.d("[PlayerController] 抽牌中断：无牌可抽")
-			Events.append_battle_log("抽牌中断：无牌可抽")
+			Events.append_battle_log("抽牌中断：无牌可抽", "HAND")
 			return
 
 		hand_manager.add_card(card)
 
 	Log.d("[PlayerController] 抽牌阶段完成，当前手牌: %d" % hand_manager.get_card_count())
-	Events.append_battle_log("抽牌完成：当前手牌=%d" % hand_manager.get_card_count())
+	Events.append_battle_log("抽牌完成：当前手牌=%d" % hand_manager.get_card_count(), "HAND")
 	Events.player_hand_drawn.emit()
 
 	# 腐蚀惩罚：抽到腐蚀牌时额外弃 1 张
@@ -234,7 +240,7 @@ func _check_corruption_draw_penalty() -> void:
 		to_discard = hand_cards.back()
 	hand_manager.remove_card(to_discard)
 	deck_manager.discard_card(to_discard, "corruption_penalty")
-	Events.append_battle_log("⚠ 腐蚀惩罚：抽到腐蚀牌，额外弃 1 张！")
+	Events.append_battle_log("⚠ 腐蚀惩罚：抽到腐蚀牌，额外弃 1 张！", "HAND")
 	Log.d("[PlayerController] 腐蚀惩罚：额外弃牌 %s" % to_discard.id)
 
 
@@ -291,7 +297,7 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 			has_corrupted = true
 			break
 	if has_corrupted:
-		Events.append_battle_log("⚠ 腐蚀牌参与牌型，效果减半！")
+		Events.append_battle_log("⚠ 腐蚀牌参与牌型，效果减半！", "SKILL")
 		Log.d("[PlayerController] 腐蚀牌参与牌型，效果将减半")
 
 	var pattern_type: int = pattern_engine.detect(cards)
@@ -304,7 +310,7 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		var psc := get_node_or_null("StatusComponent")
 		if psc and psc.has_method("get_status_stacks") and psc.get_status_stacks("suppress") > 0:
 			Log.d("[PlayerController] 抑制状态：无法打出非单张牌型")
-			Events.append_battle_log("抑制：无法打出非单张牌型！")
+			Events.append_battle_log("抑制：无法打出非单张牌型！", "STATUS")
 			return false
 
 	var skill_data: Skill = skill_resolver.get_skill_for_pattern(pattern_type, cards)
@@ -389,6 +395,12 @@ func _on_discard_cards_requested(cards: Array) -> void:
 	if hand_count <= get_max_hand_size():
 		Log.d("[PlayerController] 弃牌完成，自动结束回合")
 		Events.phase_advance_requested.emit()
+
+
+## 理牌请求：按 rank 降序 + 花色(♠♥♣♦) 排序
+func _on_sort_hand_requested() -> void:
+	hand_manager.sort_hand()
+	Log.d("[PlayerController] 理牌完成")
 
 
 func _has_required_target(skill_data: Skill, target_context: Dictionary) -> bool:

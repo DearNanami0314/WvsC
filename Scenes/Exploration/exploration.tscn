@@ -1,27 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dafu63tvucyg8"]
 
-[ext_resource type="Script" path="res://Scenes/Exploration/exploration_manager.gd" id="1_em"]
-[ext_resource type="PackedScene" path="res://Scenes/Exploration/narrative_panel.tscn" id="2_np"]
-[ext_resource type="PackedScene" path="res://Scenes/Exploration/choice_panel.tscn" id="3_cp"]
+[ext_resource type="Script" uid="uid://cx41jdeh4nqmy" path="res://Scenes/Exploration/exploration_manager.gd" id="1_em"]
+[ext_resource type="PackedScene" uid="uid://dkpcg2mc00xfa" path="res://Scenes/Exploration/narrative_panel.tscn" id="2_np"]
+[ext_resource type="PackedScene" uid="uid://brhtmcfv425u5" path="res://Scenes/Exploration/choice_panel.tscn" id="3_cp"]
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/shop_panel.tscn" id="4_sp"]
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/settlement_panel.tscn" id="5_stp"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="6_system_hud"]
 
-[node name="ExplorationManager" type="Node2D"]
+[node name="ExplorationManager" type="Node2D" unique_id=1608569865]
 script = ExtResource("1_em")
 
-[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=355158160]
 layer = 0
 
-[node name="Background" type="TextureRect" parent="BackgroundLayer"]
+[node name="Background" type="TextureRect" parent="BackgroundLayer" unique_id=2113623358]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 expand_mode = 1
 
-[node name="NarrativePanel" parent="." instance=ExtResource("2_np")]
+[node name="NarrativePanel" parent="." unique_id=2056206726 instance=ExtResource("2_np")]
 
-[node name="ChoicePanel" parent="." instance=ExtResource("3_cp")]
+[node name="ChoicePanel" parent="." unique_id=834730442 instance=ExtResource("3_cp")]
 
-[node name="ShopPanel" parent="." instance=ExtResource("4_sp")]
+[node name="ShopPanel" parent="." unique_id=654528568 instance=ExtResource("4_sp")]
 
-[node name="SettlementPanel" parent="." instance=ExtResource("5_stp")]
+[node name="SettlementPanel" parent="." unique_id=70561268 instance=ExtResource("5_stp")]
+
+[node name="SystemHUD" parent="." instance=ExtResource("6_system_hud")]

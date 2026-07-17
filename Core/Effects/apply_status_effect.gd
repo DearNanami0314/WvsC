@@ -23,6 +23,11 @@ func execute(context: Dictionary) -> void:
 		_append_log("施加状态跳过：无目标")
 		return
 
+	# 从 context 读释放者侧别（默认 -1 = 未设置）
+	var caster_side: int = int(context.get("caster_side", -1))
+	# 从 context 读衰减延迟（默认 0 = 不延迟；战斗开始时 hold_sequence 等场景传 1）
+	var decay_delay: int = int(context.get("decay_delay", 0))
+
 	var applied := 0
 	for target in targets:
 		if target == null:
@@ -43,7 +48,7 @@ func execute(context: Dictionary) -> void:
 			_append_log("施加状态跳过：目标无 StatusComponent")
 			continue
 
-		comp.apply_status(status_data, stacks)
+		comp.apply_status(status_data, stacks, null, caster_side, decay_delay)
 		applied += 1
 
 	_append_log("施加状态效果：%s x%d → %d 目标" % [status_data.status_name, stacks, applied])

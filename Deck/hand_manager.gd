@@ -78,3 +78,17 @@ func get_card_count() -> int:
 # 获取所有手牌
 func get_cards() -> Array:
 	return cards.duplicate()
+
+
+## 理牌：按 rank 降序，相同 rank 按花色 ♠♥♣♦ 排序
+func sort_hand() -> void:
+	cards.sort_custom(_compare_cards)
+	Log.d("[HandManager] 理牌完成，当前 %d 张" % cards.size())
+	Events.hand_changed.emit(cards.duplicate())
+
+
+## 排序比较：rank 大的在前，rank 相同则 suit 小的(♠=0)在前
+func _compare_cards(a, b) -> bool:
+	if a.rank != b.rank:
+		return a.rank > b.rank
+	return int(a.suit) < int(b.suit)

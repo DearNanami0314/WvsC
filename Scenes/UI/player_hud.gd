@@ -87,7 +87,8 @@ func get_joker_panel():
 
 
 func _on_play_cards_button_pressed() -> void:
-	skill_token_ui.request_cast()
+	# 原来的"打出"按钮改为"理牌"按钮
+	Events.sort_hand_requested.emit()
 
 
 func _on_end_play_phase_button_pressed() -> void:
@@ -125,7 +126,8 @@ func _on_phase_changed(phase) -> void:
 
 
 func _update_buttons_by_phase(phase: int) -> void:
-	play_cards_button.disabled = phase != Phase.PlayerPhase.PLAY
+	# 理牌按钮在出牌和弃牌阶段都可用
+	play_cards_button.disabled = phase not in [Phase.PlayerPhase.PLAY, Phase.PlayerPhase.DISCARD]
 	end_play_phase_button.disabled = phase != Phase.PlayerPhase.PLAY
 	discard_selected_button.disabled = phase != Phase.PlayerPhase.DISCARD
 	skill_token_ui.set_interaction_enabled(phase == Phase.PlayerPhase.PLAY)

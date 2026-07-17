@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cogorou454qr6"]
+
+[ext_resource type="Texture2D" uid="uid://cltv1dugeryv4" path="res://Art/Characters/meilin.png" id="1_char"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/status_bar_ui.tscn" id="2_status"]
+
+[node name="PlayerCharacter" type="Node2D"]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("1_char")
+
+[node name="StatusBarUI" parent="." instance=ExtResource("2_status")]
+unique_name_in_owner = true
+offset_left = -80.0
+offset_top = 80.0
+offset_right = 80.0
+offset_bottom = 114.0

@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cjdlgeuru1m8r"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
-[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
-[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4"]
 [ext_resource type="Resource" path="res://Data/Statuses/fraying.tres" id="5_fraying"]
 
 [sub_resource type="Resource" id="Effect_Draw"]
@@ -17,8 +17,8 @@ params = {
 script = ExtResource("4")
 effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
-"status_data": ExtResource("5_fraying"),
-"stacks": 3
+"stacks": 3,
+"status_data": ExtResource("5_fraying")
 }
 
 [sub_resource type="Resource" id="Seq_1"]
@@ -37,7 +37,6 @@ script = ExtResource("1")
 id = "hearts_k"
 suit = 1
 rank = 13
-cost = 0
 card_type = 3
 display_name = "♥K"
 description = "主动型：单独打出时，可选择抽 3 张牌并获得 3 层虚损。"

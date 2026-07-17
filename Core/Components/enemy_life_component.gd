@@ -32,7 +32,7 @@ func take_damage(amount: int, source: String) -> void:
 
 	if current_hp <= 0:
 		_emit_death(source)
-		Events.append_battle_log("敌人死亡: source=%s" % source)
+		Events.append_battle_log("敌人死亡: source=%s" % source, "DEATH")
 		Events.enemy_died.emit(enemy_index)
 
 

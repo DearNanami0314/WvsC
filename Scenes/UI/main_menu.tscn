@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://micfg8s3lpm4"]
+
+[ext_resource type="Script" uid="uid://143mik46ffj7" path="res://Scenes/UI/main_menu.gd" id="1_script"]
+
+[node name="MainMenu" type="Control" unique_id=814451020]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1785634590]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MenuPanel" type="VBoxContainer" parent="." unique_id=577189144]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -80.0
+offset_right = 120.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="NewGameButton" type="Button" parent="MenuPanel" unique_id=1483477232]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+text = "新游戏"
+
+[node name="LoadGameButton" type="Button" parent="MenuPanel" unique_id=1880361946]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+text = "加载游戏"
+
+[node name="Label" type="Label" parent="." unique_id=2117656975]
+layout_mode = 0
+offset_left = 720.0
+offset_top = 200.0
+offset_right = 1220.0
+offset_bottom = 300.0
+theme_override_font_sizes/font_size = 50
+text = "法师大战克苏鲁"
+horizontal_alignment = 1
+vertical_alignment = 1

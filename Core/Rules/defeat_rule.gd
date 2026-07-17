@@ -43,7 +43,7 @@ func force_lose(reason: String = "unknown") -> void:
 	if battle_over:
 		return
 	Log.d("[DefeatRule] 触发失败：reason=%s" % reason)
-	Events.append_battle_log("战斗失败触发：%s" % reason)
+	Events.append_battle_log("战斗失败触发：%s" % reason, "RESULT")
 	_emit_lose_once()
 
 
@@ -81,7 +81,7 @@ func _emit_win_once() -> void:
 	Log.d("[DefeatRule] 调用栈:")
 	for frame in stack_trace:
 		Log.d("  → %s:%s @ %s()" % [frame.source, frame.line, frame.function])
-	Events.append_battle_log("战斗结束：胜利")
+	Events.append_battle_log("战斗结束：胜利", "RESULT")
 	Events.battle_over_screen_requested.emit("Victorious!", BattleResultType.WIN)
 
 
@@ -90,5 +90,5 @@ func _emit_lose_once() -> void:
 		return
 	battle_over = true
 	Log.d("[DefeatRule] 战斗结束：失败")
-	Events.append_battle_log("战斗结束：失败")
+	Events.append_battle_log("战斗结束：失败", "RESULT")
 	Events.battle_over_screen_requested.emit("Game Over!", BattleResultType.LOSE)

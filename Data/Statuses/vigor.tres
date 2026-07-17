@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = "vigor"
 status_name = "活力"
-description = "每层使每回合额外摸1张牌。"
+description = "每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。"
 max_stacks = 3
-default_duration = 2
 stack_behavior = 1
 disposition = 0
 dispellable = true
+decays_caster_turn = true

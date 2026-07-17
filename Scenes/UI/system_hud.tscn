@@ -14,3 +14,114 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="ButtonBar" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 42.0
+grow_horizontal = 0
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="SaveButton" type="Button" parent="Root/ButtonBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "存档"
+
+[node name="LogButton" type="Button" parent="Root/ButtonBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "日志"
+
+[node name="HelpButton" type="Button" parent="Root/ButtonBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "帮助"
+
+[node name="SituationButton" type="Button" parent="Root/ButtonBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "情况"
+
+[node name="SettingsButton" type="Button" parent="Root/ButtonBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "设置"
+
+[node name="SavePanel" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="BG" type="ColorRect" parent="Root/SavePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.8)
+mouse_filter = 0
+
+[node name="Center" type="CenterContainer" parent="Root/SavePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="Root/SavePanel/Center"]
+custom_minimum_size = Vector2(400, 240)
+
+[node name="VBox" type="VBoxContainer" parent="Root/SavePanel/Center/Panel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+layout_mode = 2
+text = "存档管理"
+horizontal_alignment = 1
+
+[node name="InfoLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+layout_mode = 2
+text = "无存档"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Root/SavePanel/Center/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 10)
+
+[node name="SaveNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "立即存档"
+
+[node name="LoadNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "读取存档"
+
+[node name="DeleteButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "删除存档"
+
+[node name="CloseButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "关闭"

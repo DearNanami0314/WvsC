@@ -39,6 +39,9 @@ func execute(context: Dictionary) -> void:
 		else:
 			BattleAPI.deal_damage(source, target as Node, final_dmg, damage_type)
 		applied += 1
+		# 简易日志：伤害结算 — 玩家视角关键事件
+		var target_name: String = (target as Node).name if target else "?"
+		Log.s("伤害 %d → %s（source=%s）" % [final_dmg, target_name, source], "DAMAGE")
 
 	_append_log("伤害效果：amount=%d, applied=%d, source=%s, ignore_block=%s" % [amount, applied, source, str(ignore_block)])
 

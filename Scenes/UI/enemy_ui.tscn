@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgimx3jg6eb37" path="res://Scenes/UI/enemy_ui.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://14hljoufpdhb" path="res://Art/Enemies/test_enemy.png" id="2_texture"]
-[ext_resource type="PackedScene" path="res://Scenes/Battle/time_bar_ui.tscn" id="3_timebar"]
+[ext_resource type="PackedScene" uid="uid://byb3cpp54mtgj" path="res://Scenes/UI/status_bar_ui.tscn" id="4_status"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.2, 0.2, 0.2, 0.65)
@@ -46,19 +46,19 @@ scale = Vector2(0.5, 0.5)
 text = "HP: 10/10"
 horizontal_alignment = 1
 
-[node name="IntentLabel" type="Label" parent="."]
-offset_left = -80.0
-offset_top = -30.0
-offset_right = 80.0
-offset_bottom = -10.0
+[node name="IntentLabel" type="Label" parent="." unique_id=1403726461]
+offset_left = -27.000002
+offset_top = -19.4
+offset_right = 133.0
+offset_bottom = 1.6000004
 scale = Vector2(0.4, 0.4)
-text = ""
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+horizontal_alignment = 1
 
-[node name="TimeBarUI" parent="." instance=ExtResource("3_timebar")]
-offset_left = -50.0
-offset_top = -55.0
-offset_right = 50.0
-offset_bottom = -45.0
-scale = Vector2(0.2, 0.2)
+[node name="StatusBarUI" parent="." unique_id=959022595 instance=ExtResource("4_status")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(33, 5)
+offset_left = -20.0
+offset_top = 24.0
+offset_right = 45.0
+offset_bottom = 61.0

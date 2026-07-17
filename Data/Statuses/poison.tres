@@ -22,7 +22,6 @@ id = "poison"
 status_name = "中毒"
 description = "每回合开始时，每层造成 1 点伤害，然后层数-1。"
 max_stacks = 10
-default_duration = 3
 stack_behavior = 0
 disposition = 1
 triggers = Array[ExtResource("2_trigger")]([SubResource("PoisonTrigger")])

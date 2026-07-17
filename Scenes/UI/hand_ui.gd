@@ -24,11 +24,31 @@ signal _selection_done(cards: Array)
 ## 主动型牌（K）预览是否显示特殊技能（默认是）
 var _preview_is_special: bool = true
 
+## 弃牌阶段选牌上限（0=不限制）
+var _discard_limit: int = 0
+
 
 func _ready() -> void:
 	Events.hand_changed.connect(_on_hand_changed)
 	Events.hand_selection_confirm_pressed.connect(_on_selection_confirm)
 	Events.skill_toggle_requested.connect(_on_skill_toggle_requested)
+	Events.discard_limit_set.connect(_on_discard_limit_set)
+	Events.phase_changed.connect(_on_phase_changed)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed:
+		return
+	# S键：一键理牌
+	if event.keycode == KEY_S:
+		Events.sort_hand_requested.emit()
+		get_viewport().set_input_as_handled()
+
+
+## 阶段变化时重置弃牌选牌限制（离开弃牌阶段后不再限制）
+func _on_phase_changed(phase: int) -> void:
+	if phase != Phase.PlayerPhase.DISCARD:
+		_discard_limit = 0
 
 
 # =========================================================
@@ -126,6 +146,10 @@ func _on_card_ui_clicked(card_data: CardData) -> void:
 		Events.card_unselected.emit(card_data)
 		Log.d("[DBG-HandUI] → 取消选中, 当前选中数=%d" % selected_ids.size())
 	else:
+		# 弃牌阶段：限制选牌数量
+		if _discard_limit > 0 and selected_ids.size() >= _discard_limit:
+			Log.d("[DBG-HandUI] 弃牌上限 %d 已满, 不可继续选中" % _discard_limit)
+			return
 		selected_ids[card_key] = true
 		Events.card_selected.emit(card_data)
 		Log.d("[DBG-HandUI] → 设为选中, 当前选中数=%d" % selected_ids.size())
@@ -244,3 +268,11 @@ func _get_card_key(card: CardData) -> String:
 	if card is CardInstance and card.instance_id != "":
 		return card.instance_id
 	return card.id
+
+
+## 弃牌阶段设置选牌上限
+func _on_discard_limit_set(count: int) -> void:
+	_discard_limit = count
+	Log.d("[HandUI] 弃牌选牌上限设为: %d" % count)
+	if count > 0:
+		Events.append_battle_log("弃置 %d 张牌（选中后点'弃置'）" % count, "HAND")

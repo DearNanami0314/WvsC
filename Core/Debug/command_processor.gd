@@ -1,6 +1,23 @@
 class_name CommandProcessor
 extends RefCounted
 
+const PhaseScript := preload("res://Core/Turn/phase.gd")
+
+# 状态 preload 列表（替代 DirAccess 扫描，确保 exe 中也能工作）
+const STATUS_PRELOAD_LIST: Array = [
+	preload("res://Data/Statuses/thorns.tres"),
+	preload("res://Data/Statuses/poison.tres"),
+	preload("res://Data/Statuses/berserk.tres"),
+	preload("res://Data/Statuses/avalon_protection.tres"),
+	preload("res://Data/Statuses/pressure.tres"),
+	preload("res://Data/Statuses/suppress.tres"),
+	preload("res://Data/Statuses/fraying.tres"),
+	preload("res://Data/Statuses/strength.tres"),
+	preload("res://Data/Statuses/vigor.tres"),
+	preload("res://Data/Statuses/vulnerable.tres"),
+	preload("res://Data/Statuses/divine_shield.tres"),
+]
+
 # =========================================================
 # 控制台指令处理器
 # 职责：解析文本指令，通过 BattleController 执行
@@ -113,6 +130,7 @@ static func _cmd_skill(parts: PackedStringArray, context: Node) -> String:
 		"character_stats": player_ctrl.get("character_stats"),
 		"targets": _resolve_skill_targets(skill, target_context, context),
 		"source_node": player_ctrl,
+		"caster_side": PhaseScript.Side.PLAYER,
 	}
 
 	# 逆序压栈
@@ -179,6 +197,7 @@ static func _cmd_effect(parts: PackedStringArray, context: Node) -> String:
 		"character_stats": player_ctrl.get("character_stats"),
 		"targets": [target],
 		"source_node": player_ctrl,
+		"caster_side": PhaseScript.Side.PLAYER,
 	}
 	stack.call("push", effect, resolve_context)
 	stack.call("resolve_all")
@@ -205,7 +224,7 @@ static func _cmd_status_on(parts: PackedStringArray, context: Node) -> String:
 	if sc == null:
 		return "[Cmd] 目标无 StatusComponent: %s" % parts[2]
 
-	sc.call("apply_status", status_data, stacks)
+	sc.call("apply_status", status_data, stacks, null, PhaseScript.Side.PLAYER)
 	return "[Cmd] 已施加状态: %s x%d → %s" % [status_name, stacks, parts[2]]
 
 
@@ -294,6 +313,7 @@ static func _find_component(target: Node, comp_name: String) -> Node:
 
 
 ## 加载状态数据（按文件名或 id/status_name 查找）
+# 用 preload 列表代替 DirAccess 扫描，确保 exe 中也能工作
 static func _load_status_data(status_name: String) -> Resource:
 	# 先按文件名直接加载
 	var path := "res://Data/Statuses/%s.tres" % status_name
@@ -301,21 +321,11 @@ static func _load_status_data(status_name: String) -> Resource:
 	if res is StatusData:
 		return res
 
-	# 遍历目录按 id/status_name 匹配
-	var dir := DirAccess.open("res://Data/Statuses/")
-	if dir == null:
-		return null
-	dir.list_dir_begin()
-	var file: String = dir.get_next()
-	while not file.is_empty():
-		if file.ends_with(".tres"):
-			var s = load("res://Data/Statuses/" + file)
-			if s is StatusData:
-				if s.id == status_name or s.status_name == status_name:
-					dir.list_dir_end()
-					return s
-		file = dir.get_next()
-	dir.list_dir_end()
+	# 遍历 preload 列表按 id/status_name 匹配
+	for sd in STATUS_PRELOAD_LIST:
+		if sd is StatusData:
+			if sd.id == status_name or sd.status_name == status_name:
+				return sd
 	return null
 
 

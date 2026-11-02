@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChoiceNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/choice_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/UI/background.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/explore_option.gd" id="3_opt_script"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="4_eff_script"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="5_cfg_script"]
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("4_eff_script")
+gold_change = 3
+[sub_resource type="Resource" id="Opt_1"]
+script = ExtResource("3_opt_script")
+label = "靠近查看"
+effect = SubResource("Eff_1")
+[sub_resource type="Resource" id="Eff_2"]
+script = ExtResource("4_eff_script")
+damage_amount = 1
+[sub_resource type="Resource" id="Opt_2"]
+script = ExtResource("3_opt_script")
+label = "绕道而行"
+effect = SubResource("Eff_2")
+[resource]
+script = ExtResource("1_script")
+id = "fool_event"
+display_name = "稻草人的农田"
+event_text = "你误入一片被污染的农田，发现一个仍在运转的稻草人。它似乎在向你招手。"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+options = Array[ExtResource("3_opt_script")]([SubResource("Opt_1"), SubResource("Opt_2")])

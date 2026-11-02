@@ -13,8 +13,8 @@ extends "res://Core/Effects/effect_base.gd"
 func execute(context: Dictionary) -> void:
 	var cards: Array = context.get("cards", [])
 	var source: String = str(context.get("source", "discard"))
-	var hand_manager = context.get("hand_manager")
-	var deck_manager = context.get("deck_manager")
+	var hand_manager = _get_hand_manager(context)
+	var deck_manager = _get_deck_manager(context)
 
 	if cards.is_empty():
 		return

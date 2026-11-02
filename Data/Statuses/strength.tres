@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="StatusData" format=3]
 
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_7qwtn"]
 [ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_yucge"]
 
 [resource]
 script = ExtResource("1_data")
@@ -8,7 +10,5 @@ id = "strength"
 status_name = "力量"
 description = "每层使造成的伤害 +1。释放者回合开始时 -1 层。"
 max_stacks = 99
-stack_behavior = 1
 disposition = 0
-dispellable = true
 decays_caster_turn = true

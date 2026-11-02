@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_2k45y"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_50bok"]
+
+[sub_resource type="Resource" id="Resource_2k45y"]
+script = ExtResource("1_2k45y")
+effect_script_path = "res://Core/Effects/execute_effect.gd"
+
+[sub_resource type="Resource" id="Resource_50bok"]
+script = ExtResource("1_2k45y")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 5
+}
+
+[sub_resource type="Resource" id="Resource_yxodb"]
+script = ExtResource("1_2k45y")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "target_hp <= 10",
+"if_false_effects": [SubResource("Resource_50bok")],
+"if_true_effects": [SubResource("Resource_2k45y")]
+}
+
+[resource]
+script = ExtResource("2_50bok")
+id = "culling_blade"
+skill_name = "淘汰之刃"
+description = "对敌方单体使用，若其生命值小于等于10则斩杀，否则造成五点伤害。"
+pattern_type = 5
+effects = Array[ExtResource("1_2k45y")]([SubResource("Resource_yxodb")])

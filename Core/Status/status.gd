@@ -7,8 +7,12 @@ extends RefCounted
 # 由 StatusData.create_instance() 创建
 # =========================================================
 
-## 指回静态配置模板
-var data: StatusData
+## 指回静态配置模板（StatusData）
+## ⚠ 刻意不写 `: StatusData` 类型标注：StatusData.create_instance() 已引用 Status，
+##   若这里再标注会形成 Status ↔ StatusData 循环脚本引用 → 两个脚本（连带
+##   StatusTrigger / ConfiguredEffect）退出时泄漏（"4 resources still in use"），
+##   并导致 headless 退出析构期按地址顺序随机崩溃（access violation）。
+var data
 ## 当前层数
 var current_stacks: int = 1
 ## 释放者侧别（用于"持续到释放者回合开始 -1 层"的衰减机制）
@@ -17,3 +21,6 @@ var caster_side: int = -1
 ## 衰减延迟：下次释放者回合开始时先减 delay，delay>0 时跳过衰减
 ## 用于"战斗开始时施加的 buff"等场景，让该状态跳过首次衰减
 var decay_delay: int = 0
+## 来源标识：用于标记该状态由谁施加（如 "hold:clubs_j" 表示来自 ♣J 持有效果）
+## 同 id 但不同 source_id 的状态会各自独立存在，便于按来源整体移除
+var source_id: String = ""

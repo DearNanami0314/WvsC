@@ -10,22 +10,25 @@ extends "res://Core/Effects/effect_base.gd"
 
 
 func execute(context: Dictionary) -> void:
-	var amount: int = int(params.get("amount", 1))
+	var amount: int = _param_int(context, "amount", 1)
 	var source: String = str(params.get("source", "damage"))
-	var hand_manager = context.get("hand_manager")
-	var deck_manager = context.get("deck_manager")
+	var random: bool = bool(params.get("random", false))
+	var hand_manager = _get_hand_manager(context)
+	var deck_manager = _get_deck_manager(context)
 
 	if amount <= 0:
 		return
 	if hand_manager == null or deck_manager == null:
-		_append_log("弃牌跳过：缺少 hand_manager 或 deck_manager")
+		_append_log("弃牌效果跳过：缺少 hand_manager 或 deck_manager")
 		return
 
 	var cards_snapshot: Array = hand_manager.get_cards()
+	if random:
+		cards_snapshot.shuffle()
 	var count := mini(amount, cards_snapshot.size())
 
 	for i in range(count):
 		hand_manager.remove_card(cards_snapshot[i])
 		deck_manager.discard_card(cards_snapshot[i], source)
 
-	_append_log("弃牌: %d/%d (source=%s)" % [count, amount, source])
+	_append_log("弃牌: %d/%d (source=%s, random=%s)" % [count, amount, source, str(random)])

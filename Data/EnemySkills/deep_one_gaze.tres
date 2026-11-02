@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="1_s"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_c"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="3_vuln"]
+
+[sub_resource type="Resource" id="Resource_5ogkn"]
+script = ExtResource("2_c")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 1,
+"status_data": ExtResource("3_vuln")
+}
+
+[sub_resource type="Resource" id="Resource_dc8nt"]
+script = ExtResource("2_c")
+effect_script_path = "res://Core/Effects/player_damage_effect.gd"
+params = {
+"amount": 3
+}
+
+[resource]
+script = ExtResource("1_s")
+priority = 30
+id = "deep_one_gaze"
+skill_name = "深渊凝视"
+description = "三条：使玩家易伤 +1，并造成 3 点伤害。"
+pattern_type = 3
+target_type = 2
+effects = Array[ExtResource("2_c")]([SubResource("Resource_5ogkn"), SubResource("Resource_dc8nt")])

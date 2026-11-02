@@ -53,10 +53,11 @@ func _ready() -> void:
 
 	var resolver = SkillResolverScript.new()
 	var ctx := {"source": "test", "player_controller": self, "deck_manager": deck}
-	resolver.resolve_played_cards([c5a, c5b], PatternTypesScript.Type.PAIR, ctx)
-	# 注：测试场景中 Skill.tres 退化为裸 Resource(class_name 未注册)，主技能效果为空属正常
-	# 本测试只验证钩子2: 被动牌的额外抽牌效果是否被压入同栈并执行
-	failures += _assert("被动抽牌触发(draw_cards被调1次)", _draw_called == 1)
+	await resolver.resolve_played_cards([c5a, c5b], PatternTypesScript.Type.PAIR, ctx)
+	# 注：测试场景中 Skill.tres 加载为 Resource(class_name 未注册) 但 effects 仍含 heal(6)+draw(1) 主技能效果
+	# 加上被动牌的 trigger draw(1) 共 2 次 draw_cards 调用
+	# 本测试验证钩子2: 被动牌的额外抽牌效果被压入同栈并执行 → 期望 draw_cards 共 2 次 (1 主技能 + 1 被动)
+	failures += _assert("被动抽牌触发(draw_cards 共 2 次 = 主 1 + 被动 1)", _draw_called == 2)
 
 	# === 钩子2 否定: 单张不触发被动 ===
 	Log.d("--- 钩子2否定: 单张不触发被动 ---")
@@ -64,7 +65,7 @@ func _ready() -> void:
 	var single := _make_card(5, CardData.Suit.CLUB)
 	single.card_type = CardData.CardType.PASSIVE_TRIGGER
 	single.special = sp
-	resolver.resolve_played_cards([single], PatternTypesScript.Type.SINGLE, ctx)
+	await resolver.resolve_played_cards([single], PatternTypesScript.Type.SINGLE, ctx)
 	failures += _assert("单张不触发被动抽牌", _draw_called == 0)
 
 	# === 钩子1 持有型: hold_sequence.create_effects 可实例化 ===

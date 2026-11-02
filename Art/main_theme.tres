@@ -1,13 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://bhopjx6o3hegh"]
 
-[ext_resource type="FontFile" uid="uid://1jly0smcxdgu" path="res://Art/pixel_rpg.ttf" id="3_pixel"]
-[ext_resource type="FontFile" uid="uid://bn8l05odwxpum" path="res://Art/simhei.ttf" id="4_cn"]
-
-[sub_resource type="FontVariation" id="Font_Main"]
-fallbacks = Array[Font]([ExtResource("4_cn")])
-base_font = ExtResource("3_pixel")
+[ext_resource type="FontFile" uid="uid://bn8l05odwxpum" path="res://Art/simhei.ttf" id="cn"]
 
 [resource]
-default_font = SubResource("Font_Main")
+default_font = ExtResource("cn")
 default_font_size = 20
 Panel/styles/panel = null

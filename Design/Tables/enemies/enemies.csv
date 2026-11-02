@@ -1,0 +1,5 @@
+﻿id,enemy_name,max_hp,might,skills,description,time_bar_start,time_bar_tick,time_bar_skill_id,has_phase_two,phase_two_hp_ratio,phase_two_time_bar_growth
+boss_tentacle,千面之魔触须,50,6,boss_tendril_lash|boss_double_strike|boss_corrupt_burst|boss_madness|boss_thousand_whispers|boss_ruin_grip|boss_mind_blast,千面之魔的延伸触须，拥有腐蚀和第二阶段形态。,12,1,boss_mind_blast,FALSE,0.5,0.0
+deep_one,深潜者仆从,12,3,deep_one_whisper|deep_one_corrupt_touch|deep_one_gaze,来自深海的低语者，以腐蚀与凝视瓦解敌人。,-1,1,,FALSE,0.5,0.0
+fanatic_priest,狂信者祭司,30,4,priest_pray|priest_blood_sacrifice|priest_blessing|priest_time_storm|priest_time_blast,古神的狂热信徒，拥有时间之力。,10,1,priest_time_blast,FALSE,0.5,0.0
+villager,被侵蚀的村民,8,2,villager_bite|villager_frenzy,曾经是普通村民，被古神低语侵蚀后变得疯狂。,-1,1,,FALSE,0.5,0.0

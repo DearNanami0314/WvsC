@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_6xpy1"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_hpdow"]
+
+[sub_resource type="Resource" id="Resource_6xpy1"]
+script = ExtResource("1_6xpy1")
+effect_script_path = "res://Core/Effects/damage_lowest_enemy_chain_effect.gd"
+params = {
+"base_damage": 4,
+"increment": 1,
+"max_chain": 10
+}
+
+[resource]
+script = ExtResource("2_hpdow")
+id = "wither"
+skill_name = "凋零"
+description = "对生命值最低的敌人造成 4 点伤害；若其死亡，对下一个最低的造成 5 点，依此类推。"
+pattern_type = 5
+target_type = 4
+effects = Array[ExtResource("1_6xpy1")]([SubResource("Resource_6xpy1")])

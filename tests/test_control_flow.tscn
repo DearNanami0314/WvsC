@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cqmamgpaydlc7"]
+
+[ext_resource type="Script" path="res://tests/test_control_flow.gd" id="1_ctrlflow"]
+
+[node name="TestControlFlow" type="Node"]
+script = ExtResource("1_ctrlflow")

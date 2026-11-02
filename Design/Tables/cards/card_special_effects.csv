@@ -1,0 +1,13 @@
+﻿card_id,order,slot,effect,amount,stacks,damage_type,status,extra_params
+clubs_j,1,hold,apply_status,,1,,thorns,
+clubs_k,1,active,apply_status,,3,,vulnerable,
+clubs_q,1,trigger,apply_status,,1,,vulnerable,
+diamonds_k,1,active,scry,5,,,,"{""draw"":0}"
+diamonds_q,1,trigger,apply_status,,1,,vigor,
+hearts_k,1,active,draw,3,,,,
+hearts_k,2,active,apply_status,,3,,fraying,
+hearts_q,1,trigger,draw,1,,,,
+joker_big,1,active,draw,3,,,,
+joker_small,1,hold,apply_status,,1,,avalon_protection,
+spades_k,1,active,apply_status,,5,,poison,
+spades_q,1,trigger,damage,3,,,,

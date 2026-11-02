@@ -1,16 +1,21 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_tendril_lash.tres" id="2_s1"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_double_strike.tres" id="3_s2"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_corrupt_burst.tres" id="4_s3"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_madness.tres" id="5_s4"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_thousand_whispers.tres" id="6_s5"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_ruin_grip.tres" id="7_s6"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/boss_mind_blast.tres" id="8_trig"]
 
 [resource]
 script = ExtResource("1_enemy")
 id = "boss_tentacle"
 enemy_name = "千面之魔触须"
 max_hp = 50
-base_damage = 3
-ai_attack_weight = 4
-ai_defend_weight = 1
+might = 6
+skills = [ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_s5"), ExtResource("7_s6"), ExtResource("8_trig")]
 description = "千面之魔的延伸触须，拥有腐蚀和第二阶段形态。"
 time_bar_start = 12
-time_bar_tick = 1
 time_bar_skill_id = "boss_mind_blast"

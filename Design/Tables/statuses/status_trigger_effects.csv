@@ -1,0 +1,4 @@
+﻿status_id,trigger_order,order,effect,amount,stacks,damage_type,status,extra_params
+berserk,1,1,damage,3,,,,
+poison,1,1,dot,1,,poison,,
+thorns,1,1,damage,1,,,,

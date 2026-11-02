@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="StatusData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_rxn3s"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_h4k04"]
 
 [resource]
 script = ExtResource("1_data")
@@ -8,7 +10,5 @@ id = "vigor"
 status_name = "活力"
 description = "每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。"
 max_stacks = 3
-stack_behavior = 1
 disposition = 0
-dispellable = true
 decays_caster_turn = true

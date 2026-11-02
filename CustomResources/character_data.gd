@@ -23,8 +23,9 @@ extends Resource
 @export var base_deck: Array[CardData] = []
 
 @export_group("Skills")
-## 角色专属技能（替换或附加到默认技能表）
-@export var exclusive_skills: Array[Skill] = []
+## 初始技能：槽位 → 技能（槽位名 = PatternTypes.Type / CardData.Suit 的枚举名）
+## 技能本身不记录"属于哪个角色"，复用关系完全由这里决定
+@export var skill_slots: Array[CharacterSkillSlot] = []
 
 @export_group("Combat Params")
 ## 每回合抽牌数
@@ -33,5 +34,16 @@ extends Resource
 @export var base_max_hand_size: int = 8
 ## 战斗开始时初始手牌数（首回合抽牌量）
 @export var initial_hand_size: int = 5
+## 弃牌保留数（回合结束时允许保留、不被弃掉的牌数）
+@export var discard_retain: int = 0
 ## 初始金币
 @export var base_gold: int = 0
+
+
+## 槽位 → 技能（供 SkillResolver 构建"牌型/花色 → 技能"表）
+func get_skill_slot_map() -> Dictionary:
+	var out := {}
+	for s in skill_slots:
+		if s != null and s.slot != "" and s.skill != null:
+			out[s.slot] = s.skill
+	return out

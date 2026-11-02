@@ -64,16 +64,17 @@ func setup(stack: EffectStack, player_ctrl: Node, deck_mgr: Node, side: int) -> 
 # 施加状态
 # =========================================================
 
-func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null, caster_side: int = -1, decay_delay: int = 0) -> void:
+func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null, caster_side: int = -1, decay_delay: int = 0, source_id: String = "", force_stack: bool = false, ignore_max_stacks: bool = false) -> void:
 	if status_data == null:
 		return
 
-	var existing: Status = _find_status(status_data.id)
+	var existing: Status = _find_status_by_source(status_data.id, source_id)
 
 	if existing != null:
 		# 已有该状态 → 按 StackBehavior 处理
-		if status_data.stack_behavior == StatusData.StackBehavior.STACK:
-			existing.current_stacks = mini(existing.current_stacks + stacks, status_data.max_stacks)
+		if status_data.stack_behavior == StatusData.StackBehavior.STACK or force_stack:
+			var cap: int = 2147483647 if ignore_max_stacks else status_data.max_stacks
+			existing.current_stacks = mini(existing.current_stacks + stacks, cap)
 		# REFRESH: 层数不变
 		# 更新释放者侧别（最新施加者覆盖，用于衰减时机）
 		if caster_side >= 0:
@@ -88,6 +89,7 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 	var status := status_data.create_instance(stacks)
 	status.caster_side = caster_side
 	status.decay_delay = decay_delay
+	status.source_id = source_id
 	_statuses.append(status)
 
 	# 注册触发器
@@ -119,8 +121,12 @@ func get_statuses() -> Array[Status]:
 
 
 func get_status_stacks(status_id: String) -> int:
-	var st := _find_status(status_id)
-	return st.current_stacks if st else 0
+	# 同名状态可能因来源不同而存在多个条目（如持有效果 vs 技能施加）→ 求和
+	var total := 0
+	for status in _statuses:
+		if status.data.id == status_id:
+			total += status.current_stacks
+	return total
 
 
 func remove_status(status: Status) -> void:
@@ -164,23 +170,36 @@ func _on_periodic_event(event_name: String) -> void:
 			continue
 
 		var context := _build_effect_context(st)
-		# PERIODIC 触发器按层数重复效果
-		_push_effects(trigger.effects, context, st.current_stacks)
+		# DoT 合并路径：若 trigger 全是 DotDamageEffect，只压 1 个（context.status_stacks 作倍率）
+		# 这避免 5 层中毒被错误拆成 5 个独立伤害并 5 次触发被动
+		if _all_effects_are_dot(trigger.effects):
+			_push_effects(trigger.effects, context, 1)
+		else:
+			# PERIODIC 触发器按层数重复效果（如荆棘反弹按层数多段）
+			_push_effects(trigger.effects, context, st.current_stacks)
 		triggered.append(st)
 
 	# 衰减层数（中毒等 DOT 状态：每 tick 减 tick_decay 层）
+	var any_decayed := false
 	for st in triggered:
 		if st.data.tick_decay > 0:
+			var prev := st.current_stacks
 			st.current_stacks = maxi(st.current_stacks - st.data.tick_decay, 0)
+			Log.d("[StatusComponent] tick 衰减: %s, stacks=%d→%d" % [st.data.status_name, prev, st.current_stacks])
+			any_decayed = true
 			# 层数归零 → 移除状态
 			if st.current_stacks == 0:
 				remove_status(st)
+
+	# 层数变化但未归零时也要刷新 UI（remove_status 已自会 emit）
+	if any_decayed:
+		statuses_changed.emit()
 
 	if effect_stack.is_empty():
 		return
 
 	# 入口点调用 resolve_all() — 支持连锁
-	effect_stack.resolve_all()
+	await effect_stack.resolve_all()
 
 
 # =========================================================
@@ -209,7 +228,7 @@ func trigger_manual(trigger_id: String) -> bool:
 	Events.append_battle_log("手动触发: %s.%s" % [st.data.status_name, trigger_id], "STATUS")
 
 	if effect_stack != null:
-		effect_stack.resolve_all()
+		await effect_stack.resolve_all()
 	return true
 
 
@@ -218,11 +237,14 @@ func trigger_manual(trigger_id: String) -> bool:
 # =========================================================
 
 func _on_turn_started(side: int) -> void:
+	# 1. 释放者回合衰减 — 不论 owner_side 是什么，只要 side 匹配 caster_side 就衰减
+	# 例如：玩家给敌人施加易伤（caster_side=PLAYER），敌人 StatusComponent(owner_side=ENEMY)
+	#       在玩家回合开始(PLAYER)时也要衰减（caster_side==side==PLAYER）
+	# _decay_caster_statuses 内部已用 caster_side 匹配过滤
+	_decay_caster_statuses(side)
+	# 2. PERIODIC trigger — 只在携带者自己回合开始时触发（中毒在携带者回合伤害携带者）
 	if side != owner_side:
 		return
-	# 1. 释放者回合衰减（先衰减，再触发 PERIODIC 效果）
-	_decay_caster_statuses(side)
-	# 2. PERIODIC trigger（中毒/狂暴等的独立结算）
 	_on_periodic_event("turn_start")
 
 
@@ -231,6 +253,7 @@ func _on_turn_started(side: int) -> void:
 ## decay_delay > 0 时先减 delay 跳过本次衰减（保护刚施加的状态）
 func _decay_caster_statuses(side: int) -> void:
 	var to_remove: Array[Status] = []
+	var any_changed := false
 	for st in _statuses:
 		if not st.data.decays_caster_turn:
 			continue
@@ -247,19 +270,25 @@ func _decay_caster_statuses(side: int) -> void:
 		Log.d("[StatusComponent] 衰减状态: %s, stacks=%d→%d (caster_side=%d)" % [
 			st.data.status_name, prev, st.current_stacks, st.caster_side
 		])
+		any_changed = true
 		if st.current_stacks == 0:
 			to_remove.append(st)
 
 	for st in to_remove:
 		remove_status(st)
 
-	if not to_remove.is_empty():
+	# 只要发生了衰减（包括层数减少未归零），都发射信号刷新 UI
+	if any_changed:
 		statuses_changed.emit()
 
 
 func _on_phase_changed(phase: int) -> void:
-	# 只处理己方阶段
-	# 通过 phase 值映射为事件名
+	# 只处理玩家自身阶段事件（draw_phase/play_phase/discard_phase/turn_end）
+	# turn_start 由 _on_turn_started 统一处理（含 owner_side 过滤），
+	# 这里跳过 TURN_START 避免与 turn_started 重复触发 PERIODIC 状态（否则中毒等
+	# 会在玩家回合开始时被错误地多结算一次，且会让敌方身上的中毒在玩家回合也被触发）
+	if phase == Phase.PlayerPhase.TURN_START:
+		return
 	var phase_name := _phase_to_event_name(phase)
 	if phase_name.is_empty():
 		return
@@ -270,7 +299,11 @@ func _on_phase_changed(phase: int) -> void:
 # 信号回调 — REACTIVE 驱动（预连接）
 # =========================================================
 
-func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int) -> void:
+func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String = "physical") -> void:
+	# 荆棘等"受击反弹"被动只响应攻击伤害，不响应 DoT（中毒/燃烧/流血）和力场伤害
+	# 这防止中毒触发的伤害反过来触发荆棘链式反弹
+	if damage_type != "physical":
+		return
 	_dispatch_reactive("damage_dealt", {"source": source, "target": target, "amount": amount, "final_amount": final_amount})
 
 
@@ -285,6 +318,27 @@ func _on_cards_drawn(count: int) -> void:
 # =========================================================
 # 内部实现
 # =========================================================
+
+func _find_status_by_source(id: String, source_id: String) -> Status:
+	for status in _statuses:
+		if status.data.id == id and status.source_id == source_id:
+			return status
+	return null
+
+
+## 移除所有 source_id 以 prefix 开头的状态（用于整体撤销某来源的效果，如持有效果）
+## 返回移除数量
+func remove_by_source_prefix(prefix: String) -> int:
+	if prefix.is_empty():
+		return 0
+	var to_remove: Array[Status] = []
+	for status in _statuses:
+		if status.source_id.begins_with(prefix):
+			to_remove.append(status)
+	for status in to_remove:
+		remove_status(status)
+	return to_remove.size()
+
 
 func _find_status(id: String) -> Status:
 	for status in _statuses:
@@ -386,7 +440,21 @@ func _dispatch_reactive(signal_name: String, signal_args: Dictionary) -> void:
 
 	# 立即结算所有反应效果，防止堆积到下一轮
 	if effect_stack != null:
-		effect_stack.resolve_all()
+		await effect_stack.resolve_all()
+
+
+## 检查 trigger.effects 是否全部为 DotDamageEffect
+## 用于 _on_periodic_event 判断走合并路径还是分层路径
+func _all_effects_are_dot(configs: Array[ConfiguredEffect]) -> bool:
+	if configs.is_empty():
+		return false
+	for config: ConfiguredEffect in configs:
+		if config == null or config.effect_script_path.is_empty():
+			continue
+		# 比较路径后缀，不依赖全局 class_name 注册顺序
+		if not config.effect_script_path.ends_with("dot_damage_effect.gd"):
+			return false
+	return true
 
 
 ## 将 ConfiguredEffect 列表转为 BaseEffect 实例并逆序压入栈

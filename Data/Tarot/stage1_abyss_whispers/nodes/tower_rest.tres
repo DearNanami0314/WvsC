@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/narrative_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Scene/campfire.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="3_eff_script"]
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("3_eff_script")
+heal_amount = 15
+[resource]
+script = ExtResource("1_script")
+id = "tower_rest"
+display_name = "废弃的教堂"
+narrative_text = "你找到一座废弃的教堂，虽然屋顶已经坍塌，但墙壁上的圣符仍在发光。这里相对安全，可以好好休息一下。\n\n（休息：回复 15 点生命）"
+speaker = "旁白"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+on_enter_effect = SubResource("Eff_1")

@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://ckdtguja73tn4"]
+[gd_resource type="Resource" script_class="Skill" format=3]
 
-[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_config"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_config"]
 [ext_resource type="Resource" path="res://Data/Statuses/divine_shield.tres" id="3_shield"]
 
-[sub_resource type="Resource" id="CFG_Block"]
+[sub_resource type="Resource" id="Resource_uorv8"]
 script = ExtResource("2_config")
 effect_script_path = "res://Core/Effects/block_effect.gd"
 params = {
 "amount": 10
 }
 
-[sub_resource type="Resource" id="CFG_Dodge"]
+[sub_resource type="Resource" id="Resource_khs36"]
 script = ExtResource("2_config")
 effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
@@ -26,4 +26,4 @@ skill_name = "元素护盾"
 description = "同花技能：获得 10 点护甲，并获得 1 层闪避。"
 pattern_type = 5
 target_type = 1
-effects = Array[ExtResource("2_config")]([SubResource("CFG_Block"), SubResource("CFG_Dodge")])
+effects = Array[ExtResource("2_config")]([SubResource("Resource_uorv8"), SubResource("Resource_khs36")])

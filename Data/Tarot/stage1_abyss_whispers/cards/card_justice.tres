@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TarotCard" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Tarot/11_justice.png" id="2_art"]
+[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_lcrpn"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_3cfuo"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/justice_event.tres" id="node_1"]
+
+[resource]
+script = ExtResource("1_script")
+card_id = "stage1_justice"
+display_name = "正义"
+major_arcana_index = 11
+description = "濒死村民的抉择 — 救赎或放手"
+art_texture = ExtResource("2_art")
+entry_node_id = "justice_event"
+is_story = true
+tags = PackedStringArray("choice", "narrative")
+node_pool = Array[ExtResource("2_lcrpn")]([ExtResource("node_1")])

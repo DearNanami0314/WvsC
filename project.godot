@@ -39,10 +39,9 @@ window/stretch/aspect="expand"
 window/vsync/vsync_mode=2
 window/size/centered=true
 
-[gui]
+[editor_plugins]
 
-theme/custom="uid://bhopjx6o3hegh"
-theme/custom_font="uid://1jly0smcxdgu"
+enabled=PackedStringArray("res://addons/csv_tres/plugin.cfg")
 
 [physics]
 

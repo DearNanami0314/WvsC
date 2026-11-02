@@ -1,13 +1,14 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/villager_bite.tres" id="2_s1"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/villager_frenzy.tres" id="3_s2"]
 
 [resource]
 script = ExtResource("1_enemy")
 id = "villager"
 enemy_name = "被侵蚀的村民"
 max_hp = 8
-base_damage = 2
-ai_attack_weight = 3
-ai_defend_weight = 1
+might = 2
+skills = [ExtResource("2_s1"), ExtResource("3_s2")]
 description = "曾经是普通村民，被古神低语侵蚀后变得疯狂。"

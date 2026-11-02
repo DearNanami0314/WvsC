@@ -2,23 +2,26 @@ extends Node
 
 # =========================================================
 # 存档管理器 (Autoload: SaveManager)
-# 职责：存/读/删存档，单槽位设计（Demo 1.0）
+# 职责：存/读/删存档，单槽位设计
 #   存档时机：每进入一个探索/战斗节点时自动存档
 #   读档时机：游戏启动时有存档则自动恢复
 #
-# 存档结构：(user://save.json)
+# 存档结构 (v2 Demo 1.1):
 #   {
-#     "version": 1,
+#     "save_version": 2,
 #     "timestamp": "2026-07-10T12:30:00",
 #     "run_config_id": "demo_run",
-#     "run_state": { current_node_id, visited_node_ids, run_seed },
-#     "character_stats": { id, hp, draw_pile, ... },
-#     "stage_progress": { stage_index, loop_count }
+#     "run_state": { run_phase, current_node_id, visited_node_ids, run_seed, tarot_state },
+#     "character_stats": { id, hp, draw_pile, ... }
 #   }
+#
+# D8 (Demo 1.1 v2): save_version 字段（版本不兼容即删档, 不做向后数据迁移）
+#   v1 字段名 "version" 改 "save_version" 以更明确语义
+# 详见 设计文档 §9.2
 # =========================================================
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 
 ## 存档（从 RunManager 当前状态生成）
@@ -32,13 +35,14 @@ func save_game() -> bool:
 
 	Log.d("[SaveManager] 构建存档数据...")
 	var save_data := {
-		"version": SAVE_VERSION,
+		"save_version": SAVE_VERSION,
 		"timestamp": Time.get_datetime_string_from_system(false, true),
 		"run_config_id": RunManager.run_state.run_config.run_id if RunManager.run_state.run_config else "",
 		"run_state": RunManager.run_state.export_save(),
 		"character_stats": _export_character_save(),
 	}
-	Log.d("[SaveManager] run_state.current_node_id=%s, draw_pile=%d, discard_pile=%d" % [
+	Log.d("[SaveManager] run_state: phase=%d current_node_id=%s, draw_pile=%d, discard_pile=%d" % [
+		RunManager.run_state.run_phase,
 		RunManager.run_state.current_node_id,
 		RunManager.character_stats.draw_pile.size(),
 		RunManager.character_stats.discard_pile.size(),
@@ -60,11 +64,12 @@ func save_game() -> bool:
 	Log.d("[SaveManager] 存档成功: 节点=%s, 时间=%s" % [
 		RunManager.run_state.current_node_id, save_data.timestamp
 	])
-	Log.s("存档已保存: %s" % RunManager.run_state.current_node_id, "SYSTEM")
+	Log.s("存档已保存: phase=%d node=%s" % [RunManager.run_state.run_phase, RunManager.run_state.current_node_id], "SYSTEM")
 	return true
 
 
-## 读档（返回完整存档字典，或 null）
+## 读档（返回完整存档字典，或空字典）
+## D8: 旧版不兼容 → 自动删档 + 返回空
 func load_game() -> Dictionary:
 	if not has_save():
 		return {}
@@ -79,19 +84,30 @@ func load_game() -> Dictionary:
 
 	var json := JSON.new()
 	if json.parse(json_string) != OK:
-		Log.d("[SaveManager] 读档失败：JSON 解析错误: %s (行 %d)" % [json.error_message, json.error_line])
+		var err_msg: String = str(json.get_error_message()) if json.has_method("get_error_message") else "unknown"
+		var err_line: int = int(json.get_error_line()) if json.has_method("get_error_line") else -1
+		Log.d("[SaveManager] 读档失败：JSON 解析错误: %s (行 %d)" % [err_msg, err_line])
+		Log.s("存档损坏 (JSON 解析失败), 删除旧存档", "SYSTEM")
+		delete_save()
 		return {}
 
 	var data = json.data
 	if data == null or not (data is Dictionary):
 		Log.d("[SaveManager] 读档失败：数据不是 Dictionary")
+		delete_save()
 		return {}
 
-	if int(data.get("version", 0)) != SAVE_VERSION:
-		Log.d("[SaveManager] 读档失败：存档版本不匹配 (expected %d, got %s)" % [SAVE_VERSION, str(data.get("version"))])
+	# D8: 版本检查 (优先 save_version, 兼容旧版 "version" 字段)
+	var ver: int = int(data.get("save_version", data.get("version", 0)))
+	if ver != SAVE_VERSION:
+		Log.s("存档版本不兼容 (expected=%d, got=%d), 删除旧存档" % [SAVE_VERSION, ver], "SYSTEM")
+		delete_save()
 		return {}
 
-	Log.d("[SaveManager] 读档成功: 节点=%s" % data.get("run_state", {}).get("current_node_id", "?"))
+	Log.d("[SaveManager] 读档成功: phase=%d 节点=%s" % [
+		int(data.get("run_state", {}).get("run_phase", -1)),
+		data.get("run_state", {}).get("current_node_id", "?")
+	])
 	return data
 
 

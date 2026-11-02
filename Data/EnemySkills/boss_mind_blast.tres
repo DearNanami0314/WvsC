@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="1_s"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_c"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="3_vuln"]
+
+[sub_resource type="Resource" id="Resource_61u3r"]
+script = ExtResource("2_c")
+effect_script_path = "res://Core/Effects/player_damage_effect.gd"
+params = {
+"amount": 6
+}
+
+[sub_resource type="Resource" id="Resource_abbfo"]
+script = ExtResource("2_c")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 1,
+"status_data": ExtResource("3_vuln")
+}
+
+[resource]
+script = ExtResource("1_s")
+id = "boss_mind_blast"
+skill_name = "心灵爆震"
+description = "时间条触发：造成 6 点伤害并使玩家易伤 +1。"
+target_type = 2
+effects = Array[ExtResource("2_c")]([SubResource("Resource_61u3r"), SubResource("Resource_abbfo")])

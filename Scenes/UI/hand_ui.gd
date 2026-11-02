@@ -24,6 +24,11 @@ signal _selection_done(cards: Array)
 ## 主动型牌（K）预览是否显示特殊技能（默认是）
 var _preview_is_special: bool = true
 
+## 当前选牌满足的牌型候选（按优先级降序）与当前选中的候选索引
+## 例：同花顺 → [同花, 顺子]，右键 token 循环切换
+var _pattern_candidates: Array = []
+var _candidate_index: int = 0
+
 ## 弃牌阶段选牌上限（0=不限制）
 var _discard_limit: int = 0
 
@@ -32,6 +37,7 @@ func _ready() -> void:
 	Events.hand_changed.connect(_on_hand_changed)
 	Events.hand_selection_confirm_pressed.connect(_on_selection_confirm)
 	Events.skill_toggle_requested.connect(_on_skill_toggle_requested)
+	Events.pattern_toggle_requested.connect(_on_skill_toggle_requested)
 	Events.discard_limit_set.connect(_on_discard_limit_set)
 	Events.phase_changed.connect(_on_phase_changed)
 
@@ -45,9 +51,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## 阶段变化时重置弃牌选牌限制（离开弃牌阶段后不再限制）
+## 阶段变化时重置弃牌选牌限制
+## 进入弃牌阶段：清空 selected_ids（避免上一阶段残留选中计入限制）
+## 离开弃牌阶段：清零 _discard_limit
 func _on_phase_changed(phase: int) -> void:
-	if phase != Phase.PlayerPhase.DISCARD:
+	if phase == Phase.PlayerPhase.DISCARD:
+		# 进入弃牌阶段：清空选中（之前在出牌阶段选的牌不应计入弃牌数量限制）
+		# _discard_limit 由后续的 discard_limit_set 信号设置
+		if not selected_ids.is_empty():
+			Log.d("[DBG-HandUI] 进入弃牌阶段，清空 selected_ids (原 %d 张)" % selected_ids.size())
+			selected_ids.clear()
+			_refresh_selection_highlight()
+	else:
 		_discard_limit = 0
 
 
@@ -148,11 +163,11 @@ func _on_card_ui_clicked(card_data: CardData) -> void:
 	else:
 		# 弃牌阶段：限制选牌数量
 		if _discard_limit > 0 and selected_ids.size() >= _discard_limit:
-			Log.d("[DBG-HandUI] 弃牌上限 %d 已满, 不可继续选中" % _discard_limit)
+			Log.d("[DBG-HandUI] 弃牌上限已满: selected=%d >= limit=%d, 不可继续选中" % [selected_ids.size(), _discard_limit])
 			return
 		selected_ids[card_key] = true
 		Events.card_selected.emit(card_data)
-		Log.d("[DBG-HandUI] → 设为选中, 当前选中数=%d" % selected_ids.size())
+		Log.d("[DBG-HandUI] → 设为选中, 当前选中数=%d (limit=%d)" % [selected_ids.size(), _discard_limit])
 
 	# 选中变化时重置为特殊技能优先
 	_preview_is_special = true
@@ -203,10 +218,32 @@ func _update_pattern_hint() -> void:
 		if card_ui and card_ui.card_data and selected_ids.has(_get_card_key(card_ui.card_data)):
 			selected_cards.append(card_ui.card_data)
 
-	var pattern_type: int = pattern_engine.detect(selected_cards)
+	# 重新计算牌型候选；候选集合变化（换牌）时重置索引，否则保留（右键切换时）
+	var new_candidates: Array = pattern_engine.detect_all(selected_cards)
+	if str(new_candidates) != str(_pattern_candidates):
+		_pattern_candidates = new_candidates
+		_candidate_index = 0
+
+	var pattern_type: int = _current_pattern()
 	var pattern_text := PatternTypes.to_text(pattern_type)
 	Events.pattern_updated.emit(pattern_type, pattern_text)
+	Events.pattern_candidates_updated.emit(_pattern_candidates)
 	_emit_skill_preview(pattern_type)
+
+
+## 当前选中的牌型（候选中的第 _candidate_index 个；无候选返回 INVALID）
+func _current_pattern() -> int:
+	if _pattern_candidates.is_empty():
+		return PatternTypes.Type.INVALID
+	_candidate_index = clampi(_candidate_index, 0, _pattern_candidates.size() - 1)
+	return int(_pattern_candidates[_candidate_index])
+
+
+## 技能表来自当前角色（RunManager.character_stats），每次预览前同步一次
+func _ensure_skill_resolver() -> void:
+	var stats = RunManager.character_stats
+	if stats != null:
+		skill_resolver.configure(stats.skill_slots)
 
 
 func _emit_skill_preview(pattern_type: int) -> void:
@@ -214,6 +251,7 @@ func _emit_skill_preview(pattern_type: int) -> void:
 		Events.skill_preview_updated.emit(pattern_type, "", "none", [])
 		return
 
+	_ensure_skill_resolver()
 	var skill: Skill = skill_resolver.get_skill_for_pattern(pattern_type, selected_cards)
 	var skill_name := skill.skill_name if skill else "null"
 	var target_type := skill.get_target_type_key() if skill and skill.has_method("get_target_type_key") else "none"
@@ -239,8 +277,16 @@ func _emit_skill_preview(pattern_type: int) -> void:
 	)
 
 
-## 切换主动型牌的特殊/通用技能预览
+## 切换预览：优先处理"多牌型候选"（循环），其次"主动型单张"的特殊/通用
 func _on_skill_toggle_requested() -> void:
+	# 多牌型候选（如 同花顺）→ 循环切换
+	if _pattern_candidates.size() >= 2:
+		_candidate_index = (_candidate_index + 1) % _pattern_candidates.size()
+		Log.d("[HandUI] 切换牌型候选: index=%d -> %s" % [_candidate_index, PatternTypes.to_text(_current_pattern())])
+		_update_pattern_hint()
+		return
+
+	# 主动型单张 → 特殊/通用技能切换
 	if selected_cards.size() != 1:
 		return
 	var card := selected_cards[0] as CardData
@@ -273,6 +319,6 @@ func _get_card_key(card: CardData) -> String:
 ## 弃牌阶段设置选牌上限
 func _on_discard_limit_set(count: int) -> void:
 	_discard_limit = count
-	Log.d("[HandUI] 弃牌选牌上限设为: %d" % count)
+	Log.d("[HandUI] 弃牌选牌上限设为: %d (current selected_ids.size=%d)" % [count, selected_ids.size()])
 	if count > 0:
 		Events.append_battle_log("弃置 %d 张牌（选中后点'弃置'）" % count, "HAND")

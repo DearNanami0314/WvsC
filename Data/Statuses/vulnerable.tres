@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="StatusData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_mcaoi"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_hvnfy"]
 
 [resource]
 script = ExtResource("1_data")
 id = "vulnerable"
 status_name = "易伤"
 description = "受到伤害提高 50%。释放者回合开始时 -1 层。"
-max_stacks = 1
-stack_behavior = 0
+max_stacks = 99
 disposition = 1
-dispellable = true
 decays_caster_turn = true

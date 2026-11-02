@@ -32,7 +32,7 @@ alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
-text = "存档"
+text = "菜单"
 
 [node name="LogButton" type="Button" parent="Root/ButtonBar"]
 unique_name_in_owner = true
@@ -83,7 +83,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Panel" type="Panel" parent="Root/SavePanel/Center"]
-custom_minimum_size = Vector2(400, 240)
+custom_minimum_size = Vector2(440, 400)
 
 [node name="VBox" type="VBoxContainer" parent="Root/SavePanel/Center/Panel"]
 layout_mode = 2
@@ -94,13 +94,26 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
 layout_mode = 2
-text = "存档管理"
+text = "菜单"
 horizontal_alignment = 1
 
 [node name="InfoLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "无存档"
+text = "自动存档：无"
 horizontal_alignment = 1
+
+[node name="SeedLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "种子：-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CopySeedButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "复制种子"
 
 [node name="Spacer" type="Control" parent="Root/SavePanel/Center/Panel/VBox"]
 layout_mode = 2
@@ -109,17 +122,17 @@ custom_minimum_size = Vector2(0, 10)
 [node name="SaveNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "立即存档"
+text = "重新载入（读取自动存档）"
 
 [node name="LoadNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "读取存档"
+text = "回到主菜单"
 
 [node name="DeleteButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "删除存档"
+text = "退出游戏"
 
 [node name="CloseButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
 unique_name_in_owner = true

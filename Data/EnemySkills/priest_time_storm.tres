@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="1_s"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_c"]
+
+[sub_resource type="Resource" id="Resource_j6q1a"]
+script = ExtResource("2_c")
+effect_script_path = "res://Core/Effects/player_damage_effect.gd"
+params = {
+"amount": 7
+}
+
+[resource]
+script = ExtResource("1_s")
+priority = 40
+id = "priest_time_storm"
+skill_name = "时间风暴"
+description = "顺子：时间乱流，造成 7 点伤害。"
+pattern_type = 4
+target_type = 2
+effects = Array[ExtResource("2_c")]([SubResource("Resource_j6q1a")])

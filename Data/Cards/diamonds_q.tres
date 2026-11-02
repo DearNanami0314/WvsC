@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dfifo2g70phkw"]
+[gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
-[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
-[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="3"]
-[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4"]
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4"]
 [ext_resource type="Resource" path="res://Data/Statuses/vigor.tres" id="5_vigor"]
 
-[sub_resource type="Resource" id="Effect_1"]
+[sub_resource type="Resource" id="Resource_y0hxp"]
 script = ExtResource("4")
 effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
@@ -14,13 +14,13 @@ params = {
 "status_data": ExtResource("5_vigor")
 }
 
-[sub_resource type="Resource" id="Seq_1"]
+[sub_resource type="Resource" id="Resource_lyra8"]
 script = ExtResource("3")
-effects = Array[ExtResource("4")]([SubResource("Effect_1")])
+effects = Array[ExtResource("4")]([SubResource("Resource_y0hxp")])
 
-[sub_resource type="Resource" id="Special_1"]
+[sub_resource type="Resource" id="Resource_qc1ag"]
 script = ExtResource("2")
-trigger_sequence = SubResource("Seq_1")
+trigger_sequence = SubResource("Resource_lyra8")
 
 [resource]
 script = ExtResource("1")
@@ -31,4 +31,4 @@ card_type = 2
 display_name = "♦Q"
 description = "被动型：随牌型打出时，获得 1 层活力。"
 tags = PackedStringArray("jqk", "diamond")
-special = SubResource("Special_1")
+special = SubResource("Resource_qc1ag")

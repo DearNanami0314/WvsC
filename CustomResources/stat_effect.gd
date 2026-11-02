@@ -33,6 +33,8 @@ extends Resource
 @export var add_cards: Array[CardData] = []
 ## 从就绪牌堆顶弃置到弃牌堆的张数
 @export var discard_from_draw: int = 0
+## 随机销毁的卡牌张数（永久移出游戏，优先就绪牌堆）
+@export var destroy_random_cards: int = 0
 
 # -------------------------
 # 标记
@@ -45,6 +47,13 @@ extends Resource
 # -------------------------
 ## 属性修正 {key: value}，value 会被转为 float
 @export var add_modifiers: Dictionary = {}
+
+# -------------------------
+# 持续性战斗前置状态
+# -------------------------
+## 添加持续性战斗前置状态 {status_id: stacks}，每次战斗开始时自动施加
+## 例: {"divine_shield": 1} → 每次战斗开始获得 1 层闪避
+@export var add_pre_battle_statuses: Dictionary = {}
 
 
 # =========================================================
@@ -72,6 +81,8 @@ func apply(stats: CharacterStats) -> void:
 	# 牌堆
 	if discard_from_draw > 0:
 		_discard_from_draw(stats, discard_from_draw)
+	if destroy_random_cards > 0:
+		stats.destroy_random_cards(destroy_random_cards)
 	for card in add_cards:
 		if card == null:
 			continue
@@ -87,6 +98,11 @@ func apply(stats: CharacterStats) -> void:
 	for key in add_modifiers:
 		stats.add_modifier(key, float(add_modifiers[key]))
 
+	# 持续性战斗前置状态
+	for status_id in add_pre_battle_statuses:
+		var stacks: int = int(add_pre_battle_statuses[status_id])
+		stats.add_pre_battle_status(status_id, stacks)
+
 
 ## 是否为空效果（无任何修改）
 func is_empty() -> bool:
@@ -95,8 +111,10 @@ func is_empty() -> bool:
 		and damage_amount == 0 \
 		and add_cards.is_empty() \
 		and discard_from_draw == 0 \
+		and destroy_random_cards == 0 \
 		and set_flags.is_empty() \
-		and add_modifiers.is_empty()
+		and add_modifiers.is_empty() \
+		and add_pre_battle_statuses.is_empty()
 
 
 # =========================================================

@@ -23,6 +23,7 @@ const EXPLORATION_SCENE := "res://Scenes/Exploration/exploration.tscn"
 const BATTLE_SCENE := "res://Battle/battle.tscn"
 const CHARACTER_STATS_SCRIPT := preload("res://Core/Character/character_stats.gd")
 const MERLIN_DATA := preload("res://Data/merlin.tres")
+const GATE_OF_BOUNDARY_CAMPAIGN := preload("res://Data/Campaigns/gate_of_boundary.tres")
 const TEST_BATTLE_CONFIG := preload("res://Data/Battles/boss_tentacle.tres")
 const VILLAGER_BATTLE_CONFIG := preload("res://Data/Battles/villager_battle.tres")
 const VILLAGER_DEEPONE_BATTLE_CONFIG := preload("res://Data/Battles/villager_deepone_battle.tres")
@@ -35,6 +36,8 @@ const BG_VILLAGER := preload("res://Art/Scene/villager.png")
 const BG_SIGN := preload("res://Art/Scene/sign.png")
 const BG_CAMPFIRE := preload("res://Art/Scene/campfire.png")
 const BG_NOTE := preload("res://Art/Scene/note.png")
+## 共享隐藏塔罗牌（各关之外，独立事件；由效果按需插入，可重复使用）
+const TAROT_HIDDEN_REGISTRY := preload("res://Generated/tarot_hidden_registry.gd")
 
 # -------------------------
 # 运行时状态
@@ -75,9 +78,16 @@ func start_new_run(run_config: RunConfig) -> void:
 	_transition_to_exploration()
 
 
-## 主菜单调用 — 启动新的 Demo 周目（封装 _build_test_run_config + start_new_run）
-func start_new_demo_run() -> void:
-	var config := _build_test_run_config()
+## 主菜单调用 — 启动新的周目（封装 _build_run_config_from_campaign + start_new_run）
+## seed_text: 玩家输入的种子文本（空=随机；数字=固定种子；字母=哈希为种子）
+func start_new_demo_run(campaign: CampaignData = null, seed_text: String = "") -> void:
+	if campaign == null:
+		campaign = GATE_OF_BOUNDARY_CAMPAIGN
+	var config := _build_run_config_from_campaign(campaign)
+	config.run_seed_text = seed_text.strip_edges()
+	config.run_seed = RunSeed.parse(seed_text)
+	if not config.run_seed_text.is_empty():
+		Log.s("使用固定种子：%s (seed=%d)" % [config.run_seed_text, config.run_seed], "SYSTEM")
 	character_stats = CHARACTER_STATS_SCRIPT.new()
 	character_stats.init_from_data(config.character_data)
 	if character_stats.loop_count == 0:
@@ -90,15 +100,16 @@ func start_new_demo_run() -> void:
 
 ## 主菜单调用 — 从存档加载周目（返回是否成功）
 func load_saved_run() -> bool:
-	if not SaveManager.has_save():
+	var save_mgr = _save_manager()
+	if save_mgr == null or not save_mgr.has_save():
 		Log.d("[RunManager] 没有存档可加载")
 		return false
 
-	var save_data := SaveManager.load_game()
+	var save_data: Dictionary = save_mgr.load_game()
 	if save_data.is_empty():
 		return false
 
-	var config := _build_test_run_config()
+	var config := _build_run_config_from_campaign(GATE_OF_BOUNDARY_CAMPAIGN)
 	if config == null:
 		return false
 
@@ -137,7 +148,9 @@ func load_run(run_save: Dictionary, character_save: Dictionary, run_config: RunC
 func end_run() -> void:
 	Log.d("[RunManager] ====== 周目结束 ======")
 	# 周目结束删除存档（通关或死亡后不保留）
-	SaveManager.delete_save()
+	var save_mgr = _save_manager()
+	if save_mgr != null:
+		save_mgr.delete_save()
 	run_state = null
 	character_stats = null
 	_pending_battle_node = null
@@ -149,6 +162,18 @@ func end_run() -> void:
 ## 切换回主菜单场景
 func _transition_to_main_menu() -> void:
 	call_deferred("_do_change_scene", MAIN_MENU_SCENE)
+
+
+# =========================================================
+# 依赖访问
+# =========================================================
+
+## 运行时动态获取 SaveManager 单例。
+## ⚠ 刻意不写 `SaveManager.xxx` 静态引用：SaveManager 已静态引用 RunManager，
+##   双向静态引用会形成脚本循环依赖（run_manager.gd ↔ save_manager.gd），
+##   导致退出时 GDScript 清理阶段按地址顺序随机崩溃（access violation）。
+func _save_manager():
+	return get_node_or_null("/root/SaveManager")
 
 
 # =========================================================
@@ -176,7 +201,9 @@ func start_battle(node: BattleNode) -> void:
 		node.victory_next_node
 	])
 	# 进入战斗前自动存档（保存的是战斗开始时的状态）
-	SaveManager.save_game()
+	var save_mgr = _save_manager()
+	if save_mgr != null:
+		save_mgr.save_game()
 	call_deferred("_do_change_scene", BATTLE_SCENE)
 
 
@@ -275,125 +302,230 @@ func _ready() -> void:
 		Log.d("[RunManager] _ready: 发现已有 run_state，保持现状")
 		return
 	# 检查存档存在与否，仅日志记录，不自动恢复
-	if SaveManager.has_save():
+	# SaveManager 注册顺序在 RunManager 之后，_ready 时可能尚未入树 → 延后一帧
+	call_deferred("_log_save_status")
+
+
+func _log_save_status() -> void:
+	var save_mgr = _save_manager()
+	if save_mgr != null and save_mgr.has_save():
 		Log.d("[RunManager] 发现存档，等待玩家在主菜单选择是否加载")
 	else:
 		Log.d("[RunManager] 无存档，等待玩家在主菜单开始新游戏")
 
 
-## 构建测试周目配置（启动新周目和加载存档共用）
-func _build_test_run_config() -> RunConfig:
+# =========================================================
+# 塔罗牌接口 (v2 Demo 1.1 新增)
+# =========================================================
+
+## [LEGACY] 翻下一张塔罗牌（单张翻牌，旧流程）
+## 新抽牌视图（Demo 1.4）不再调用此方法；仅保留给旧测试/兼容使用。
+## 内部: 弹顶 → 应用 on_reveal_effect → 应用 on_reveal_manipulations (异步) → emit tarot_card_revealed
+## 返回 TarotCard; 若 deck_pending 空返回 null
+func reveal_next_tarot() -> TarotCard:
+	if run_state == null or run_state.tarot_state == null:
+		push_warning("[RunManager] reveal_next_tarot: 无活跃塔罗状态")
+		return null
+	var stage: TarotDeck = get_current_stage()
+	var card: TarotCard = run_state.tarot_state.reveal_next(stage)
+	if card == null:
+		Log.s("塔罗牌堆已空, 无牌可翻", "TAROT")
+		return null
+	Log.s("翻开塔罗牌: %s (%s) - 进入节点 %s" % [card.display_name, card.card_id, card.entry_node_id], "TAROT")
+	if card.on_reveal_effect:
+		card.on_reveal_effect.apply(character_stats)
+		Log.d("[RunManager] 已应用 on_reveal_effect: %s" % card.card_id)
+	if not card.on_reveal_manipulations.is_empty():
+		await _execute_tarot_manipulations(card)
+	Events.tarot_card_revealed.emit(card.card_id, run_state.tarot_state.current_stage_index)
+	return card
+
+
+## 获取当前 stage 的 TarotDeck
+func get_current_stage() -> TarotDeck:
+	if run_state == null or run_state.run_config == null:
+		return null
+	if run_state.tarot_state == null:
+		return null
+	var idx: int = run_state.tarot_state.current_stage_index
+	if idx < 0 or idx >= run_state.run_config.stages.size():
+		return null
+	return run_state.run_config.stages[idx]
+
+
+## 异步执行塔罗操控效果链
+func _execute_tarot_manipulations(card: TarotCard) -> void:
+	var EffectStackScript := preload("res://Core/Resolver/effect_stack.gd")
+	var tarot_stack: EffectStack = EffectStackScript.new()
+	var context := {
+		"tarot_state": run_state.tarot_state,
+		"run_config": run_state.run_config,
+		"source_card_id": card.card_id,
+		"character_stats": character_stats,
+		"deck_manager": null,
+		"player_controller": null,
+	}
+	for ce in card.on_reveal_manipulations:
+		var script_path: String = ce.effect_script_path
+		var script: Script = load(script_path)
+		if script == null:
+			push_warning("[RunManager] 无法加载 effect script: %s" % script_path)
+			continue
+		var effect: BaseEffect = script.new()
+		effect.setup(ce.params)
+		tarot_stack.push(effect, context)
+	await tarot_stack.resolve_all()
+
+
+## 公共接口：执行一组塔罗操控效果（供 ExplorationManager 选项选择时调用）
+func execute_manipulations(manipulations: Array[ConfiguredEffect], source_id: String = "") -> void:
+	if run_state == null or run_state.tarot_state == null:
+		push_warning("[RunManager] execute_manipulations: 无活跃塔罗状态")
+		return
+	if manipulations.is_empty():
+		return
+	var EffectStackScript := preload("res://Core/Resolver/effect_stack.gd")
+	var tarot_stack: EffectStack = EffectStackScript.new()
+	var context := {
+		"tarot_state": run_state.tarot_state,
+		"run_config": run_state.run_config,
+		"source_card_id": source_id,
+		"character_stats": character_stats,
+		"deck_manager": null,
+		"player_controller": null,
+	}
+	for ce in manipulations:
+		if ce == null:
+			continue
+		var script_path: String = ce.effect_script_path
+		var script: Script = load(script_path)
+		if script == null:
+			push_warning("[RunManager] 无法加载 effect script: %s" % script_path)
+			continue
+		var effect: BaseEffect = script.new()
+		effect.setup(ce.params)
+		tarot_stack.push(effect, context)
+	await tarot_stack.resolve_all()
+	Log.d("[RunManager] 已执行 %d 个操控效果 (source=%s)" % [manipulations.size(), source_id])
+
+
+## 获取当前塔罗牌(已翻未消化)
+func get_current_tarot_card() -> TarotCard:
+	if run_state == null or run_state.tarot_state == null:
+		return null
+	var id: String = run_state.tarot_state.current_card_id
+	if id.is_empty():
+		return null
+	var stage: TarotDeck = get_current_stage()
+	if stage != null:
+		return stage.get_card_by_id(TarotState.card_id_of(id))
+	return null
+
+
+## 在周目范围内按 card_id 查塔罗牌
+func find_tarot_card_anywhere(card_id: String) -> TarotCard:
+	if run_state == null or run_state.run_config == null:
+		return null
+	return run_state.run_config.find_tarot_card_anywhere(card_id)
+
+
+## 获取牌堆剩余牌数(UI 用)
+func get_pending_deck_count() -> int:
+	if run_state == null or run_state.tarot_state == null:
+		return 0
+	return run_state.tarot_state.get_pending_count()
+
+
+## 获取已翻开历史牌(UI strip 用)
+func get_revealed_deck_cards() -> Array:
+	if run_state == null or run_state.tarot_state == null:
+		return []
+	var stage: TarotDeck = get_current_stage()
+	if stage == null:
+		return []
+	var result: Array = []
+	for id in run_state.tarot_state.deck_revealed:
+		var c: TarotCard = stage.get_card_by_id(TarotState.card_id_of(id))
+		if c != null:
+			result.append(c)
+	for id in run_state.tarot_state.deck_consuming:
+		var c: TarotCard = stage.get_card_by_id(TarotState.card_id_of(id))
+		if c != null:
+			result.append(c)
+	return result
+
+
+## 本关是否完成
+func is_current_stage_complete() -> bool:
+	if run_state == null or run_state.tarot_state == null:
+		return false
+	return run_state.tarot_state.is_stage_complete()
+
+
+## 从 CampaignData 构建 RunConfig（数据驱动，Demo 1.2）
+func _build_run_config_from_campaign(campaign: CampaignData) -> RunConfig:
+	if campaign == null:
+		push_error("[RunManager] _build_run_config_from_campaign: campaign 为空")
+		return RunConfig.new()
 	var config := RunConfig.new()
-	config.run_id = "demo_run"
-	config.display_name = "荒芜村庄调查（Demo 1.0）"
-	config.character_data = MERLIN_DATA
-	config.start_node_id = "prologue"
-
-	# 1. 序幕：圆桌厅堂（叙事）
-	var n1 := NarrativeNode.new()
-	n1.id = "prologue"
-	n1.display_name = "圆桌厅堂"
-	n1.narrative_text = "你站在古朴的木制大厅中，壁炉燃烧，书架林立。\n\n梅林接到调查荒芜村庄古神低语的任务。在这里，你学会了卡牌的力量。\n\n点击「继续」出发。"
-	n1.speaker = "旁白"
-	n1.background = BG_HALL
-	n1.next_node_id = "villager_event"
-
-	# 2. 第一幕：恐慌的村民（选择 — 仅1选项）
-	var n2 := ChoiceNode.new()
-	n2.id = "villager_event"
-	n2.display_name = "恐慌的村民"
-	n2.event_text = "一个受伤的村民倒在路边：「它们……在雾里……不要被低语腐蚀……」"
-	n2.background = BG_VILLAGER
-	n2.next_node_id = "battle_1"
-	var cont_opt := ExploreOption.new()
-	cont_opt.label = "继续前进"
-	n2.options = [cont_opt]
-
-	# 3. 第一幕：教学战斗（2村民）
-	var n3 := BattleNode.new()
-	n3.id = "battle_1"
-	n3.display_name = "被侵蚀的村民"
-	n3.battle_config = VILLAGER_BATTLE_CONFIG
-	n3.victory_next_node = "rune_event"
-	n3.defeat_next_node = ""
-	n3.rewards_gold = 5
-
-	# 4. 第一幕：神秘符文（选择 — 研究/忽略）
-	var n4 := ChoiceNode.new()
-	n4.id = "rune_event"
-	n4.display_name = "神秘符文"
-	n4.event_text = "道路中央浮现一道发光的符文。研究它可以获得抽牌增益，但需要消耗2张牌。"
-	n4.background = BG_SIGN
-	n4.next_node_id = "battle_2"
-	var study_opt := ExploreOption.new()
-	study_opt.label = "研究符文（消耗2张牌，每回合抽牌+1）"
-	var study_eff := StatEffect.new()
-	study_eff.discard_from_draw = 2
-	study_eff.add_modifiers = {"cards_per_turn": 1}
-	study_eff.set_flags = PackedStringArray(["rune_studied"])
-	study_opt.effect = study_eff
-	var ignore_opt := ExploreOption.new()
-	ignore_opt.label = "忽略符文"
-	n4.options = [study_opt, ignore_opt]
-
-	# 5. 第二幕：常规战斗（村民+深潜者）
-	var n5 := BattleNode.new()
-	n5.id = "battle_2"
-	n5.display_name = "伏击"
-	n5.battle_config = VILLAGER_DEEPONE_BATTLE_CONFIG
-	n5.victory_next_node = "shop"
-	n5.defeat_next_node = ""
-	n5.rewards_gold = 8
-
-	# 6. 第二幕：流浪商人（商店）
-	var shop_data := ShopData.new()
-	shop_data.card_pool = [CARD_HEARTS_Q, CARD_SPADES_K, CARD_CLUBS_J]
-	shop_data.card_prices = [10, 12, 8]
-	shop_data.delete_cost = 5
-	shop_data.max_deletes = 2
-	var n6 := ShopNode.new()
-	n6.id = "shop"
-	n6.display_name = "流浪商人"
-	n6.background = BG_CAMPFIRE
-	n6.shop_data = shop_data
-	n6.next_node_id = "elite_battle"
-
-	# 7. 第二幕：精英战（狂信者祭司）
-	var n7 := BattleNode.new()
-	n7.id = "elite_battle"
-	n7.display_name = "狂信者祭司"
-	n7.battle_config = ELITE_PRIEST_BATTLE_CONFIG
-	n7.victory_next_node = "notes"
-	n7.defeat_next_node = ""
-	n7.rewards_gold = 15
-	n7.rewards_cards = [CARD_HEARTS_Q]
-
-	# 8. 第三幕：失败者笔记（叙事 — 设置BOSS弱点flag）
-	var n8 := NarrativeNode.new()
-	n8.id = "notes"
-	n8.display_name = "失败者笔记"
-	n8.narrative_text = "你在祭坛入口发现一本发光的笔记。记载揭示：当邪魔实体陷入痛苦（生命值低于50%），其防御瓦解，你造成的伤害增加。\n\n（获得情报：BOSS二阶段弱点暴露）"
-	n8.speaker = "旁白"
-	n8.background = BG_NOTE
-	n8.completion_flags = PackedStringArray(["boss_weak_exposed"])
-	n8.next_node_id = "boss"
-
-	# 9. 第三幕：BOSS战（千面之魔触须）
-	var n9 := BattleNode.new()
-	n9.id = "boss"
-	n9.display_name = "千面之魔的试炼"
-	n9.battle_config = TEST_BATTLE_CONFIG
-	n9.victory_next_node = "settlement"
-	n9.defeat_next_node = ""
-	n9.rewards_gold = 30
-
-	# 10. 结算
-	var n10 := SettlementNode.new()
-	n10.id = "settlement"
-	n10.display_name = "冒险结束"
-	n10.settlement_title = "冒险结束"
-	n10.settlement_subtitle = "感谢体验《法师大战克苏鲁》Demo\n无尽模式即将开启"
-	n10.next_node_id = ""
-
-	config.nodes = [n1, n2, n3, n4, n5, n6, n7, n8, n9, n10]
+	config.run_id = campaign.campaign_id
+	config.display_name = campaign.display_name
+	config.character_data = campaign.character_data
+	config.starting_gold = campaign.starting_gold
+	config.max_deck_size = campaign.max_deck_size
+	var stages: Array[TarotDeck] = []
+	for stage_cfg in campaign.stages:
+		var deck_path: String = stage_cfg.get("deck_path", "")
+		if deck_path.is_empty():
+			push_warning("[RunManager] 关卡 %s 的 deck_path 为空，跳过" % stage_cfg.get("stage_id", "?"))
+			continue
+		var deck: TarotDeck = load(deck_path)
+		if deck == null:
+			push_warning("[RunManager] 无法加载 TarotDeck: %s" % deck_path)
+			continue
+		stages.append(deck)
+		Log.d("[RunManager] 已加载关卡: %s (%s) — %d 张牌" % [
+			stage_cfg.get("stage_id", "?"),
+			stage_cfg.get("display_name", "?"),
+			deck.cards.size()
+		])
+	config.stages = stages
+	# RunConfig.start_stage_id 匹配的是 TarotDeck.deck_id
+	# CampaignData.stages[].stage_id 是剧本层面的 ID，可能与 deck_id 不同
+	# 因此优先用第一张牌堆的 deck_id 作为 start_stage_id
+	if not stages.is_empty():
+		config.start_stage_id = stages[0].deck_id
+	config.nodes = []
+	config.special_tarot_pool.assign(TAROT_HIDDEN_REGISTRY.all_values())
+	Log.s("周目配置已构建: %s (%d 关)" % [campaign.display_name, stages.size()], "SYSTEM")
 	return config
+
+
+## 兼容入口（Demo 1.1 旧代码调用）— 默认用界之门剧本
+func _build_test_run_config() -> RunConfig:
+	return _build_run_config_from_campaign(GATE_OF_BOUNDARY_CAMPAIGN)
+
+
+# =========================================================
+# 种子接口 (Demo 1.4)
+# =========================================================
+
+## 生成一个随机种子（供主菜单"随机"按钮）
+func roll_seed() -> int:
+	return RunSeed.roll()
+
+
+## 当前周目的种子展示文本（无周目时返回空）
+func get_current_seed_text() -> String:
+	if run_state == null:
+		return ""
+	if not run_state.run_seed_text.is_empty():
+		return run_state.run_seed_text
+	return str(run_state.run_seed)
+
+
+## 当前周目的种子整数
+func get_current_seed() -> int:
+	if run_state == null:
+		return 0
+	return run_state.run_seed

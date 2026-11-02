@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TarotCard" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Tarot/17_star.png" id="2_art"]
+[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_xppnv"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_rj6vn"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/star_puzzle.tres" id="node_1"]
+
+[resource]
+script = ExtResource("1_script")
+card_id = "stage1_star"
+display_name = "星星"
+major_arcana_index = 17
+description = "星辰归位 — 通往深渊的钥匙"
+art_texture = ExtResource("2_art")
+entry_node_id = "star_puzzle"
+is_story = true
+tags = PackedStringArray("narrative", "puzzle")
+node_pool = Array[ExtResource("2_xppnv")]([ExtResource("node_1")])

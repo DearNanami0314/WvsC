@@ -30,9 +30,10 @@ func register_deck_manager(dm: Node) -> void:
 # =========================================================
 
 ## target_node: 目标实体节点（其下应有 LifeComponent / BlockComponent 子节点）
-func deal_damage(source: String, target_node: Node, amount: int, _damage_type: String = "physical") -> int:
+## damage_type: "physical"(攻击,吃护甲/Strength/Vulnerable) / "poison"(中毒DoT,无视护甲与修正) / "force"(力场)
+func deal_damage(source: String, target_node: Node, amount: int, damage_type: String = "physical") -> int:
 	var remaining := maxi(amount, 0)
-	Log.d("[DBG-BattleAPI] deal_damage: source=%s target=%s amount=%d" % [source, target_node.name if target_node else "null", remaining])
+	Log.d("[DBG-BattleAPI] deal_damage: source=%s target=%s amount=%d type=%s" % [source, target_node.name if target_node else "null", remaining, damage_type])
 	if remaining <= 0 or target_node == null:
 		return 0
 
@@ -48,7 +49,7 @@ func deal_damage(source: String, target_node: Node, amount: int, _damage_type: S
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
 			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
-			_emit_damage_signal(source, target_node, amount, 0)
+			_emit_damage_signal(source, target_node, amount, 0, damage_type)
 			return 0
 
 	# 1. 护甲吸收
@@ -57,7 +58,7 @@ func deal_damage(source: String, target_node: Node, amount: int, _damage_type: S
 		remaining = block.absorb_damage(remaining)
 
 	if remaining <= 0:
-		_emit_damage_signal(source, target_node, amount, amount)
+		_emit_damage_signal(source, target_node, amount, amount, damage_type)
 		return amount
 
 	# 2. 生命伤害
@@ -66,12 +67,12 @@ func deal_damage(source: String, target_node: Node, amount: int, _damage_type: S
 		life.take_damage(remaining, source)
 
 	# 3. 信号
-	_emit_damage_signal(source, target_node, amount, remaining)
+	_emit_damage_signal(source, target_node, amount, remaining, damage_type)
 	return remaining
 
 
-## 无视护甲的伤害（力场伤害等）
-func deal_damage_ignore_block(source: String, target_node: Node, amount: int, _damage_type: String = "force") -> int:
+## 无视护甲的伤害（力场伤害、中毒等）
+func deal_damage_ignore_block(source: String, target_node: Node, amount: int, damage_type: String = "force") -> int:
 	var remaining := maxi(amount, 0)
 	if remaining <= 0 or target_node == null:
 		return 0
@@ -87,7 +88,7 @@ func deal_damage_ignore_block(source: String, target_node: Node, amount: int, _d
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
 			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
-			_emit_damage_signal(source, target_node, amount, 0)
+			_emit_damage_signal(source, target_node, amount, 0, damage_type)
 			return 0
 
 	# 跳过护甲，直接扣生命
@@ -95,8 +96,26 @@ func deal_damage_ignore_block(source: String, target_node: Node, amount: int, _d
 	if life:
 		life.take_damage(remaining, source)
 
-	_emit_damage_signal(source, target_node, amount, remaining)
+	_emit_damage_signal(source, target_node, amount, remaining, damage_type)
 	return remaining
+
+
+## 即死 / 斩杀（供 ExecuteEffect 使用）：无视护甲与闪避，直接扣除目标全部当前生命
+## 与 deal_damage 系列不同：不检查 divine_shield、不经过 BlockComponent
+## 返回实际扣除的生命值（0 = 无有效目标/已死）
+func instant_kill(source: String, target_node: Node) -> int:
+	if target_node == null:
+		return 0
+	var life: LifeComponent = _find_component(target_node, "LifeComponent") as LifeComponent
+	if life == null or life.is_dead():
+		return 0
+	var hp := life.current_hp
+	if hp <= 0:
+		return 0
+	life.take_damage(hp, source)
+	_emit_damage_signal(source, target_node, hp, hp, "execute")
+	Log.d("[BattleAPI] 即死：%s 被斩杀（无视护甲与闪避）" % target_node.name)
+	return hp
 
 
 # =========================================================
@@ -116,7 +135,7 @@ func player_take_damage_async(source: String, amount: int) -> int:
 	if block and block.has_block():
 		remaining = block.absorb_damage(remaining)
 	if remaining <= 0:
-		_emit_damage_signal(source, player, amount, amount)
+		_emit_damage_signal(source, player, amount, amount, "physical")
 		return amount
 
 	# 2. 委托 HandCardComponent 处理：算选项 → 选择 → 结算 → 死亡判定
@@ -126,7 +145,7 @@ func player_take_damage_async(source: String, amount: int) -> int:
 	else:
 		push_warning("[BattleAPI] 未找到 HandCardComponent，伤害未结算")
 
-	_emit_damage_signal(source, player, amount, remaining)
+	_emit_damage_signal(source, player, amount, remaining, "physical")
 	return remaining
 
 
@@ -245,12 +264,12 @@ func _find_component(parent: Node, node_name: String) -> Node:
 	return null
 
 
-func _emit_damage_signal(source: String, target_node: Node, amount: int, final_amount: int) -> void:
+func _emit_damage_signal(source: String, target_node: Node, amount: int, final_amount: int, damage_type: String = "physical") -> void:
 	var events_bus: Node = _get_events()
 	if events_bus == null:
 		return
 	if events_bus.has_signal("damage_dealt"):
-		events_bus.damage_dealt.emit(source, target_node.name, amount, final_amount)
+		events_bus.damage_dealt.emit(source, target_node.name, amount, final_amount, damage_type)
 
 
 func _get_events() -> Node:

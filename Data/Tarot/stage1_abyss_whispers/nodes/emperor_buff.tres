@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/narrative_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/UI/background.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="3_eff_script"]
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("3_eff_script")
+add_pre_battle_statuses = {"avalon_protection": 2}
+[resource]
+script = ExtResource("1_script")
+id = "emperor_buff"
+display_name = "古老的祭司铠甲"
+narrative_text = "你找到一套古老的祭司铠甲，上面的符文仍在微微发光。穿戴后，你感到一种沉稳的力量笼罩全身。\n\n（获得护盾加成 — 持续性战斗前置状态：每场战斗开始获得 2 层阿瓦隆庇护）"
+speaker = "旁白"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+on_enter_effect = SubResource("Eff_1")

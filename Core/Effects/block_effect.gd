@@ -8,8 +8,8 @@ extends "res://Core/Effects/effect_base.gd"
 
 
 func execute(context: Dictionary) -> void:
-	var amount: int = int(params.get("amount", 0))
-	var targets: Array = context.get("targets", [])
+	var amount: int = _param_int(context, "amount", 0)
+	var targets: Array = _resolve_targets(context)
 	var applied := 0
 
 	for target in targets:

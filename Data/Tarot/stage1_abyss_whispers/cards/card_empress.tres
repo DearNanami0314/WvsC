@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TarotCard" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_a87bi"]
+[ext_resource type="Texture2D" path="res://Art/Tarot/3_empress.png" id="2_art"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_s0fib"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/empress_reward.tres" id="node_1"]
+
+[resource]
+script = ExtResource("1_script")
+card_id = "stage1_empress"
+display_name = "女皇"
+major_arcana_index = 3
+description = "坍塌粮仓的补给 — 资源丰收"
+art_texture = ExtResource("2_art")
+entry_node_id = "empress_reward"
+tags = PackedStringArray("reward", "event")
+node_pool = Array[ExtResource("2_a87bi")]([ExtResource("node_1")])

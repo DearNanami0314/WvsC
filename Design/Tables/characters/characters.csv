@@ -1,0 +1,2 @@
+﻿id,display_name,base_hp,big_joker,little_joker,base_deck,base_cards_per_turn,base_max_hand_size,initial_hand_size,discard_retain,base_gold
+merlin,梅林,60,joker_big,joker_small,,5,8,5,0,0

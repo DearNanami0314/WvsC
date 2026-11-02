@@ -9,7 +9,7 @@ extends "res://Core/Effects/effect_base.gd"
 
 
 func execute(context: Dictionary) -> void:
-	var amount: int = int(params.get("amount", 0))
+	var amount: int = _param_int(context, "amount", 0)
 	# 腐蚀惩罚：效果减半
 	var corruption_penalty: bool = bool(context.get("corruption_penalty", false))
 	if corruption_penalty:

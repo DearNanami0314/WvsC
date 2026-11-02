@@ -1,0 +1,23 @@
+﻿card_id,card_type,display_name,major_arcana_index,description,art_texture,back_texture,entry_node_id,is_stage_start,is_stage_end,is_story,tags,node_pool
+stage1_chariot,Effect,战车,7,通往山岗的捷径 — 跳过接下来的三张牌（不跳过重要剧情牌）,res://Art/Tarot/7_chariot.png,,,FALSE,FALSE,FALSE,movement,
+stage1_death,Node,死神,13,深潜者仆从的拦路 — 精英战,res://Art/Tarot/13_Death.png,,death_elite,FALSE,FALSE,FALSE,battle|elite,death_elite
+stage1_devil,Node,恶魔,15,被污染的村民 — 小Boss战,res://Art/Tarot/15_devil.png,,devil_miniboss,FALSE,FALSE,FALSE,battle|miniboss,devil_miniboss
+stage1_emperor,Node,皇帝,4,古老的祭司铠甲 — 防御加持,res://Art/Tarot/4_emperor.png,,emperor_buff,FALSE,FALSE,FALSE,buff|event,emperor_buff
+stage1_empress,Node,女皇,3,坍塌粮仓的补给 — 资源丰收,res://Art/Tarot/3_empress.png,,empress_reward,FALSE,FALSE,FALSE,reward|event,empress_reward
+stage1_fool,Node,愚者,0,被污染的农田 — 稻草人的诱惑,res://Art/Tarot/0_fool.png,,fool_event,FALSE,FALSE,FALSE,event|choice,fool_event
+stage1_hanged,Effect,倒吊人,12,水中的倒影 — 复制死神与高塔，插入牌堆顶,res://Art/Tarot/12_hanged_man.png,,,FALSE,FALSE,FALSE,manipulation,
+stage1_hermit,Node,隐者,9,流浪商人的指引 — 交易与抉择,res://Art/Tarot/9_hermit.png,,hermit_shop,FALSE,FALSE,FALSE,shop,hermit_shop
+stage1_hierophant,Node,教皇,5,隐修者的传授 — 祝福抉择,res://Art/Tarot/5_hierophant.png,,hierophant_blessing,FALSE,FALSE,FALSE,blessing|choice,hierophant_blessing
+stage1_judgment,Effect,审判,20,命运的边缘 — 将已走过的三张非剧情牌洗回牌堆,res://Art/Tarot/20_judgment.png,,,FALSE,FALSE,FALSE,special,
+stage1_justice,Node,正义,11,濒死村民的抉择 — 救赎或放手,res://Art/Tarot/11_justice.png,,justice_event,FALSE,FALSE,TRUE,choice|narrative,justice_event
+stage1_lovers,Node,恋人,6,月光下的盟约 — 调查员艾琳,res://Art/Tarot/6_lovers.png,,lovers_event,FALSE,FALSE,TRUE,narrative|choice|npc,lovers_event
+stage1_magician,Node,魔术师,1,旅程的起点 — 圆桌厅堂的召唤,res://Art/Tarot/1_magician.png,,prologue,TRUE,FALSE,TRUE,narrative|tutorial,prologue
+stage1_moon,Node,月亮,18,迷雾中的假象 — 幻觉与欺骗,res://Art/Tarot/18_moon.png,,moon_mist,FALSE,FALSE,FALSE,event|choice|negative,moon_mist
+stage1_priestess,Node,女祭司,2,血渍笔记中的低语 — 古神之门,res://Art/Tarot/2_high_priestess.png,,priestess_event,FALSE,FALSE,TRUE,narrative|choice,priestess_event
+stage1_star,Node,星星,17,星辰归位 — 通往深渊的钥匙,res://Art/Tarot/17_star.png,,star_puzzle,FALSE,FALSE,TRUE,narrative|puzzle,star_puzzle
+stage1_strength,Node,力量,8,奇异神像的赐福 — 永久强化,res://Art/Tarot/8_strength.png,,strength_buff,FALSE,FALSE,FALSE,buff|event,strength_buff
+stage1_sun,Node,太阳,19,古代圣物 — 大奖励,res://Art/Tarot/19_sun.png,,sun_jackpot,FALSE,FALSE,FALSE,reward|jackpot,sun_jackpot
+stage1_temperance,Node,节制,14,山洞中的清泉 — 恢复与调和,res://Art/Tarot/14_temperance.png,,temperance_rest,FALSE,FALSE,FALSE,recovery,temperance_rest
+stage1_tower,Node,高塔,16,废弃的教堂 — 安全的休息处,res://Art/Tarot/16_tower.png,,tower_rest,FALSE,FALSE,FALSE,rest,tower_rest
+stage1_wheel,Effect,命运之轮,10,命运的岔路口 — 从后续三张中选一张立即执行，其余丢弃,res://Art/Tarot/10_wheel_of_fortune.png,,,FALSE,FALSE,FALSE,choice|event,
+stage1_world,Node,世界,21,千面之魔的试炼 — 终章,res://Art/Tarot/21_world.png,,boss,FALSE,TRUE,TRUE,battle|boss|final,boss|settlement

@@ -87,7 +87,9 @@ func _ready() ->	void:
 	failures += _assert("decay: stacks=1 after 2nd PLAYER turn_start", sc._statuses[1].current_stacks == 1)
 	# 玩家回合开始 → -1 → 0 → 移除
 	sc._on_turn_started(Phase.Side.PLAYER)
-	failures += _assert("decay: status removed when stacks reach 0", sc._statuses.is_empty())
+	# 注: shield 状态(Test4 施加)仍在, 不移除; 仅 vuln 应被移除 → _statuses 应剩 1 个
+	failures += _assert("decay: vuln removed when stacks reach 0", sc._statuses.size() == 1)
+	failures += _assert("decay: 剩余的是 shield", sc._statuses.size() == 1 and sc._statuses[0].data.id == "shield")
 
 	Log.d("[integration_status] ====== END ======")
 	if failures > 0:
@@ -115,7 +117,7 @@ func _make_poison_data() -> StatusData:
 	return p
 
 
-func _on_damage_dealt(_s: String, _t: String, _a: int, _f: int) -> void:
+func _on_damage_dealt(_s: String, _t: String, _a: int, _f: int, _dt: String = "physical") -> void:
 	_damage_count += 1
 
 

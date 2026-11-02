@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cm52wfsoebp5l"]
+[gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
-[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
-[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="3"]
-[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4"]
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4"]
 [ext_resource type="Resource" path="res://Data/Statuses/avalon_protection.tres" id="5"]
 
-[sub_resource type="Resource" id="Effect_1"]
+[sub_resource type="Resource" id="Resource_ipl62"]
 script = ExtResource("4")
 effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
@@ -14,13 +14,13 @@ params = {
 "status_data": ExtResource("5")
 }
 
-[sub_resource type="Resource" id="Seq_1"]
+[sub_resource type="Resource" id="Resource_h2dij"]
 script = ExtResource("3")
-effects = Array[ExtResource("4")]([SubResource("Effect_1")])
+effects = Array[ExtResource("4")]([SubResource("Resource_ipl62")])
 
-[sub_resource type="Resource" id="Special_1"]
+[sub_resource type="Resource" id="Resource_bug0g"]
 script = ExtResource("2")
-hold_sequence = SubResource("Seq_1")
+hold_sequence = SubResource("Resource_h2dij")
 
 [resource]
 script = ExtResource("1")
@@ -30,4 +30,4 @@ card_type = 5
 display_name = "小王"
 description = "战斗开始时，获得阿瓦隆庇护。"
 tags = PackedStringArray("joker")
-special = SubResource("Special_1")
+special = SubResource("Resource_bug0g")

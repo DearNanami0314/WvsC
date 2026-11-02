@@ -15,6 +15,10 @@ extends RefCounted
 #   CharacterStats (运行时) = 角色当前状态（从原型初始化，之后可变）
 # =========================================================
 
+# 用 preload 显式引用以避免对全局 class_name 注册顺序的依赖
+const _SkillLibrary := preload("res://Core/Skills/skill_registry.gd")
+const _DeckFactory := preload("res://Deck/deck_factory.gd")
+
 # -------------------------
 # 身份
 # -------------------------
@@ -52,8 +56,10 @@ var destroyed_pile: Array = []
 # -------------------------
 # 技能
 # -------------------------
-## 角色当前技能列表（可替换/获得）
+## 角色当前技能列表（由 skill_slots 派生，供 UI 展示/存档）
 var skills: Array[Skill] = []
+## 槽位 → 技能（槽位名 = PatternTypes.Type / CardData.Suit 枚举名）
+var skill_slots: Dictionary = {}
 
 # -------------------------
 # 大小王（独立系统，不加入牌组）
@@ -82,6 +88,8 @@ var bonus_heal: int = 0
 var base_cards_per_turn: int = 5
 ## 基础手牌上限
 var base_max_hand_size: int = 8
+## 基础弃牌保留数（回合结束弃牌时允许保留的牌数）
+var base_discard_retain: int = 0
 
 ## 属性修正器：key(属性名) → 增量值
 ## 常用 key: "cards_per_turn", "max_hand_size", "damage_multiplier", "heal_multiplier"
@@ -108,6 +116,15 @@ var flags: Array[String] = []
 ## 常用 key: "battles_won", "battles_fought", "total_damage_dealt", "total_damage_taken", "cards_destroyed"
 var statistics: Dictionary = {}
 
+# -------------------------
+# 持续性战斗前置状态
+# -------------------------
+## 每次战斗开始时自动施加的状态（跨战斗持久，由剧情/事件触发写入）
+## 格式: [{"status_id": "divine_shield", "stacks": 1}, ...]
+## 同一 status_id 叠加 stacks，不新增条目
+## 由 BattleController._apply_pre_battle_statuses() 在战斗开始时读取并施加
+var pre_battle_statuses: Array[Dictionary] = []
+
 
 # =========================================================
 # 初始化
@@ -126,10 +143,12 @@ func init_from_data(data: CharacterData) -> void:
 	# 战斗参数（从角色数据读取，替代硬编码默认值）
 	base_cards_per_turn = data.base_cards_per_turn
 	base_max_hand_size = data.base_max_hand_size
+	base_discard_retain = data.discard_retain
 	gold = data.base_gold
 
-	# 技能列表（拷贝，避免改原型）
-	skills = data.exclusive_skills.duplicate()
+	# 技能表（槽位 → 技能；skills 为派生列表，供 UI 展示/存档）
+	skill_slots = data.get_skill_slot_map()
+	skills.assign(skill_slots.values())
 
 	# 大小王引用（不加入牌组，独立系统）
 	big_joker = data.big_joker
@@ -141,6 +160,7 @@ func init_from_data(data: CharacterData) -> void:
 	draw_pile = DeckFactory.build_character_deck(data)
 	discard_pile.clear()
 	destroyed_pile.clear()
+	pre_battle_statuses.clear()
 
 	Log.d("[CharacterStats] 初始化完成: %s (HP=%d, 牌堆=%d, 技能=%d, 抽牌=%d, 手牌上限=%d, 大王=%s, 小王=%s)" % [
 		display_name, max_hp, draw_pile.size(), skills.size(), base_cards_per_turn, base_max_hand_size,
@@ -148,29 +168,54 @@ func init_from_data(data: CharacterData) -> void:
 	])
 
 
-## 从存档恢复（Demo 1.0 存档系统接入时用）
+## 从存档恢复
+## 调用前提：调用方必须先调用 init_from_data 重建基础状态（CharacterData 引用、大小王引用等）。
+## 本方法会用存档数据覆盖所有可序列化字段，包括牌堆三件套和技能列表。
+## 注意：big_joker / little_joker 是 CharacterData 上的固定引用，由 init_from_data 设置，
+##       存档时不重复保存（角色不会在运行时更换大小王）。
 func load_from_save(save_data: Dictionary) -> void:
 	character_id = save_data.get("character_id", "")
 	display_name = save_data.get("display_name", "")
 	max_hp = save_data.get("max_hp", 60)
 	current_hp = save_data.get("current_hp", 60)
-	# 牌堆(draw_pile/discard_pile/destroyed_pile)含 CardInstance(Resource)
-	# JSON 无法序列化，读档时 init_from_data 已重建牌堆，跳过 JSON 数据
+
+	# 牌堆三件套：从 [{id, corrupted, instance_id}] 反序列化
+	# 通过 DeckFactory.get_card_by_id 查回 CardData，再包装为独立 CardInstance
+	# 保留 corrupted 和 instance_id 确保腐蚀状态与 UI 选中标识一致
+	draw_pile = _deserialize_pile(save_data.get("draw_pile", []))
+	discard_pile = _deserialize_pile(save_data.get("discard_pile", []))
+	destroyed_pile = _deserialize_pile(save_data.get("destroyed_pile", []))
+
 	base_cards_per_turn = save_data.get("base_cards_per_turn", 5)
 	base_max_hand_size = save_data.get("base_max_hand_size", 8)
+	base_discard_retain = save_data.get("base_discard_retain", 0)
 	modifiers = save_data.get("modifiers", {})
 	gold = save_data.get("gold", 0)
 	relics = save_data.get("relics", [])
 	statistics = save_data.get("statistics", {})
 	stage_index = save_data.get("stage_index", 0)
 	loop_count = save_data.get("loop_count", 0)
-	# 牌堆(draw_pile/discard_pile/destroyed_pile)含 CardInstance(Resource引用)
-	# JSON 无法序列化，读档时 init_from_data 已重建牌堆，跳过 JSON 数据
-	# skills 同理（Resource 引用），init_from_data 已重置
+
+	# 技能列表：从 [{id}] 反序列化（Skill 是纯 .tres 静态资源，无运行时字段）
+	skills = _deserialize_skills(save_data.get("skills", []))
+
 	# flags 需要 Array[String]
 	flags.clear()
 	for f in save_data.get("flags", []):
 		flags.append(str(f))
+
+	# 持续性战斗前置状态
+	pre_battle_statuses.clear()
+	for entry in save_data.get("pre_battle_statuses", []):
+		pre_battle_statuses.append({
+			"status_id": str(entry.get("status_id", "")),
+			"stacks": int(entry.get("stacks", 1)),
+		})
+
+	Log.d("[CharacterStats] load_from_save 完成: HP=%d/%d, draw=%d, discard=%d, destroyed=%d, skills=%d" % [
+		current_hp, max_hp, draw_pile.size(), discard_pile.size(),
+		destroyed_pile.size(), skills.size()
+	])
 
 
 ## 导出存档数据
@@ -180,12 +225,13 @@ func export_save() -> Dictionary:
 		"display_name": display_name,
 		"max_hp": max_hp,
 		"current_hp": current_hp,
-		"draw_pile": draw_pile,
-		"discard_pile": discard_pile,
-		"destroyed_pile": destroyed_pile,
-		"skills": skills,
+		"draw_pile": _serialize_pile(draw_pile),
+		"discard_pile": _serialize_pile(discard_pile),
+		"destroyed_pile": _serialize_pile(destroyed_pile),
+		"skills": _serialize_skills(skills),
 		"base_cards_per_turn": base_cards_per_turn,
 		"base_max_hand_size": base_max_hand_size,
+		"base_discard_retain": base_discard_retain,
 		"modifiers": modifiers,
 		"gold": gold,
 		"relics": relics,
@@ -193,7 +239,73 @@ func export_save() -> Dictionary:
 		"statistics": statistics,
 		"stage_index": stage_index,
 		"loop_count": loop_count,
+		"pre_battle_statuses": pre_battle_statuses,
 	}
+
+
+## 序列化牌堆：CardInstance -> {id, corrupted, instance_id}
+## 因 CardInstance 是 RefCounted/Resource，JSON 无法可靠序列化为完整对象，
+## 必须拆成基础数据；读档时通过 DeckFactory.get_card_by_id + CardInstance.from_template 重建。
+static func _serialize_pile(pile: Array) -> Array:
+	var out: Array = []
+	for card in pile:
+		if not (card is CardInstance):
+			push_warning("[CharacterStats] 跳过非 CardInstance 牌: %s" % str(card))
+			continue
+		out.append({
+			"id": card.id,
+			"corrupted": card.corrupted,
+			"instance_id": card.instance_id,
+		})
+	return out
+
+
+## 序列化技能列表：Skill (.tres) -> {id}
+## Skill 是纯静态资源（无运行时字段），存 id 即可。
+static func _serialize_skills(skills_arr: Array) -> Array:
+	var out: Array = []
+	for s in skills_arr:
+		if not (s is Skill):
+			push_warning("[CharacterStats] 跳过非 Skill 资源: %s" % str(s))
+			continue
+		out.append({"id": s.id})
+	return out
+
+
+## 反序列化牌堆：[{id, corrupted, instance_id}] -> Array[CardInstance]
+## 保留运行时字段（corrupted/instance_id）以确保 UI 选中与腐蚀状态一致。
+static func _deserialize_pile(arr: Array) -> Array:
+	var out: Array = []
+	for entry in arr:
+		if not (entry is Dictionary):
+			continue
+		var card_id: String = str(entry.get("id", ""))
+		var data := _DeckFactory.get_card_by_id(card_id)
+		if data == null:
+			continue
+		var inst := CardInstance.from_template(data)
+		if inst == null:
+			continue
+		inst.corrupted = bool(entry.get("corrupted", false))
+		var saved_iid: String = str(entry.get("instance_id", ""))
+		if not saved_iid.is_empty():
+			inst.instance_id = saved_iid
+		out.append(inst)
+	return out
+
+
+## 反序列化技能列表：[{id}] -> Array[Skill]
+static func _deserialize_skills(arr: Array) -> Array[Skill]:
+	var out: Array[Skill] = []
+	for entry in arr:
+		if not (entry is Dictionary):
+			continue
+		var skill_id: String = str(entry.get("id", ""))
+		var s := _SkillLibrary.get_skill_by_id(skill_id)
+		if s == null:
+			continue
+		out.append(s)
+	return out
 
 
 # =========================================================
@@ -207,6 +319,10 @@ func get_cards_per_turn() -> int:
 ## 手牌上限 = base + 修正
 func get_max_hand_size() -> int:
 	return base_max_hand_size + int(modifiers.get("max_hand_size", 0))
+
+## 弃牌保留数 = base + 修正
+func get_discard_retain() -> int:
+	return base_discard_retain + int(modifiers.get("discard_retain", 0))
 
 ## 伤害乘数（1.0 = 无修正，1.5 = +50% 伤害）
 func get_damage_multiplier() -> float:
@@ -279,6 +395,28 @@ func destroy_card(card) -> void:
 	discard_pile.erase(card)
 	destroyed_pile.append(card)
 	Log.d("[CharacterStats] 卡牌已销毁: %s" % card.id)
+
+## 随机销毁 N 张牌（优先从就绪牌堆，不足则从弃牌堆）
+func destroy_random_cards(count: int) -> int:
+	var destroyed := 0
+	# 合并可用牌池（就绪 + 弃牌），记录来源
+	var pool: Array = []
+	for c in draw_pile:
+		pool.append({"card": c, "from_draw": true})
+	for c in discard_pile:
+		pool.append({"card": c, "from_draw": false})
+	# 随机选取并销毁
+	pool.shuffle()
+	for i in range(mini(count, pool.size())):
+		var entry = pool[i]
+		if entry.from_draw:
+			draw_pile.erase(entry.card)
+		else:
+			discard_pile.erase(entry.card)
+		destroyed_pile.append(entry.card)
+		destroyed += 1
+		Log.d("[CharacterStats] 随机销毁: %s" % entry.card.id)
+	return destroyed
 
 ## 篝火休整：弃牌堆 → 就绪牌堆，洗牌
 func rest_at_bonfire() -> void:
@@ -368,6 +506,36 @@ func remove_flag(flag: String) -> void:
 
 
 # =========================================================
+# 持续性战斗前置状态管理
+# =========================================================
+
+## 添加一个持续性战斗前置状态（同一 status_id 叠加 stacks）
+func add_pre_battle_status(status_id: String, stacks: int = 1) -> void:
+	for entry in pre_battle_statuses:
+		if entry["status_id"] == status_id:
+			entry["stacks"] = int(entry["stacks"]) + stacks
+			Log.d("[CharacterStats] 持续状态叠加: %s +%d → %d" % [status_id, stacks, entry["stacks"]])
+			return
+	pre_battle_statuses.append({"status_id": status_id, "stacks": stacks})
+	Log.d("[CharacterStats] 添加持续状态: %s ×%d" % [status_id, stacks])
+
+## 移除一个持续性战斗前置状态
+func clear_pre_battle_status(status_id: String) -> void:
+	for i in range(pre_battle_statuses.size()):
+		if pre_battle_statuses[i]["status_id"] == status_id:
+			pre_battle_statuses.remove_at(i)
+			Log.d("[CharacterStats] 移除持续状态: %s" % status_id)
+			return
+
+## 检查是否有某个持续性战斗前置状态
+func has_pre_battle_status(status_id: String) -> bool:
+	for entry in pre_battle_statuses:
+		if entry["status_id"] == status_id:
+			return true
+	return false
+
+
+# =========================================================
 # 统计
 # =========================================================
 
@@ -386,6 +554,9 @@ func get_stat(key: String) -> int:
 
 ## 战斗结束后，将战斗内的牌堆状态同步回角色
 ## draw_pile / discard_pile / destroyed_pile 从 DeckManager 拉取
+## _pre_battle_destroyed_count 由 battle_controller 在战斗开始前设置，用于计算战斗中新增销毁数
+var _pre_battle_destroyed_count: int = 0
+
 func sync_after_battle(deck_manager: DeckManager) -> void:
 	if deck_manager == null:
 		return
@@ -397,11 +568,12 @@ func sync_after_battle(deck_manager: DeckManager) -> void:
 	elif deck_manager.get("destroyed_pile") != null:
 		destroyed_pile = deck_manager.destroyed_pile.duplicate()
 
-	# 统计：战斗中销毁的牌
-	var destroyed_in_battle := destroyed_pile.size()
+	# 统计：战斗中新增的销毁牌数（战后总数 - 战前已有数）
+	var destroyed_in_battle := destroyed_pile.size() - _pre_battle_destroyed_count
 	if destroyed_in_battle > 0:
 		add_stat("cards_destroyed", destroyed_in_battle)
+	_pre_battle_destroyed_count = 0
 
-	Log.d("[CharacterStats] 战斗后同步: 就绪=%d, 弃牌=%d, 销毁=%d" % [
-		draw_pile.size(), discard_pile.size(), destroyed_pile.size()
+	Log.d("[CharacterStats] 战斗后同步: 就绪=%d, 弃牌=%d, 销毁=%d (战斗中销毁=%d)" % [
+		draw_pile.size(), discard_pile.size(), destroyed_pile.size(), destroyed_in_battle
 	])

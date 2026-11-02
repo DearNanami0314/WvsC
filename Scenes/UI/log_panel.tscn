@@ -56,6 +56,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 scroll_following = true
+selection_enabled = true
+selection_focus_mode = 2
+context_menu_enabled = true
 
 [node name="Footer" type="HBoxContainer" parent="Root/Margin/VBox" unique_id=1694295342]
 layout_mode = 2

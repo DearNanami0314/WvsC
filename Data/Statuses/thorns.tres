@@ -1,21 +1,21 @@
-[gd_resource type="Resource" script_class="StatusData" format=3 uid="uid://ccs72lubv0u2h"]
+[gd_resource type="Resource" script_class="StatusData" format=3]
 
-[ext_resource type="Script" uid="uid://d3crskh717ylx" path="res://CustomResources/status_data.gd" id="1_data"]
-[ext_resource type="Script" uid="uid://cm4nnfoq3onl0" path="res://CustomResources/status_trigger.gd" id="2_trigger"]
-[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="3_config"]
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="2_trigger"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_config"]
 
-[sub_resource type="Resource" id="ReflectDamage"]
+[sub_resource type="Resource" id="Resource_xnnv1"]
 script = ExtResource("3_config")
 effect_script_path = "res://Core/Effects/damage_effect.gd"
 params = {
 "amount": 1
 }
 
-[sub_resource type="Resource" id="ThornsTrigger"]
+[sub_resource type="Resource" id="Resource_prp2t"]
 script = ExtResource("2_trigger")
 trigger_type = 1
 signal_name = "damage_dealt"
-effects = Array[ExtResource("3_config")]([SubResource("ReflectDamage")])
+effects = Array[ExtResource("3_config")]([SubResource("Resource_xnnv1")])
 
 [resource]
 script = ExtResource("1_data")
@@ -25,5 +25,5 @@ description = "受到伤害时，每层对伤害来源反弹 1 点伤害。释�
 max_stacks = 5
 stack_behavior = 0
 disposition = 0
-triggers = Array[ExtResource("2_trigger")]([SubResource("ThornsTrigger")])
+triggers = Array[ExtResource("2_trigger")]([SubResource("Resource_prp2t")])
 decays_caster_turn = true

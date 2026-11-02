@@ -15,6 +15,10 @@ const CHARACTER_STATS_SCRIPT := preload("res://Core/Character/character_stats.gd
 const MERLIN_DATA := preload("res://Data/merlin.tres")
 const DEFAULT_BATTLE_CONFIG := preload("res://Data/Battles/boss_tentacle.tres")
 
+# 状态 ID → StatusData 资源映射（由 addons/csv_tres 自动生成注册表）
+const _STATUS_REGISTRY := preload("res://Generated/status_registry.gd")
+const BATTLE_LOG_SCRIPT := preload("res://Core/Log/battle_log.gd")
+
 # =========================================================
 # 战斗总编排（多敌人版本，Demo 0.95）
 # =========================================================
@@ -24,8 +28,12 @@ const DEFAULT_BATTLE_CONFIG := preload("res://Data/Battles/boss_tentacle.tres")
 @onready var enemy_container: Node2D = $BattlefieldLayer/EnemyContainer
 
 var defeat_rule: DefeatRule
+var battle_log: BattleLog = null
 var is_battle_over := false
 var _enemy_controllers: Array[EnemyController] = []
+
+## 全体怪物共享的牌堆（52 张，Demo 1.4 怪物牌型机制）
+var _monster_deck: MonsterDeck = null
 
 ## 角色运行时状态（跨战斗持久）
 ## Demo 0.95: 自动从 merlin.tres 创建
@@ -39,10 +47,20 @@ var battle_config: BattleConfig = null
 
 const MANUAL_TEST_MODE := true
 
+## 持有型(buff)效果的来源前缀（用于整体撤销，如销毁 buff 牌时）
+const HOLD_SOURCE_PREFIX := "hold:"
+
+## 持有型效果刷新是否已排队（合并同帧内的多次销毁）
+var _hold_refresh_pending := false
+
 
 func _ready() -> void:
 	defeat_rule = DEFEAT_RULE_SCRIPT.new()
 	add_child(defeat_rule)
+
+	battle_log = BATTLE_LOG_SCRIPT.new()
+	battle_log.name = "BattleLog"
+	add_child(battle_log)
 
 	Events.turn_ended.connect(_on_turn_ended)
 	Events.player_turn_ended.connect(_on_player_turn_ended)
@@ -50,6 +68,10 @@ func _ready() -> void:
 	Events.draw_failed.connect(_on_draw_failed)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
 	Events.damage_dealt.connect(_on_damage_dealt)
+	# 牌被销毁 → 刷新持有效果（buff 牌销毁即失效）
+	Events.card_destroyed.connect(_on_card_destroyed)
+	# 玩家回合开始 → 敌人抽牌并规划（提前展示行动计划）
+	Events.turn_started.connect(_on_turn_started)
 
 	# 注册指令上下文（LogManager 控制台指令通过 BattleController 执行）
 	Log.register_command_context(self)
@@ -75,6 +97,8 @@ func _init_choice_service() -> void:
 
 
 func start_battle() -> void:
+	if battle_log != null:
+		battle_log.begin_battle()
 	Log.d("[BattleController] ====== 战斗开始 ======")
 	Events.append_battle_log("====== 战斗开始 ======", "RESULT")
 
@@ -115,6 +139,8 @@ func start_battle() -> void:
 		battle_deck = character_stats.draw_pile.duplicate()
 		battle_discard = character_stats.discard_pile.duplicate()
 		battle_destroyed = character_stats.destroyed_pile.duplicate()
+		# 记录战前销毁堆大小，供 sync_after_battle 计算战斗中新增销毁数
+		character_stats._pre_battle_destroyed_count = battle_destroyed.size()
 		Log.d("[BattleController] 战斗开始: 就绪=%d, 弃牌=%d, 销毁=%d（从 character_stats 加载）" % [
 			battle_deck.size(), battle_discard.size(), battle_destroyed.size()
 		])
@@ -129,12 +155,17 @@ func start_battle() -> void:
 	var enemy_datas: Array[EnemyData] = battle_config.enemies
 	if defeat_rule and defeat_rule.has_method("set_enemy_count"):
 		defeat_rule.set_enemy_count(enemy_datas.size())
+	# 创建全体共享的怪物牌堆（52 张）
+	_monster_deck = MonsterDeck.new()
 	_spawn_enemies(enemy_datas)
 
-	# 4. 持有型JQK生效
-	_apply_hold_effects(battle_deck)
+	# 4. 持有型JQK生效（可刷新：牌库变化/牌被销毁时会重算）
+	refresh_hold_effects()
 
-	# 5. 开始玩家回合
+	# 5. 持续性战斗前置状态生效（跨战斗持久，如女祭司1 的闪避祝福）
+	_apply_pre_battle_statuses()
+
+	# 6. 开始玩家回合
 	turn_manager.start_player_turn()
 
 
@@ -172,7 +203,7 @@ func _spawn_enemies(enemy_datas: Array[EnemyData]) -> void:
 		# 设置 EnemyController（含时间条初始化）
 		var ctrl: EnemyController = enemy_node.get_node("EnemyController")
 		if ctrl:
-			ctrl.setup(data, i)
+			ctrl.setup(data, i, _monster_deck, player_controller)
 			_enemy_controllers.append(ctrl)
 
 	Log.d("[BattleController] 生成了 %d 个敌人" % enemy_datas.size())
@@ -219,54 +250,110 @@ func _init_player_components() -> void:
 	Log.d("[BattleController] 玩家组件初始化完成")
 
 
-## 持有型牌生效：牌库中所有持有型牌的 hold 效果压入栈结算一次
-func _apply_hold_effects(deck: Array) -> void:
+## 持有型牌生效：以"当前生效牌库 = 就绪 + 弃牌（不含销毁）"为准重算
+## - ♠J / ♥J：重算 bonus_damage / bonus_heal 计数器
+## - 其它持有型：先移除所有来源为 hold: 的状态，再重新施加（带来源标记）
+## 战斗开始时调用一次；之后每张牌被销毁时再次调用 → 销毁 buff 牌即令其失效
+func refresh_hold_effects() -> void:
+	if character_stats == null or player_controller == null:
+		return
+	var dm = player_controller.deck_manager
 	var stack: EffectStack = player_controller.get_effect_stack()
-	if stack == null:
+	if dm == null or stack == null:
 		return
 
-	# 扫描牌库设置全局加成（♠J +bonus_damage, ♥J +bonus_heal）
-	if character_stats:
-		character_stats.bonus_damage = 0
-		character_stats.bonus_heal = 0
-		for card in deck:
-			if not (card is CardData):
-				continue
-			var cd = card
-			if cd.id == "spades_j":
-				character_stats.bonus_damage += 1
-			elif cd.id == "hearts_j":
-				character_stats.bonus_heal += 1
-		if character_stats.bonus_damage > 0:
-			Log.d("[BattleController] ♠J 持有效果: bonus_damage +%d" % character_stats.bonus_damage)
-		if character_stats.bonus_heal > 0:
-			Log.d("[BattleController] ♥J 持有效果: bonus_heal +%d" % character_stats.bonus_heal)
+	# 1) 清空旧的持有效果
+	var status_comp: StatusComponent = player_controller.get_node_or_null("StatusComponent")
+	if status_comp != null:
+		status_comp.remove_by_source_prefix(HOLD_SOURCE_PREFIX)
+	character_stats.bonus_damage = 0
+	character_stats.bonus_heal = 0
 
-	var ctx := {
+	# 2) 生效牌库 = 就绪 + 弃牌（销毁的牌不生效）
+	var active_deck: Array = []
+	active_deck.append_array(dm.draw_pile)
+	active_deck.append_array(dm.discard_pile)
+
+	# 3) 重算加成 + 重新施加持有型效果
+	var pushed := 0
+	for card in active_deck:
+		if not (card is CardData):
+			continue
+		var cd: CardData = card
+		match cd.id:
+			"spades_j":
+				character_stats.bonus_damage += 1
+			"hearts_j":
+				character_stats.bonus_heal += 1
+		if cd.special != null and cd.special.has_hold():
+			var ctx := _hold_effect_context(cd, dm, stack)
+			for e in cd.special.hold_sequence.create_effects():
+				stack.push(e, ctx)
+				pushed += 1
+
+	if character_stats.bonus_damage > 0:
+		Log.d("[BattleController] ♠J 持有效果: bonus_damage +%d" % character_stats.bonus_damage)
+	if character_stats.bonus_heal > 0:
+		Log.d("[BattleController] ♥J 持有效果: bonus_heal +%d" % character_stats.bonus_heal)
+
+	if pushed > 0:
+		await stack.resolve_all()
+
+
+func _hold_effect_context(cd: CardData, dm, stack: EffectStack) -> Dictionary:
+	return {
 		"player_controller": player_controller,
-		"deck_manager": player_controller.deck_manager,
+		"deck_manager": dm,
 		"hand_manager": player_controller.hand_manager,
 		"effect_stack": stack,
+		"battle_controller": self,
 		"source": "passive_hold",
 		"source_node": player_controller,
 		"targets": [player_controller],
 		"character_stats": character_stats,
 		# 战斗开始时施加的状态跳过下次衰减，否则会被立刻衰减
-		# （_apply_hold_effects 在 _ready 阶段执行，turn_manager.start_player_turn 紧随其后）
+		# （refresh_hold_effects 在 _ready 阶段执行，turn_manager.start_player_turn 紧随其后）
 		"caster_side": Phase.Side.PLAYER,
 		"decay_delay": 1,
+		# 来源标记：便于整体撤销（销毁 buff 牌时 remove_by_source_prefix）
+		"status_source_id": HOLD_SOURCE_PREFIX + cd.id,
 	}
-	var pushed := 0
-	for card in deck:
-		var cd = card
-		if not (cd is CardData) or cd.special == null or not cd.special.has_hold():
+
+
+## 一张牌被销毁 → 延后刷新持有效果（避免在效果结算栈内重入）
+func _on_card_destroyed(_card) -> void:
+	if is_battle_over or _hold_refresh_pending:
+		return
+	_hold_refresh_pending = true
+	call_deferred("_deferred_refresh_hold_effects")
+
+
+func _deferred_refresh_hold_effects() -> void:
+	_hold_refresh_pending = false
+	await refresh_hold_effects()
+
+
+## 持续性战斗前置状态生效：每次战斗开始时施加 CharacterStats.pre_battle_statuses 中的状态
+## 与 _apply_hold_effects 区别：hold 依赖牌库中的持有型牌，pre_battle_statuses 是跨战斗持久的剧情效果
+func _apply_pre_battle_statuses() -> void:
+	if character_stats == null or character_stats.pre_battle_statuses.is_empty():
+		return
+	var status_comp: StatusComponent = player_controller.get_node_or_null("StatusComponent")
+	if status_comp == null:
+		push_warning("[BattleController] _apply_pre_battle_statuses: 玩家无 StatusComponent")
+		return
+	for entry in character_stats.pre_battle_statuses:
+		var sid: String = entry.get("status_id", "")
+		var stacks: int = int(entry.get("stacks", 1))
+		if sid.is_empty():
 			continue
-		var effects: Array = cd.special.hold_sequence.create_effects()
-		for e in effects:
-			stack.push(e, ctx)
-			pushed += 1
-	if pushed > 0:
-		stack.resolve_all()
+		var status_data: StatusData = _STATUS_REGISTRY.get_entry(sid)
+		if status_data == null:
+			push_warning("[BattleController] _apply_pre_battle_statuses: 未知状态 ID: %s" % sid)
+			continue
+		# decay_delay=1 跳过本次回合衰减（与 _apply_hold_effects 一致）
+		status_comp.apply_status(status_data, stacks, player_controller, Phase.Side.PLAYER, 1)
+		Log.d("[BattleController] 持续状态生效: %s ×%d" % [sid, stacks])
 
 
 func get_enemy_controllers() -> Array[EnemyController]:
@@ -306,6 +393,29 @@ func _on_turn_ended(side) -> void:
 		Events.append_battle_log("玩家回合结束，进入敌方回合", "TURN")
 		turn_manager.start_enemy_turn()
 		_start_enemy_turn_sequence()
+
+
+## 玩家回合开始 → 让所有存活敌人抽牌并规划（把行动计划提前展示给玩家）
+func _on_turn_started(side) -> void:
+	if side != Phase.Side.PLAYER:
+		return
+	if is_battle_over:
+		return
+	await _plan_enemy_turns()
+
+
+## 逐个敌人抽牌 + 规划（按 action_order 串行）
+func _plan_enemy_turns() -> void:
+	var order: Array = battle_config.get_action_order() if battle_config != null else range(_enemy_controllers.size())
+	for idx in order:
+		if is_battle_over:
+			return
+		if idx < 0 or idx >= _enemy_controllers.size():
+			continue
+		var ctrl: EnemyController = _enemy_controllers[idx]
+		if ctrl == null:
+			continue
+		await ctrl.plan_turn()
 
 
 ## 敌方回合行动序列（逐个执行敌人行动，按 BattleConfig.action_order 顺序）
@@ -406,7 +516,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 玩家伤害减少时间条（精英战机制）
 ## 每 10 点伤害推进 3 格时间条
-func _on_damage_dealt(source: String, target: String, _amount: int, final_amount: int) -> void:
+func _on_damage_dealt(source: String, target: String, _amount: int, final_amount: int, _damage_type: String = "physical") -> void:
 	if is_battle_over:
 		return
 	# 只处理对敌人的伤害

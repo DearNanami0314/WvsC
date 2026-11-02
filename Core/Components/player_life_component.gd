@@ -49,7 +49,7 @@ func take_damage(amount: int, source: String) -> void:
 		var e: BaseEffect = DiscardEffectScript.new()
 		e.setup({"amount": 1, "source": "dot:" + source})
 		effect_stack.push(e, ctx)
-	effect_stack.resolve_all()
+	await effect_stack.resolve_all()
 
 	Log.d("[PlayerLifeComponent] 非交互受伤 %d 点（自动弃手牌）, source=%s" % [amount, source])
 

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1holddestroy01"]
+
+[ext_resource type="Script" path="res://tests/test_hold_destroy.gd" id="1_hold"]
+
+[node name="TestHoldDestroy" type="Node"]
+script = ExtResource("1_hold")

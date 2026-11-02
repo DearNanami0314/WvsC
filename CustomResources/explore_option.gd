@@ -34,6 +34,8 @@ extends Resource
 @export var effect: StatEffect = null
 ## 选择后设置的角色标记（简化写法，等同于 StatEffect.set_flags）
 @export var sets_flags: PackedStringArray = PackedStringArray()
+## 选择后执行的塔罗牌堆操控效果（如 insert_card 插入隐藏牌）
+@export var on_select_manipulations: Array[ConfiguredEffect] = []
 
 # -------------------------
 # 流程跳转

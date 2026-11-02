@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="StatusData" format=3]
 
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_745vg"]
 [ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_cf20o"]
 
 [resource]
 script = ExtResource("1_data")
@@ -8,7 +10,6 @@ id = "avalon_protection"
 status_name = "阿瓦隆庇护"
 description = "每层使受到的伤害 -1。"
 max_stacks = 99
-stack_behavior = 1
-flat_damage_reduction = 1
 disposition = 0
 dispellable = false
+flat_damage_reduction = 1

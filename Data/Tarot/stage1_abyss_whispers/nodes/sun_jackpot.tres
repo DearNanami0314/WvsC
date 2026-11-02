@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/narrative_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/UI/background.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="3_eff_script"]
+[ext_resource type="Resource" path="res://Data/Cards/hearts_q.tres" id="4_card"]
+
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("3_eff_script")
+gold_change = 15
+heal_amount = 10
+add_cards = [ExtResource("4_card")]
+
+[resource]
+script = ExtResource("1_script")
+id = "sun_jackpot"
+display_name = "古代圣物"
+narrative_text = "你在祭坛前找到了古代圣物。金色的光芒照耀着整个空间，你能感受到其中蕴含的强大力量。\n\n（获得 15 金币，回复 10 点生命，获得稀有卡牌）"
+speaker = "旁白"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+on_enter_effect = SubResource("Eff_1")

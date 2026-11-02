@@ -1,4 +1,4 @@
-class_name HandCardComponent
+﻿class_name HandCardComponent
 extends Node
 
 # =========================================================
@@ -99,7 +99,7 @@ func absorb_damage_async(source: String, amount: int) -> void:
 		_:
 			return
 
-	_effect_stack.resolve_all()
+	await _effect_stack.resolve_all()
 	_append_log("受伤结算完成: choice=%s, amount=%d" % [choice, amount])
 
 

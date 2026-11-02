@@ -23,11 +23,12 @@ const STATUS_PRELOAD_LIST: Array = [
 # 职责：解析文本指令，通过 BattleController 执行
 # 支持指令（不区分大小写）：
 #   Kill <目标id>                          — 击杀目标
-#   Skill <技能名> [目标id]                — 发动技能
+#   Skill <技能名或id> [目标id]            — 发动技能（单体对敌技能必须给目标id）
 #   Effect <效果名> <参数...> [目标id]      — 施加效果
 #   Status_on <状态名> <目标id> [层数]      — 施加状态
 #   Status_off <状态名> <目标id>            — 解除状态
 #   Status_trigger <状态名> <目标id>        — 结算状态
+#   Victory                                — 直接战斗胜利
 #
 # 目标id：Player/Merlin/Self → 玩家 | Enemy_0/0 → 敌人
 # =========================================================
@@ -62,8 +63,10 @@ static func execute(text: String, context: Node) -> String:
 			return _cmd_status_off(parts, context)
 		"status_trigger":
 			return _cmd_status_trigger(parts, context)
+		"victory":
+			return _cmd_victory(context)
 		_:
-			return "[Cmd] 未知指令: %s（支持: Kill/Skill/Effect/Status_on/Status_off/Status_trigger）" % cmd
+			return "[Cmd] 未知指令: %s（支持: Kill/Skill/Effect/Status_on/Status_off/Status_trigger/Victory）" % cmd
 
 
 # =========================================================
@@ -100,13 +103,18 @@ static func _cmd_skill(parts: PackedStringArray, context: Node) -> String:
 	if player_ctrl == null:
 		return "[Cmd] 无 player_controller"
 
-	var resolver: Node = player_ctrl.get("skill_resolver")
+	var resolver = player_ctrl.get("skill_resolver")
 	if resolver == null:
 		return "[Cmd] 无 skill_resolver"
 
 	var skill: Resource = resolver.call("find_skill_by_name", skill_name)
 	if skill == null:
 		return "[Cmd] 找不到技能: %s" % skill_name
+
+	# 单体对敌技能必须指定目标（命令后接对象 id）
+	var target_type: String = str(skill.call("get_target_type_key"))
+	if target_type == "single_enemy" and parts.size() < 3:
+		return "[Cmd] 用法: Skill %s <目标id>（单体对敌技能必须指定目标，如 Enemy_0）" % skill_name
 
 	# 构建目标上下文
 	var target_context: Dictionary = {}
@@ -122,7 +130,7 @@ static func _cmd_skill(parts: PackedStringArray, context: Node) -> String:
 	if effects.is_empty():
 		return "[Cmd] 技能无效果: %s" % skill_name
 
-	var stack: Node = resolver.get("effect_stack")
+	var stack = resolver.get("effect_stack")
 	var resolve_context: Dictionary = {
 		"source": "cmd_skill",
 		"player_controller": player_ctrl,
@@ -189,7 +197,7 @@ static func _cmd_effect(parts: PackedStringArray, context: Node) -> String:
 	effect.setup(params)
 
 	var player_ctrl: Node = context.get("player_controller")
-	var stack: Node = player_ctrl.get("skill_resolver").get("effect_stack")
+	var stack = player_ctrl.get("skill_resolver").get("effect_stack")
 	var resolve_context: Dictionary = {
 		"source": "cmd_effect",
 		"player_controller": player_ctrl,
@@ -268,6 +276,17 @@ static func _cmd_status_trigger(parts: PackedStringArray, context: Node) -> Stri
 	# 手动触发 turn_start 事件（触发所有 PERIODIC 状态）
 	sc.call("_on_periodic_event", "turn_start")
 	return "[Cmd] 已触发 turn_start 周期事件 → %s" % parts[2]
+
+
+## Victory — 直接战斗胜利
+static func _cmd_victory(context: Node) -> String:
+	var rule = context.get("defeat_rule")
+	if rule == null:
+		return "[Cmd] 无 defeat_rule（不在战斗中？）"
+	if rule.call("is_battle_over"):
+		return "[Cmd] 战斗已结束"
+	rule.call("force_win")
+	return "[Cmd] 已触发战斗胜利"
 
 
 # =========================================================

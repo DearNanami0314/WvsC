@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_k1hni"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_s5pvw"]
+
+[sub_resource type="Resource" id="Resource_k1hni"]
+script = ExtResource("1_k1hni")
+effect_script_path = "res://Core/Effects/enemy_discard_effect.gd"
+params = {
+"amount": 1
+}
+
+[resource]
+script = ExtResource("2_s5pvw")
+id = "silver_flash"
+skill_name = "银光闪耀"
+description = "弃置敌方威势中的第一张牌，然后重新计算行动计划。"
+pattern_type = 3
+target_type = 4
+effects = Array[ExtResource("1_k1hni")]([SubResource("Resource_k1hni")])

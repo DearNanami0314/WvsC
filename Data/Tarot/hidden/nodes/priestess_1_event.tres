@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/narrative_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Scene/note.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="3_eff_script"]
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("3_eff_script")
+set_flags = PackedStringArray("priestess_blessing")
+add_pre_battle_statuses = {"divine_shield": 1}
+[resource]
+script = ExtResource("1_script")
+id = "priestess_1_event"
+display_name = "深夜的启示"
+narrative_text = "你想起来那些村民似乎是被深夜时才被转化，如果有防范似乎会适合一些。\n\n（获得一层闪避祝福 — 每次战斗开始时生效）"
+speaker = "旁白"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+completion_flags = PackedStringArray("priestess_blessing")
+on_enter_effect = SubResource("Eff_1")

@@ -58,11 +58,11 @@ func _ready() -> void:
 	player.setup(hm, dm, life_stack)
 
 	player.take_damage(2, "test")
-	life_stack.resolve_all()  # 触发压栈的 DiscardEffect
+	await life_stack.resolve_all()  # 触发压栈的 DiscardEffect
 	fail += _chk("player hand after 2dmg = 3", hm.get_card_count() == 3)
 
 	player.take_damage(3, "test")
-	life_stack.resolve_all()
+	await life_stack.resolve_all()
 	fail += _chk("player hand after +3dmg = 0", hm.get_card_count() == 0)
 
 	# Player died when hand < damage

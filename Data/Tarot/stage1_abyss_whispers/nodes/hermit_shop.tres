@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ShopNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/shop_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Scene/campfire.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/shop_data.gd" id="3_shop_script"]
+[ext_resource type="Resource" path="res://Data/Cards/hearts_q.tres" id="card_1"]
+[ext_resource type="Resource" path="res://Data/Cards/spades_k.tres" id="card_2"]
+[ext_resource type="Resource" path="res://Data/Cards/clubs_j.tres" id="card_3"]
+[sub_resource type="Resource" id="ShopData_1"]
+script = ExtResource("3_shop_script")
+card_pool = [ExtResource("card_1"), ExtResource("card_2"), ExtResource("card_3")]
+card_prices = Array[int]([10, 12, 8])
+delete_cost = 5
+max_deletes = 2
+[resource]
+script = ExtResource("1_script")
+id = "hermit_shop"
+display_name = "流浪商人"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+shop_data = SubResource("ShopData_1")

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Exploration/TarotDraw/tarot_draw_controller.gd" id="1_ctrl"]
+
+[node name="TarotDrawLayer" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_ctrl")

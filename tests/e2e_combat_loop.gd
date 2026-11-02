@@ -52,7 +52,7 @@ func _ready() -> void:
 
 	var stack := EffectStackScript.new()
 	stack.push(dmg_effect, {"targets": [target], "source": "e2e_test", "source_node": self})
-	stack.resolve_all()
+	await stack.resolve_all()
 
 	failures += _assert("damage_dealt 信号触发", _damage_events.size() == 1)
 	failures += _assert("原始伤害=5", int(_damage_events[0].amount) == 5)
@@ -71,7 +71,7 @@ func _ready() -> void:
 	stack2.push(fx3, {"targets": [target], "source": "e2e_test", "source_node": self})
 	stack2.push(fx2, {"targets": [target], "source": "e2e_test", "source_node": self})
 	stack2.push(fx1, {"targets": [target], "source": "e2e_test", "source_node": self})
-	stack2.resolve_all()
+	await stack2.resolve_all()
 
 	failures += _assert("3次伤害信号", _damage_events.size() == 3)
 	failures += _assert("第一次=2", int(_damage_events[0].amount) == 2)
@@ -91,7 +91,7 @@ func _ready() -> void:
 
 	var stack3 := EffectStackScript.new()
 	stack3.push(heal_eff, {"deck_manager": deck, "player_controller": self})
-	stack3.resolve_all()
+	await stack3.resolve_all()
 
 	failures += _assert("治疗回收2张", deck.draw_pile.size() == 2)
 	failures += _assert("弃牌堆剩1张", deck.discard_pile.size() == 1)
@@ -117,7 +117,7 @@ func _ready() -> void:
 	var stack4 := EffectStackScript.new()
 	stack4.push(strip_eff, {"targets": [target2], "source": "e2e_test"})
 	stack4.push(block_eff, {"targets": [target2], "source": "e2e_test"})
-	stack4.resolve_all()
+	await stack4.resolve_all()
 
 	failures += _assert("护甲=4-2=2", block2.current_block == 2)
 	failures += _assert("block_added信号", _block_events.size() > 0)
@@ -125,7 +125,7 @@ func _ready() -> void:
 	# === 测试5: 边界安全 ===
 	Log.d("--- 测试5: EffectStack 安全边界 ---")
 	var stack5 := EffectStackScript.new()
-	stack5.resolve_all()
+	await stack5.resolve_all()
 	failures += _assert("空栈无异常", true)
 
 	stack5.push(null, {})
@@ -141,7 +141,7 @@ func _ready() -> void:
 		get_tree().quit(0)
 
 
-func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int) -> void:
+func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = "physical") -> void:
 	_damage_events.append({"source": source, "target": target, "amount": amount, "final": final_amount})
 
 

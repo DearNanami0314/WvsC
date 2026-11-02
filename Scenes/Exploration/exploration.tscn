@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/shop_panel.tscn" id="4_sp"]
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/settlement_panel.tscn" id="5_stp"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="6_system_hud"]
+[ext_resource type="PackedScene" path="res://Scenes/Exploration/TarotDraw/tarot_draw_view.tscn" id="11_tdv"]
 
 [node name="ExplorationManager" type="Node2D" unique_id=1608569865]
 script = ExtResource("1_em")
@@ -28,3 +29,5 @@ expand_mode = 1
 [node name="SettlementPanel" parent="." unique_id=70561268 instance=ExtResource("5_stp")]
 
 [node name="SystemHUD" parent="." instance=ExtResource("6_system_hud")]
+
+[node name="TarotDrawLayer" parent="." instance=ExtResource("11_tdv")]

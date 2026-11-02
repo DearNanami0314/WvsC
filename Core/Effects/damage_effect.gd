@@ -13,8 +13,8 @@ const VULNERABLE_MULTIPLIER := 1.5
 
 
 func execute(context: Dictionary) -> void:
-	var amount: int = int(params.get("amount", 0))
-	var targets: Array = context.get("targets", [])
+	var amount: int = _param_int(context, "amount", 0)
+	var targets: Array = _resolve_targets(context)
 	var source := _get_source_label(context)
 	var damage_type := str(params.get("damage_type", "physical"))
 	var ignore_block: bool = bool(params.get("ignore_block", false))

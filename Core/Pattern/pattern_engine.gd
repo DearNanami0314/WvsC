@@ -8,51 +8,40 @@ extends RefCounted
 
 
 func detect(cards: Array) -> PatternTypes.Type:
+	var all := detect_all(cards)
+	return all[0] if not all.is_empty() else PatternTypes.Type.INVALID
+
+
+## 返回这组牌满足的所有牌型（按优先级降序）
+## 5 张时可能同时满足多个（同花顺 = 同花 + 顺子）；其余情况至多一个
+func detect_all(cards: Array) -> Array[int]:
+	var result: Array[int] = []
 	if cards.is_empty():
-		return PatternTypes.Type.INVALID
+		return result
 
 	match cards.size():
 		1:
-			return PatternTypes.Type.SINGLE
+			result.append(PatternTypes.Type.SINGLE)
 		2:
 			if _is_same_rank(cards):
-				return PatternTypes.Type.PAIR
-			return PatternTypes.Type.INVALID
+				result.append(PatternTypes.Type.PAIR)
 		3:
 			if _is_same_rank(cards):
-				return PatternTypes.Type.THREE_OF_A_KIND
-			return PatternTypes.Type.INVALID
+				result.append(PatternTypes.Type.THREE_OF_A_KIND)
 		4:
 			if _is_four_of_a_kind(cards):
-				return PatternTypes.Type.FOUR_OF_A_KIND
-			return PatternTypes.Type.INVALID
+				result.append(PatternTypes.Type.FOUR_OF_A_KIND)
 		5:
-			return _detect_five_cards(cards)
+			# 葫芦 > 同花 > 顺子（葫芦与同花不会共存：同花必然点数全不同）
+			if _is_full_house(cards):
+				result.append(PatternTypes.Type.FULL_HOUSE)
+			if _is_flush(cards):
+				result.append(PatternTypes.Type.FLUSH)
+			if _is_straight(cards):
+				result.append(PatternTypes.Type.STRAIGHT)
 		_:
-			return PatternTypes.Type.INVALID
-
-
-func _detect_five_cards(cards: Array) -> PatternTypes.Type:
-	# 按优先级识别：葫芦 > 同花 > 顺子
-	var is_fh := _is_full_house(cards)
-	var is_fl := _is_flush(cards)
-	var is_st := _is_straight(cards)
-	var suits: Array = []
-	for c in cards:
-		var card := c as CardData
-		if card:
-			suits.append(card.suit)
-	Log.d("[DBG-PatternEngine] 5张牌检测: full_house=%s flush=%s straight=%s suits=%s" % [is_fh, is_fl, is_st, str(suits)])
-	if is_fh:
-		return PatternTypes.Type.FULL_HOUSE
-
-	if is_fl:
-		return PatternTypes.Type.FLUSH
-
-	if is_st:
-		return PatternTypes.Type.STRAIGHT
-
-	return PatternTypes.Type.INVALID
+			pass
+	return result
 
 
 func _is_same_rank(cards: Array) -> bool:

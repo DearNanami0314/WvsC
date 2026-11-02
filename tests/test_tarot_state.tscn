@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1tarot000001"]
+
+[ext_resource type="Script" path="res://tests/test_tarot_state.gd" id="1_tarot"]
+
+[node name="TestTarotState" type="Node"]
+script = ExtResource("1_tarot")

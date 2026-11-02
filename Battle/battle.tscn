@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="8_system_hud"]
 [ext_resource type="PackedScene" uid="uid://drogstguabolo" path="res://Scenes/UI/log.tscn" id="9_log"]
 [ext_resource type="PackedScene" uid="uid://cogorou454qr6" path="res://Battle/player_character.tscn" id="10_pc"]
-[ext_resource type="PackedScene" path="res://Scenes/Battle/global_time_bar_ui.tscn" id="11_gtimebar"]
+[ext_resource type="PackedScene" uid="uid://b57kuve5m8uge" path="res://Scenes/Battle/global_time_bar_ui.tscn" id="11_gtimebar"]
 
 [node name="Battle" type="Node2D" unique_id=854905099]
 script = ExtResource("1_battle")
@@ -27,7 +27,7 @@ position = Vector2(300, 400)
 
 [node name="EnemyContainer" type="Node2D" parent="BattlefieldLayer" unique_id=482939111]
 
-[node name="GlobalTimeBarUI" parent="." instance=ExtResource("11_gtimebar")]
+[node name="GlobalTimeBarUI" parent="." unique_id=2024968396 instance=ExtResource("11_gtimebar")]
 
 [node name="PlayerHUD" parent="." unique_id=1075620541 instance=ExtResource("6_player_hud")]
 

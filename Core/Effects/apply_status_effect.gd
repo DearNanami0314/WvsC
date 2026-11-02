@@ -12,13 +12,13 @@ extends "res://Core/Effects/effect_base.gd"
 
 func execute(context: Dictionary) -> void:
 	var status_data: StatusData = params.get("status_data") as StatusData
-	var stacks: int = int(params.get("stacks", 1))
+	var stacks: int = _param_int(context, "stacks", 1)
 
 	if status_data == null:
 		_append_log("施加状态跳过：status_data 为空")
 		return
 
-	var targets: Array = context.get("targets", [])
+	var targets: Array = _resolve_targets(context)
 	if targets.is_empty():
 		_append_log("施加状态跳过：无目标")
 		return
@@ -27,6 +27,8 @@ func execute(context: Dictionary) -> void:
 	var caster_side: int = int(context.get("caster_side", -1))
 	# 从 context 读衰减延迟（默认 0 = 不延迟；战斗开始时 hold_sequence 等场景传 1）
 	var decay_delay: int = int(context.get("decay_delay", 0))
+	# 来源标识（如 "hold:clubs_j"）：同 id 不同来源的状态各自独立，便于按来源整体移除
+	var source_id: String = str(context.get("status_source_id", ""))
 
 	var applied := 0
 	for target in targets:
@@ -48,7 +50,11 @@ func execute(context: Dictionary) -> void:
 			_append_log("施加状态跳过：目标无 StatusComponent")
 			continue
 
-		comp.apply_status(status_data, stacks, null, caster_side, decay_delay)
+		comp.apply_status(
+			status_data, stacks, null, caster_side, decay_delay, source_id,
+			bool(params.get("force_stack", false)),
+			bool(params.get("ignore_max_stacks", false))
+		)
 		applied += 1
 
 	_append_log("施加状态效果：%s x%d → %d 目标" % [status_data.status_name, stacks, applied])

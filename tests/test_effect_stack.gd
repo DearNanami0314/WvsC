@@ -44,7 +44,7 @@ func _init() -> void:
 	# 模拟 SkillResolver 的逆序压入：effects=[A,B,C] → push C, B, A
 	for i in range(effects.size() - 1, -1, -1):
 		stack1.push(effects[i], {})
-	stack1.resolve_all()
+	await stack1.resolve_all()
 	failures += _assert_eq("基本LIFO顺序", str(exec_log), str(["A", "B", "C"]))
 
 	# --- 测试2：执行中动态压入连锁 ---
@@ -67,14 +67,14 @@ func _init() -> void:
 
 	for i in range(effects2.size() - 1, -1, -1):
 		stack2.push(effects2[i], {})
-	stack2.resolve_all()
+	await stack2.resolve_all()
 	# 顺序：弹A→执行A→压D→弹D→执行D→弹B→弹C
 	failures += _assert_eq("连锁LIFO顺序", str(exec_log2), str(["A", "D", "B", "C"]))
 
 	# --- 测试3：空栈 ---
 	var stack3 = EffectStackScript.new()
 	failures += _assert_eq("空栈 is_empty", str(stack3.is_empty()), str(true))
-	stack3.resolve_all()
+	await stack3.resolve_all()
 	failures += _assert_eq("空栈 resolve 后仍空", str(stack3.is_empty()), str(true))
 
 	# --- 测试4：push null 被忽略 ---

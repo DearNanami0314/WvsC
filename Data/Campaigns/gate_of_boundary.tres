@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CampaignData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/campaign_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Data/merlin.tres" id="2_char"]
+
+[resource]
+script = ExtResource("1_script")
+campaign_id = "gate_of_boundary"
+display_name = "界之门"
+description = "一名流浪的魔术师追寻异象来到被遗忘的时空。远方村落正被「疯狂」侵蚀，古神之门在地底深处等待开启…"
+stages = Array[Dictionary]([{
+"deck_path": "res://Data/Tarot/stage1_abyss_whispers/deck.tres",
+"description": "荒芜村庄调查 — 22张大阿尔卡那",
+"display_name": "深渊低语",
+"stage_id": "stage1_abyss"
+}])
+character_data = ExtResource("2_char")

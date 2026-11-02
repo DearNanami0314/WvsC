@@ -1,0 +1,5 @@
+﻿battle_id,battle_type,display_name,description,enemies,action_order,layout_mode,custom_positions,background_texture,can_flee,special_rules,gold_reward_min,gold_reward_max,drops_relic,card_reward_pool,required_flags,victory_flags,pre_battle_dialogue_id,post_battle_dialogue_id
+boss_tentacle,Boss,千面之魔的试炼,千面之魔的触须从虚空中伸出，它拥有腐蚀和二阶段形态。在时间条满之前击败它！,boss_tentacle,,Auto,,,FALSE,,30,50,TRUE,,,,,
+elite_priest_battle,Elite,狂信者祭司,狂信者祭司正在进行亵渎咏唱，在时间条满之前击败她！,fanatic_priest,,Auto,,,FALSE,,15,15,FALSE,,,,,
+villager_battle,Normal,被侵蚀的村民,两个被侵蚀的村民挡住了去路。这是教学战斗。,villager|villager,,Auto,,,TRUE,,5,5,FALSE,,,,,
+villager_deepone_battle,Normal,伏击,一个村民和一个深潜者仆从伏击了你。深潜者会施加腐蚀。,villager|deep_one,,Auto,,,TRUE,,8,8,FALSE,,,,,

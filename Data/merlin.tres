@@ -1,22 +1,75 @@
 [gd_resource type="Resource" script_class="CharacterData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/character_data.gd" id="1_char"]
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_xqmnu"]
 [ext_resource type="Resource" path="res://Data/Cards/joker_big.tres" id="2_big"]
 [ext_resource type="Resource" path="res://Data/Cards/joker_small.tres" id="3_small"]
 [ext_resource type="Resource" path="res://Data/Skills/merlin_pair_heal.tres" id="4_pair"]
+[ext_resource type="Script" path="res://CustomResources/character_skill_slot.gd" id="5_kt36m"]
 [ext_resource type="Resource" path="res://Data/Skills/merlin_straight_dmg.tres" id="5_straight"]
 [ext_resource type="Resource" path="res://Data/Skills/merlin_flush_shield.tres" id="6_flush"]
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="7_skill"]
+[ext_resource type="Resource" path="res://Data/Skills/three_great_bash.tres" id="9_3kprh"]
+[ext_resource type="Resource" path="res://Data/Skills/full_house_iron_assault.tres" id="10_pcof3"]
+[ext_resource type="Resource" path="res://Data/Skills/four_kind_ruin_fist.tres" id="11_sntn2"]
+[ext_resource type="Resource" path="res://Data/Skills/single_spade.tres" id="12_gpp4v"]
+[ext_resource type="Resource" path="res://Data/Skills/single_heart.tres" id="13_hhhl7"]
+[ext_resource type="Resource" path="res://Data/Skills/single_club.tres" id="14_xpgm1"]
+[ext_resource type="Resource" path="res://Data/Skills/single_diamond.tres" id="15_dfg4p"]
+
+[sub_resource type="Resource" id="Resource_tpv6s"]
+script = ExtResource("5_kt36m")
+slot = "PAIR"
+skill = ExtResource("4_pair")
+
+[sub_resource type="Resource" id="Resource_8vspi"]
+script = ExtResource("5_kt36m")
+slot = "STRAIGHT"
+skill = ExtResource("5_straight")
+
+[sub_resource type="Resource" id="Resource_77o4y"]
+script = ExtResource("5_kt36m")
+slot = "FLUSH"
+skill = ExtResource("6_flush")
+
+[sub_resource type="Resource" id="Resource_3fuvr"]
+script = ExtResource("5_kt36m")
+slot = "THREE_OF_A_KIND"
+skill = ExtResource("9_3kprh")
+
+[sub_resource type="Resource" id="Resource_1r6h3"]
+script = ExtResource("5_kt36m")
+slot = "FULL_HOUSE"
+skill = ExtResource("10_pcof3")
+
+[sub_resource type="Resource" id="Resource_phfrj"]
+script = ExtResource("5_kt36m")
+slot = "FOUR_OF_A_KIND"
+skill = ExtResource("11_sntn2")
+
+[sub_resource type="Resource" id="Resource_xbi4a"]
+script = ExtResource("5_kt36m")
+slot = "SPADE"
+skill = ExtResource("12_gpp4v")
+
+[sub_resource type="Resource" id="Resource_essfp"]
+script = ExtResource("5_kt36m")
+slot = "HEART"
+skill = ExtResource("13_hhhl7")
+
+[sub_resource type="Resource" id="Resource_fmq11"]
+script = ExtResource("5_kt36m")
+slot = "CLUB"
+skill = ExtResource("14_xpgm1")
+
+[sub_resource type="Resource" id="Resource_etk65"]
+script = ExtResource("5_kt36m")
+slot = "DIAMOND"
+skill = ExtResource("15_dfg4p")
 
 [resource]
 script = ExtResource("1_char")
 id = "merlin"
 display_name = "梅林"
-base_hp = 60
 big_joker = ExtResource("2_big")
 little_joker = ExtResource("3_small")
-exclusive_skills = Array[ExtResource("7_skill")]([ExtResource("4_pair"), ExtResource("5_straight"), ExtResource("6_flush")])
-base_cards_per_turn = 5
-base_max_hand_size = 8
-initial_hand_size = 5
-base_gold = 0
+skill_slots = Array[ExtResource("5_kt36m")]([SubResource("Resource_tpv6s"), SubResource("Resource_8vspi"), SubResource("Resource_77o4y"), SubResource("Resource_3fuvr"), SubResource("Resource_1r6h3"), SubResource("Resource_phfrj"), SubResource("Resource_xbi4a"), SubResource("Resource_essfp"), SubResource("Resource_fmq11"), SubResource("Resource_etk65")])

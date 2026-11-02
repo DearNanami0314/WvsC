@@ -26,19 +26,24 @@ func _ready() -> void:
 
 	var resolver = SkillResolverScript.new()
 
+	# 创建 stub enemy Node 作为技能目标 (v2 修复: 之前传字符串 "player" 导致 DamageEffect 跳过)
+	var stub_enemy := Node.new()
+	stub_enemy.name = "StubEnemy"
+	add_child(stub_enemy)
+
 	# --- 测试1：单张技能 → 1点伤害 → damage_dealt 信号 ---
 	_damage_events.clear()
-	var single := resolver.resolve_played_cards(
+	var single := await resolver.resolve_played_cards(
 		[_make_card(7, CardDataScript.Suit.SPADE)],
 		PatternTypesScript.Type.SINGLE,
-		{"enemy_target": "player"}
+		{"enemy_target": stub_enemy}
 	)
 	failures += _assert("单张伤害=1", int(single[0].get("damage", -1)) == 1)
 	failures += _assert("单张触发damage_dealt信号", _damage_events.size() == 1)
 
 	# --- 测试2：葫芦技能 → 单伤害效果 12 点 ---
 	_damage_events.clear()
-	var full_house := resolver.resolve_played_cards(
+	var full_house := await resolver.resolve_played_cards(
 		[
 			_make_card(7, CardDataScript.Suit.SPADE),
 			_make_card(7, CardDataScript.Suit.HEART),
@@ -47,7 +52,7 @@ func _ready() -> void:
 			_make_card(4, CardDataScript.Suit.SPADE),
 		],
 		PatternTypesScript.Type.FULL_HOUSE,
-		{"enemy_target": "player"}
+		{"enemy_target": stub_enemy}
 	)
 	failures += _assert("葫芦效果数=1", full_house[0].get("effects", []).size() == 1)
 	failures += _assert("葫芦伤害=12", int(full_house[0].get("damage", -1)) == 12)
@@ -75,7 +80,7 @@ func _ready() -> void:
 		get_tree().quit(0)
 
 
-func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int) -> void:
+func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = "physical") -> void:
 	_damage_events.append({"source": source, "target": target, "amount": amount, "final": final_amount})
 
 

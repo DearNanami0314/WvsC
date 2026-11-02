@@ -58,6 +58,8 @@ func _ready() -> void:
 ## 注入角色运行时状态（由 BattleController 在战斗开始前调用）
 func set_character_stats(stats: CharacterStats) -> void:
 	character_stats = stats
+	if stats != null:
+		skill_resolver.configure(stats.skill_slots)
 
 
 ## 获取每回合抽牌数（优先读 CharacterStats，fallback 用默认值）
@@ -72,6 +74,18 @@ func get_max_hand_size() -> int:
 	if character_stats:
 		return character_stats.get_max_hand_size()
 	return max_hand_size
+
+
+## 角色弃牌保留数（回合结束弃牌时允许额外保留的牌数）
+func get_discard_retain() -> int:
+	if character_stats:
+		return character_stats.get_discard_retain()
+	return 0
+
+
+## 弃牌阶段的基础上限 = 基础上限 + 角色弃牌保留数
+func get_hand_limit_with_retain() -> int:
+	return get_max_hand_size() + get_discard_retain()
 
 
 # 初始化玩家牌组（战斗开始时调用）
@@ -123,7 +137,11 @@ func _on_phase_changed(phase) -> void:
 		return
 
 	if phase == Phase.PlayerPhase.DISCARD:
-		var mhs := get_max_hand_size()
+		# 基础上限 + 角色弃牌保留数（discard_retain）
+		var mhs := get_hand_limit_with_retain()
+		var retain := get_discard_retain()
+		if retain > 0:
+			Events.append_battle_log("角色特性：弃牌保留 +%d → 上限 %d" % [retain, mhs], "HAND")
 		var psc := get_node_or_null("StatusComponent")
 		if psc and psc.has_method("get_status_stacks"):
 			# 压力状态：每层手牌上限-1
@@ -200,14 +218,21 @@ func _cleanse_all_corruption() -> void:
 
 # 抽 N 张牌（MVP阶段同步抽牌，避免与自动阶段推进冲突）
 func draw_cards(amount: int) -> void:
+	var drawn := 0
 	for i in range(amount):
 		var card = deck_manager.draw_card()
 		if card == null:
-			Log.d("[PlayerController] 抽牌中断：无牌可抽")
-			Events.append_battle_log("抽牌中断：无牌可抽", "HAND")
+			if drawn > 0:
+				Events.cards_drawn.emit(drawn)
+			Log.d("[PlayerController] 牌库中断，无牌可抽")
+			Events.append_battle_log("牌库中断，无牌可抽", "HAND")
 			return
 
 		hand_manager.add_card(card)
+		drawn += 1
+
+	if drawn > 0:
+		Events.cards_drawn.emit(drawn)
 
 	Log.d("[PlayerController] 抽牌阶段完成，当前手牌: %d" % hand_manager.get_card_count())
 	Events.append_battle_log("抽牌完成：当前手牌=%d" % hand_manager.get_card_count(), "HAND")
@@ -300,7 +325,10 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		Events.append_battle_log("⚠ 腐蚀牌参与牌型，效果减半！", "SKILL")
 		Log.d("[PlayerController] 腐蚀牌参与牌型，效果将减半")
 
-	var pattern_type: int = pattern_engine.detect(cards)
+	# 支持"多牌型候选"：UI 可指定本次使用的牌型（如同花顺选顺子）；默认取最高优先级
+	var pattern_type: int = int(target_context.get("pattern_type", -1))
+	if pattern_type <= 0:
+		pattern_type = pattern_engine.detect(cards)
 	if pattern_type == PatternTypes.Type.INVALID:
 		Log.d("[PlayerController] 非法牌型，无法打出")
 		return false
@@ -348,7 +376,7 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 				return true
 			# use_special=false → 继续走通用单张技能
 
-	skill_resolver.resolve_played_cards(cards, pattern_type, resolve_context)
+	await skill_resolver.resolve_played_cards(cards, pattern_type, resolve_context)
 
 	for c in cards:
 		play_card(c)
@@ -367,7 +395,7 @@ func _execute_active_skill(card: CardData, resolve_context: Dictionary) -> void:
 	ctx["source_node"] = self
 	for i in range(effects.size() - 1, -1, -1):
 		stack.push(effects[i], ctx)
-	stack.resolve_all()
+	await stack.resolve_all()
 
 
 func _resolve_active_targets(_card: CardData, context: Dictionary) -> Array:
@@ -391,10 +419,25 @@ func _on_discard_cards_requested(cards: Array) -> void:
 			deck_manager.discard_card(c, "discard_phase")
 
 	var hand_count := hand_manager.get_card_count()
-	Log.d("[PlayerController] 弃牌后手牌=%d, 上限=%d" % [hand_count, get_max_hand_size()])
-	if hand_count <= get_max_hand_size():
+	# 重新计算当前上限（pressure 衰减、♦J 持效等都可能变化）
+	var current_mhs := get_hand_limit_with_retain()
+	var psc := get_node_or_null("StatusComponent")
+	if psc and psc.has_method("get_status_stacks"):
+		var pressure_stacks: int = psc.get_status_stacks("pressure")
+		if pressure_stacks > 0:
+			current_mhs = maxi(current_mhs - pressure_stacks, 0)
+	if _has_card_in_deck("diamonds_j"):
+		current_mhs += 1
+	Log.d("[PlayerController] 弃牌后手牌=%d, 当前上限=%d" % [hand_count, current_mhs])
+
+	if hand_count <= current_mhs:
 		Log.d("[PlayerController] 弃牌完成，自动结束回合")
 		Events.phase_advance_requested.emit()
+	else:
+		# 还需要继续弃牌 → 重新发射 discard_limit_set 同步更新 HandUI 的 _discard_limit
+		var remaining := hand_count - current_mhs
+		Log.d("[PlayerController] 仍需弃牌 %d 张，更新 discard_limit" % remaining)
+		Events.discard_limit_set.emit(remaining)
 
 
 ## 理牌请求：按 rank 降序 + 花色(♠♥♣♦) 排序

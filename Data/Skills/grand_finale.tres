@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_tel41"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="2_5f2id"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="3_eggdp"]
+
+[sub_resource type="Resource" id="Resource_tel41"]
+script = ExtResource("1_tel41")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 4
+}
+
+[sub_resource type="Resource" id="Resource_5f2id"]
+script = ExtResource("1_tel41")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 4,
+"target": "self"
+}
+
+[sub_resource type="Resource" id="Resource_eggdp"]
+script = ExtResource("1_tel41")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 4,
+"status_data": ExtResource("2_5f2id"),
+"target": "all_enemies"
+}
+
+[sub_resource type="Resource" id="Resource_l23um"]
+script = ExtResource("1_tel41")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 4,
+"target": "all_enemies"
+}
+
+[sub_resource type="Resource" id="Resource_qj7fe"]
+script = ExtResource("1_tel41")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "q.played_suit(\"spade\") >= 1 and q.played_suit(\"heart\") >= 1 and q.played_suit(\"club\") >= 1 and q.played_suit(\"diamond\") >= 1",
+"if_true_effects": [SubResource("Resource_tel41"), SubResource("Resource_5f2id"), SubResource("Resource_eggdp"), SubResource("Resource_l23um")]
+}
+
+[resource]
+script = ExtResource("3_eggdp")
+id = "grand_finale"
+skill_name = "魔力迸发"
+description = "本回合四种花色都打出过时：回复 4、获得 4 护甲、全体敌人 +4 易伤并受到 4 点伤害。"
+pattern_type = 6
+target_type = 4
+effects = Array[ExtResource("1_tel41")]([SubResource("Resource_qj7fe")])

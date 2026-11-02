@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1enemyplan0002"]
+
+[ext_resource type="Script" path="res://tests/test_enemy_plan_timing.gd" id="1_plan"]
+
+[node name="TestEnemyPlanTiming" type="Node"]
+script = ExtResource("1_plan")

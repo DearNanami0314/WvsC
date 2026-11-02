@@ -1,0 +1,15 @@
+﻿card_id,order,trigger_timing,active_choice_title,active_label,normal_label
+clubs_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+clubs_k,1,After Pattern,选择效果,猎刃印记 (3层易伤),作为普通牌
+clubs_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+diamonds_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+diamonds_k,1,After Pattern,选择效果,预知显现 (检览5张),作为普通牌
+diamonds_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+hearts_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+hearts_k,1,After Pattern,选择效果,魔力爆发 (抽3张+3层虚损),作为普通牌
+hearts_q,1,Before Pattern,选择技能,使用特殊技能,使用普通技能
+joker_big,1,After Pattern,预言之力,预言之力 (抽3张牌),作为普通牌
+joker_small,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+spades_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+spades_k,1,After Pattern,选择效果,蛇毒 (5层中毒),作为普通牌
+spades_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能

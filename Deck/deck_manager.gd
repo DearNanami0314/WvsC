@@ -93,6 +93,7 @@ func destroy_card(card) -> void:
 	_update_deck_count()
 	Log.d("[DeckManager] 销毁1张：销毁区=%d" % destroyed_pile.size())
 	Events.append_battle_log("销毁1张牌（永久损失）：销毁区=%d" % destroyed_pile.size(), "HAND")
+	Events.card_destroyed.emit(card)
 
 
 ## 从弃牌堆中销毁指定数量的牌
@@ -102,6 +103,7 @@ func destroy_cards_from_discard(count: int) -> int:
 	for _i in range(actual):
 		var card = discard_pile.pop_back()
 		destroyed_pile.append(card)
+		Events.card_destroyed.emit(card)
 	_update_deck_count()
 	if actual > 0:
 		Log.d("[DeckManager] 销毁%d张：弃牌堆=%d, 销毁区=%d" % [actual, discard_pile.size(), destroyed_pile.size()])

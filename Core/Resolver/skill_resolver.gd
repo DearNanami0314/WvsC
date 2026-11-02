@@ -5,39 +5,40 @@ const PhaseScript := preload("res://Core/Turn/phase.gd")
 const PATTERN_TYPES_SCRIPT := preload("res://Core/Pattern/pattern_types.gd")
 const EFFECT_STACK_SCRIPT := preload("res://Core/Resolver/effect_stack.gd")
 const SKILL_SCRIPT := preload("res://CustomResources/skill_data.gd")
-const SKILL_SINGLE_SPADE := preload("res://Data/Skills/single_spade.tres")
-const SKILL_SINGLE_HEART := preload("res://Data/Skills/single_heart.tres")
-const SKILL_SINGLE_CLUB := preload("res://Data/Skills/single_club.tres")
-const SKILL_SINGLE_DIAMOND := preload("res://Data/Skills/single_diamond.tres")
-const SKILL_PAIR_SCRIPT := preload("res://Data/Skills/merlin_pair_heal.tres")
-const SKILL_THREE_SCRIPT := preload("res://Data/Skills/three_great_bash.tres")
-const SKILL_STRAIGHT_SCRIPT := preload("res://Data/Skills/merlin_straight_dmg.tres")
-const SKILL_FLUSH_SCRIPT := preload("res://Data/Skills/merlin_flush_shield.tres")
-const SKILL_FULL_HOUSE_SCRIPT := preload("res://Data/Skills/full_house_iron_assault.tres")
-const SKILL_FOUR_KIND_SCRIPT := preload("res://Data/Skills/four_kind_ruin_fist.tres")
 
 
 # =========================================================
 # 技能结算器 (Demo 0.6)
 # 职责：按"牌型 → Skill.create_effects() → EffectStack LIFO"链路结算
+# 技能表来自角色（CharacterData.skill_slots），不再有全局默认表
+#   → 新角色只需在自己的 skill_slots 里填槽位→技能
 # =========================================================
 
 var effect_stack: EffectStack = EFFECT_STACK_SCRIPT.new()
-var _skill_database: Dictionary = {
-	PATTERN_TYPES_SCRIPT.Type.PAIR: SKILL_PAIR_SCRIPT,
-	PATTERN_TYPES_SCRIPT.Type.THREE_OF_A_KIND: SKILL_THREE_SCRIPT,
-	PATTERN_TYPES_SCRIPT.Type.STRAIGHT: SKILL_STRAIGHT_SCRIPT,
-	PATTERN_TYPES_SCRIPT.Type.FLUSH: SKILL_FLUSH_SCRIPT,
-	PATTERN_TYPES_SCRIPT.Type.FULL_HOUSE: SKILL_FULL_HOUSE_SCRIPT,
-	PATTERN_TYPES_SCRIPT.Type.FOUR_OF_A_KIND: SKILL_FOUR_KIND_SCRIPT,
-}
+var _skill_database: Dictionary = {}
+var _single_skills: Dictionary = {}
 
-var _single_skills: Dictionary = {
-	CardData.Suit.SPADE: SKILL_SINGLE_SPADE,
-	CardData.Suit.HEART: SKILL_SINGLE_HEART,
-	CardData.Suit.CLUB: SKILL_SINGLE_CLUB,
-	CardData.Suit.DIAMOND: SKILL_SINGLE_DIAMOND,
-}
+
+func _init() -> void:
+	pass
+
+
+## 由角色的"槽位 → 技能"表构建牌型/花色技能表
+## slots: { "PAIR": Skill, "SPADE": Skill, ... }，槽位名为枚举名
+func configure(slots: Dictionary) -> void:
+	_skill_database.clear()
+	_single_skills.clear()
+	for slot_name in slots:
+		var s = slots[slot_name]
+		if s == null:
+			continue
+		if PATTERN_TYPES_SCRIPT.Type.has(slot_name):
+			_skill_database[int(PATTERN_TYPES_SCRIPT.Type[slot_name])] = s
+		elif CardData.Suit.has(slot_name):
+			_single_skills[int(CardData.Suit[slot_name])] = s
+		else:
+			Log.d("[SkillResolver] 忽略未知槽位: %s" % slot_name)
+	Log.d("[SkillResolver] 技能表: 牌型=%d, 单张=%d" % [_skill_database.size(), _single_skills.size()])
 
 
 # 批量结算已打出的牌
@@ -68,6 +69,9 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 	# 技能由玩家打出 → 释放者侧别固定为 PLAYER
 	# （未来敌方技能系统接入时，敌方 SkillResolver 传 ENEMY）
 	effect_context["caster_side"] = PhaseScript.Side.PLAYER
+	# 注入当前技能链的 EffectStack（与敌人/持有/受伤路径一致），
+	# 供控制流效果等按需压入子效果
+	effect_context["effect_stack"] = effect_stack
 
 	# 数据驱动：Skill → create_effects() → 逆序压入 EffectStack
 	var effects: Array[BaseEffect] = []
@@ -93,7 +97,12 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 		effect_stack.push(before_effects[i], effect_context)
 
 	# LIFO 结算：支持结算中动态压入连锁效果
-	effect_stack.resolve_all()
+	await effect_stack.resolve_all()
+
+	# 结构化记录（供"回响"等效果回溯技能与原始目标）
+	var battle_log = BattleQuery.battle_log_of(effect_context)
+	if battle_log != null:
+		battle_log.record_skill(skill, pattern_type, skill_name, total_damage, cards, targets)
 
 	# 构建结果快照
 	var effect_results: Array = []
@@ -161,6 +170,10 @@ func find_skill_by_name(skill_name: String) -> Skill:
 	# 搜索单张花色技能
 	for skill in _single_skills.values():
 		if skill and (skill.skill_name == skill_name or skill.id == skill_name):
+			return skill
+	# 兜底：全量技能注册表（可施放未占默认槽位的技能，如 淘汰之刃）
+	for skill in SkillLibrary.all():
+		if skill is Skill and (skill.skill_name == skill_name or skill.id == skill_name):
 			return skill
 	return null
 

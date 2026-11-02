@@ -25,6 +25,7 @@ enum State {
 	IN_BATTLE,
 	IN_SHOP,
 	COMPLETE,
+	AWAITING_TAROT_REVEAL,   # v2 新增: 等玩家翻牌
 }
 
 # -------------------------
@@ -35,6 +36,7 @@ enum State {
 @onready var shop_panel: ShopPanel = $ShopPanel
 @onready var settlement_panel: SettlementPanel = $SettlementPanel
 @onready var background_rect: TextureRect = $BackgroundLayer/Background
+@onready var tarot_draw_layer: TarotDrawController = $TarotDrawLayer
 
 # -------------------------
 # 运行时变量
@@ -54,13 +56,17 @@ func _ready() -> void:
 	Events.event_choice_selected.connect(_on_choice_selected)
 	Events.shop_closed.connect(_on_shop_closed)
 	Events.run_completed.connect(_on_run_completed)
+	# v3 (Demo 1.4): 抽牌视图 —— 节点牌选中后进入节点
+	Events.tarot_node_selected.connect(_on_tarot_node_selected)
 
 	# 检查是否有活跃的周目
 	if RunManager.run_state == null:
 		Log.d("[ExplorationManager] 无活跃周目，等待 RunManager.start_new_run()")
 		return
 
-	Log.d("[ExplorationManager] run_state 存在: current_node_id=%s" % RunManager.run_state.current_node_id)
+	Log.d("[ExplorationManager] run_state 存在: phase=%d current_node_id=%s" % [
+		RunManager.run_state.run_phase, RunManager.run_state.current_node_id
+	])
 	Log.d("[ExplorationManager] _last_battle_result=%s" % RunManager.get_last_battle_result())
 
 	# 检查是否从战斗返回
@@ -73,9 +79,51 @@ func _ready() -> void:
 		RunManager.clear_pending_battle()
 		Log.d("[ExplorationManager] pending battle 已清除")
 	else:
-		# 新周目开始，进入起始节点
-		Log.d("[ExplorationManager] 非战斗返回路径 → _enter_current_node")
-		_enter_current_node()
+		# v2: 基于 run_phase 决定入口
+		_enter_current_phase()
+
+
+# =========================================================
+# v2: 基于 run_phase 决定何时翻牌或进入节点
+# =========================================================
+
+func _enter_current_phase() -> void:
+	if RunManager.run_state == null:
+		return
+	match RunManager.run_state.run_phase:
+		RunState.RunPhase.AWAITING_TAROT_REVEAL:
+			# Demo 1.4: 抽牌视图接管
+			var ts = RunManager.run_state.tarot_state
+			if ts != null and not ts.has_choices_available() and ts.get_choices().is_empty():
+				# 无牌可抽 → 关结束
+				Log.d("[ExplorationManager] 无可抽牌 → $stage_end")
+				RunManager.run_state.advance_to("$stage_end")
+				_enter_current_phase()
+				return
+			state = State.AWAITING_TAROT_REVEAL
+			Log.d("[ExplorationManager] 显示抽牌视图, 等待玩家抽牌 (state=AWAITING_TAROT_REVEAL)")
+			if tarot_draw_layer != null:
+				tarot_draw_layer.enter_idle()
+		RunState.RunPhase.IN_NODE:
+			if tarot_draw_layer != null:
+				tarot_draw_layer.hide_view()
+			_enter_current_node()
+		RunState.RunPhase.COMPLETE:
+			Events.run_completed.emit()
+		RunState.RunPhase.STAGE_TRANSITION:
+			_enter_current_phase()   # 瞬间态, 不应停留
+
+
+## v3 (Demo 1.4): 抽牌视图选中节点牌 → 隐藏视图并进入对应节点
+func _on_tarot_node_selected(card_id: String, entry_node_id: String) -> void:
+	Log.d("[ExplorationManager] 节点牌选中: %s → %s" % [card_id, entry_node_id])
+	if tarot_draw_layer != null:
+		tarot_draw_layer.hide_view()
+	if entry_node_id.is_empty():
+		push_warning("[ExplorationManager] entry_node_id 为空: %s" % card_id)
+		return
+	RunManager.run_state.advance_to(entry_node_id)
+	_enter_current_node()
 
 
 # =========================================================
@@ -89,15 +137,21 @@ func _enter_current_node() -> void:
 		return
 
 	if not RunManager.run_state.has_current_node():
-		Log.d("[ExplorationManager] current_node_id 为空 → 周目结束 → run_completed.emit")
-		# current_node_id 为空 = 周目结束
-		Events.run_completed.emit()
+		Log.d("[ExplorationManager] has_current_node=false → 检查 run_phase")
+		if RunManager.run_state.is_complete():
+			Log.d("[ExplorationManager] run_phase=COMPLETE → run_completed.emit")
+			Events.run_completed.emit()
+			return
+		# 否则可能是 AWAITING_TAROT_REVEAL → 走 phase 路径
+		_enter_current_phase()
 		return
 
 	current_node = RunManager.run_state.get_current_node()
 	if current_node == null:
 		push_error("[ExplorationManager] 未找到节点: %s" % RunManager.run_state.current_node_id)
 		Log.d("[ExplorationManager] 未找到节点 → run_completed.emit")
+		Events.run_completed.emit()
+		return
 		Events.run_completed.emit()
 		return
 
@@ -200,6 +254,11 @@ func _on_choice_selected(index: int) -> void:
 	for flag in option.sets_flags:
 		RunManager.character_stats.add_flag(flag)
 
+	# 执行塔罗牌堆操控效果（如 insert_card 插入隐藏牌）
+	if not option.on_select_manipulations.is_empty():
+		await RunManager.execute_manipulations(option.on_select_manipulations, node.id)
+		Log.d("[ExplorationManager] 已执行选项操控: %s" % option.label)
+
 	# 跳转（选项的 next_node_id 优先，空则用节点的默认 next_node_id）
 	var next_id := option.next_node_id if not option.next_node_id.is_empty() else node.next_node_id
 	_advance_to(next_id)
@@ -281,11 +340,15 @@ func _advance_to(node_id: String) -> void:
 	# 推进到下一节点
 	Log.d("[ExplorationManager] run_state.advance_to(%s)..." % node_id)
 	RunManager.run_state.advance_to(node_id)
-	Log.d("[ExplorationManager] advance_to 完成, new current=%s" % RunManager.run_state.current_node_id)
+	Log.d("[ExplorationManager] advance_to 完成, new current=%s, phase=%d" % [
+		RunManager.run_state.current_node_id, RunManager.run_state.run_phase])
 
-	# 进入新节点
-	Log.d("[ExplorationManager] → _enter_current_node()")
-	_enter_current_node()
+	# 进入新节点: 若是塔罗指令($-prefix)→ phase 路径; 否则直接进节点
+	if node_id.begins_with("$"):
+		_enter_current_phase()
+	else:
+		Log.d("[ExplorationManager] → _enter_current_node()")
+		_enter_current_node()
 	Log.d("[ExplorationManager] _advance_to 完成")
 
 
@@ -296,6 +359,5 @@ func _advance_to(node_id: String) -> void:
 func _on_run_completed() -> void:
 	state = State.COMPLETE
 	Log.d("[ExplorationManager] ====== 周目完成 ======")
-	# TODO: 显示结算/返回主菜单
-	# 暂时直接结束周目
+	# 周目完成：结束周目并返回主菜单（结算界面由 SettlementNode 负责）
 	RunManager.end_run()

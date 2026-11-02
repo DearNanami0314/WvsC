@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_kldmv"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_lk028"]
+
+[sub_resource type="Resource" id="Resource_kldmv"]
+script = ExtResource("1_kldmv")
+effect_script_path = "res://Core/Effects/replay_last_skill_effect.gd"
+
+[resource]
+script = ExtResource("2_lk028")
+id = "echo"
+skill_name = "回响"
+description = "复现上一次打出的牌型所触发的技能（原目标）。"
+pattern_type = 2
+target_type = 1
+effects = Array[ExtResource("1_kldmv")]([SubResource("Resource_kldmv")])

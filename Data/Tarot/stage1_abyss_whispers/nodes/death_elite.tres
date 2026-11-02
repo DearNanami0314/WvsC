@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/battle_node.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Battles/elite_priest_battle.tres" id="2_cfg"]
+[resource]
+script = ExtResource("1_script")
+id = "death_elite"
+display_name = "深潜者仆从"
+battle_config = ExtResource("2_cfg")
+victory_next_node = "$tarot_reveal"
+defeat_next_node = ""
+rewards_gold = 15

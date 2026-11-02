@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_l2f6n"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_g8cxm"]
+
+[sub_resource type="Resource" id="Resource_l2f6n"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/set_var_effect.gd"
+params = {
+"expr": "info.hand_size",
+"name": "hand_before"
+}
+
+[sub_resource type="Resource" id="Resource_g8cxm"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/set_var_effect.gd"
+params = {
+"expr": "info.target_might_count",
+"name": "might_before"
+}
+
+[sub_resource type="Resource" id="Resource_tj4sd"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/discard_effect.gd"
+params = {
+"amount_expr": "vars.hand_before",
+"source": "winner_takes_all"
+}
+
+[sub_resource type="Resource" id="Resource_rtcgs"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/enemy_discard_effect.gd"
+params = {
+"amount_expr": "vars.might_before"
+}
+
+[sub_resource type="Resource" id="Resource_34av8"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount_expr": "vars.hand_before"
+}
+
+[sub_resource type="Resource" id="Resource_f1vf8"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/enemy_draw_effect.gd"
+params = {
+"amount_expr": "vars.might_before"
+}
+
+[sub_resource type="Resource" id="Resource_v7ki2"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "vars.hand_before > vars.might_before",
+"if_false_effects": [SubResource("Resource_f1vf8")],
+"if_true_effects": [SubResource("Resource_34av8")]
+}
+
+[resource]
+script = ExtResource("2_g8cxm")
+id = "winner_takes_all"
+skill_name = "胜者通吃"
+description = "弃掉你所有手牌和目标敌人的全部威势；你弃得多则摸回同样数量，否则敌方威势补回。"
+pattern_type = 7
+effects = Array[ExtResource("1_l2f6n")]([SubResource("Resource_l2f6n"), SubResource("Resource_g8cxm"), SubResource("Resource_tj4sd"), SubResource("Resource_rtcgs"), SubResource("Resource_v7ki2")])

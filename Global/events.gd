@@ -39,6 +39,10 @@ signal skill_toggle_requested
 signal skill_cast_requested(cards: Array, target_context: Dictionary)
 # 当前选牌组成的牌型变化
 signal pattern_updated(pattern_type: int, pattern_text: String)
+# 当前选牌满足的全部牌型候选（按优先级降序，如 同花顺 = [同花, 顺子]）
+signal pattern_candidates_updated(candidates: Array)
+# 请求切换多牌型候选（右键 skill token 发出 → HandUI 循环切换）
+signal pattern_toggle_requested
 # 请求显示卡牌提示信息（tooltip）
 signal card_tooltip_requested(card)
 # 请求隐藏提示信息
@@ -82,6 +86,8 @@ signal card_discarded(card, reason: String)
 signal deck_count_changed(draw_count: int, discard_count: int)
 # 销毁区数量变化（参数：销毁区数量）
 signal destroy_count_changed(count: int)
+# 一张牌被销毁（移入销毁区）（参数：卡牌）。用于持有型(buff)效果即时失效
+signal card_destroyed(card)
 # -------------------------
 # 敌人流程相关
 # -------------------------
@@ -120,8 +126,11 @@ signal battle_over_screen_requested(text: String, type)
 # -------------------------
 # BattleAPI 委托信号 (Demo 0.6)
 # -------------------------
-# 伤害已被结算（source: 伤害来源, target: 目标标识, amount: 原始值, final: 最终值）
-signal damage_dealt(source: String, target: String, amount: int, final_amount: int)
+# 伤害已被结算
+# source: 伤害来源标签, target: 目标节点名, amount: 原始值, final: 最终值
+# damage_type: 伤害类型 — "physical"(攻击伤害) / "poison"(中毒) / "burn"/"bleed"(其他 DoT) / "force"(力场伤害)
+# 监听者可凭 damage_type 过滤 DoT（例如嗜血护符只响应攻击伤害）
+signal damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String)
 # 治疗已被结算（amount: 请求值, actual: 实际生效值）
 signal heal_applied(amount: int, actual: int)
 # 护甲已被添加（target: 目标, amount: 数量）
@@ -162,6 +171,46 @@ signal event_choice_selected(index: int)
 signal shop_opened(node_id: String)
 # 商店关闭
 signal shop_closed
+
+# -------------------------
+# 塔罗牌相关 (Demo 1.1)
+# -------------------------
+# 翻开一张塔罗牌（参数：card_id, stage_index）
+signal tarot_card_revealed(card_id: String, stage_index: int)
+# 翻牌动画完成可进入入口节点（参数：TarotCard 实例）
+# 注：不用 TarotCard 类型以避免 autoload 阶段 class_name 注册顺序问题
+signal tarot_ready_to_enter_node(card)
+# 关塔罗牌组初始化（参数：stage_index, card_count）
+signal tarot_deck_initialized(stage_index: int, card_count: int)
+# 洗牌完成（参数：stage_index）
+signal tarot_deck_shuffled(stage_index: int)
+# 当前牌消化完成（参数：card_id）
+signal tarot_card_consumed(card_id: String)
+# 操控效果已应用（参数：manipulation_type, target_card_id）
+signal tarot_manipulation_applied(manipulation_type: String, target_card_id: String)
+# 关卡完成（参数：stage_index）
+signal tarot_stage_completed(stage_index: int)
+# 玩家点击塔罗牌堆按钮（UI → ExplorationManager/RunManager）
+signal tarot_pile_clicked
+
+
+# -------------------------
+# 塔罗抽牌视图 (Demo 1.4)
+# -------------------------
+# 抽牌视图已显示
+signal tarot_view_shown
+# 开始一次抽牌（参数：是否首抽）
+signal tarot_draw_started(is_first_draw: bool)
+# 当前三选一选项就绪（参数：card_id 数组）
+signal tarot_choices_ready(choices: Array)
+# 玩家选中某张牌（参数：card_id）
+signal tarot_choice_selected(card_id: String)
+# 路径更新（参数：path_slots 的 card_id 数组）
+signal tarot_path_updated(path_ids: Array)
+# 效果牌结算完成（参数：card_id）
+signal tarot_effect_resolved(card_id: String)
+# 选中了节点牌，请求进入对应节点（参数：card_id, entry_node_id）
+signal tarot_node_selected(card_id: String, entry_node_id: String)
 
 
 ## 追加一条战斗日志 — 转发到 Log.s() 并广播信号

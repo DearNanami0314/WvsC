@@ -16,7 +16,10 @@ func _on_setup() -> void:
 	Log.d("[BloodlustCharm] 遗物已激活：伤害 >= %d 时额外抽 1 张牌" % TRIGGER_THRESHOLD)
 
 
-func _on_damage_dealt(_source: String, _target: String, _amount: int, final_amount: int) -> void:
+func _on_damage_dealt(_source: String, _target: String, _amount: int, final_amount: int, damage_type: String) -> void:
+	# 嗜血护符只响应"攻击伤害"，DoT（中毒/燃烧/流血）不应触发抽牌
+	if damage_type != "physical":
+		return
 	if final_amount < TRIGGER_THRESHOLD:
 		return
 	if effect_stack == null:

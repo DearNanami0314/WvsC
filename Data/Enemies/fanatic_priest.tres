@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/priest_pray.tres" id="2_s1"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/priest_blood_sacrifice.tres" id="3_s2"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/priest_blessing.tres" id="4_s3"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/priest_time_storm.tres" id="5_s4"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/priest_time_blast.tres" id="6_trig"]
 
 [resource]
 script = ExtResource("1_enemy")
 id = "fanatic_priest"
 enemy_name = "狂信者祭司"
 max_hp = 30
-base_damage = 2
-ai_attack_weight = 3
-ai_defend_weight = 2
+might = 4
+skills = [ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_trig")]
 description = "古神的狂热信徒，拥有时间之力。"
 time_bar_start = 10
-time_bar_tick = 1
 time_bar_skill_id = "priest_time_blast"

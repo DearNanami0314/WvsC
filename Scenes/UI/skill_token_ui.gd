@@ -13,6 +13,8 @@ var current_pattern_type: int = PatternTypes.Type.INVALID
 var current_skill_name: String = ""
 var current_target_type: String = "none"
 var current_cards: Array = []
+## 当前选牌满足的牌型候选（>=2 时可右键切换，如同花顺）
+var current_candidates: Array = []
 var interaction_enabled: bool = false
 var is_targeting: bool = false
 var _resting_global_position: Vector2 = Vector2.ZERO
@@ -25,6 +27,7 @@ func _ready() -> void:
 	token_button.pressed.connect(_on_token_button_pressed)
 	token_button.gui_input.connect(_on_token_button_gui_input)
 	Events.skill_preview_updated.connect(_on_skill_preview_updated)
+	Events.pattern_candidates_updated.connect(_on_pattern_candidates_updated)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
 	set_process_input(false)
 
@@ -117,6 +120,10 @@ func _on_skill_preview_updated(pattern_type: int, skill_name: String, target_typ
 	_update_visibility()
 
 
+func _on_pattern_candidates_updated(candidates: Array) -> void:
+	current_candidates = candidates.duplicate()
+
+
 func _on_token_button_pressed() -> void:
 	if current_target_type == "single_enemy":
 		return
@@ -128,7 +135,7 @@ func _on_token_button_gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton) or not event.pressed:
 		return
 
-	# 右键切换主动型牌的特殊/通用技能
+	# 右键：优先主动型单张的特殊/通用切换；否则多牌型候选切换
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		if current_cards.size() == 1:
 			var card := current_cards[0] as CardData
@@ -136,6 +143,10 @@ func _on_token_button_gui_input(event: InputEvent) -> void:
 				Events.skill_toggle_requested.emit()
 				accept_event()
 				return
+		if current_candidates.size() >= 2:
+			Events.pattern_toggle_requested.emit()
+			accept_event()
+			return
 		return
 
 	# 左键施放（仅限 single_enemy 目标类型时走拖拽流程）
@@ -163,12 +174,14 @@ func _update_token_text() -> void:
 	var skill_text := current_skill_name if not current_skill_name.is_empty() else "无"
 	var action_text := "拖拽" if current_target_type == "single_enemy" else "点击"
 
-	# 主动型牌显示切换提示
+	# 切换提示：主动型单张 或 多牌型候选
 	var toggle_hint := ""
 	if current_cards.size() == 1:
 		var card := current_cards[0] as CardData
 		if card and card.special and card.special.has_active():
 			toggle_hint = "\n右键切换"
+	if toggle_hint.is_empty() and current_candidates.size() >= 2:
+		toggle_hint = "\n右键切换牌型"
 
 	token_button.text = "%s施放\n%s%s" % [action_text, skill_text, toggle_hint]
 

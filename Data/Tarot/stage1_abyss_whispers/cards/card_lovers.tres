@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TarotCard" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Tarot/6_lovers.png" id="2_art"]
+[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_edr44"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_drrld"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/lovers_event.tres" id="node_1"]
+
+[resource]
+script = ExtResource("1_script")
+card_id = "stage1_lovers"
+display_name = "恋人"
+major_arcana_index = 6
+description = "月光下的盟约 — 调查员艾琳"
+art_texture = ExtResource("2_art")
+entry_node_id = "lovers_event"
+is_story = true
+tags = PackedStringArray("narrative", "choice", "npc")
+node_pool = Array[ExtResource("2_edr44")]([ExtResource("node_1")])

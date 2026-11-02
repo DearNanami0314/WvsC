@@ -48,7 +48,12 @@ func _get_player_controller(context: Dictionary):
 
 
 func _get_deck_manager(context: Dictionary):
-	return context.get("deck_manager")
+	var dm = context.get("deck_manager")
+	if dm == null:
+		var pc = context.get("player_controller")
+		if pc != null:
+			dm = pc.get("deck_manager")
+	return dm
 
 
 func _get_events_bus() -> Node:
@@ -75,3 +80,52 @@ func _has_property(target, property_name: String) -> bool:
 			return true
 
 	return false
+
+
+# =========================================================
+# 参数 / 对象解析（Demo 1.7）
+# =========================================================
+
+## 取整数参数；支持 "<key>_expr" 用表达式动态求值
+##   例：params.amount = 5；或 params.amount_expr = "info.hand_size"
+func _param_int(context: Dictionary, key: String, default_value: int = 0) -> int:
+	var expr_key := key + "_expr"
+	if params.has(expr_key):
+		var txt := str(params[expr_key]).strip_edges()
+		if not txt.is_empty():
+			var r := ConditionEvaluator.evaluate_value(txt, context)
+			if bool(r.get("ok", false)):
+				return int(r.get("value", default_value))
+			_append_log("参数表达式失败 %s: %s" % [txt, str(r.get("error", ""))], "SYSTEM")
+	return int(params.get(key, default_value))
+
+
+## 效果对象：params.target = "skill"(默认) / "self" / "all_enemies"
+## 兼容旧参数 self_target=true
+func _resolve_targets(context: Dictionary) -> Array:
+	var mode := str(params.get("target", "skill"))
+	if bool(params.get("self_target", false)):
+		mode = "self"
+
+	match mode:
+		"self":
+			var s = context.get("source_node")
+			return [s] if s != null else []
+		"all_enemies":
+			var out: Array = []
+			for e in BattleQuery.enemy_nodes(context):
+				if not BattleQuery.is_dead(e):
+					out.append(e)
+			return out
+		_:
+			return context.get("targets", [])
+
+
+## hand_manager 全场唯一（玩家身上），context 没有时从 player_controller 兜底
+func _get_hand_manager(context: Dictionary):
+	var hm = context.get("hand_manager")
+	if hm == null:
+		var pc = context.get("player_controller")
+		if pc != null:
+			hm = pc.get("hand_manager")
+	return hm

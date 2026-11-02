@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ChoiceNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/choice_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Scene/villager.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/explore_option.gd" id="3_opt_script"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="4_eff_script"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="5_cfg_script"]
+[sub_resource type="Resource" id="Manip_1_1"]
+script = ExtResource("5_cfg_script")
+effect_script_path = "res://Core/Effects/tarot_manipulation_effect.gd"
+params = {
+"manipulation_type": "insert_card",
+"card_id_to_insert": "stage1_death_1",
+"position": "top",
+}
+[sub_resource type="Resource" id="Opt_1"]
+script = ExtResource("3_opt_script")
+label = "离开（他们似乎已无法挽救）"
+sets_flags = PackedStringArray("justice_chose_leave")
+on_select_manipulations = Array[ExtResource("5_cfg_script")]([SubResource("Manip_1_1")])
+[sub_resource type="Resource" id="Eff_2"]
+script = ExtResource("4_eff_script")
+destroy_random_cards = 2
+set_flags = PackedStringArray("justice_chose_save")
+[sub_resource type="Resource" id="Manip_2_1"]
+script = ExtResource("5_cfg_script")
+effect_script_path = "res://Core/Effects/tarot_manipulation_effect.gd"
+params = {
+"manipulation_type": "insert_card",
+"card_id_to_insert": "stage1_priestess_1",
+"position": "top",
+}
+[sub_resource type="Resource" id="Opt_2"]
+script = ExtResource("3_opt_script")
+label = "救助（冒着风险尝试救治他们）"
+effect = SubResource("Eff_2")
+sets_flags = PackedStringArray("justice_chose_save")
+on_select_manipulations = Array[ExtResource("5_cfg_script")]([SubResource("Manip_2_1")])
+[resource]
+script = ExtResource("1_script")
+id = "justice_event"
+display_name = "濒死的村民"
+event_text = "你遇到了一些村民，状态不太好。他们似乎被某种力量侵蚀，正在痛苦中挣扎。是否选择救助他们？"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+options = Array[ExtResource("3_opt_script")]([SubResource("Opt_1"), SubResource("Opt_2")])

@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
 [ext_resource type="PackedScene" uid="uid://bxyj7m5wcqiv0" path="res://Scenes/UI/pile_ui.tscn" id="7_pile"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/joker_panel.tscn" id="8_joker"]
+[ext_resource type="PackedScene" uid="uid://52ta25u6eeom" path="res://Scenes/UI/joker_panel.tscn" id="8_joker"]
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=96245151]
 script = ExtResource("1_hud")
@@ -93,7 +93,6 @@ offset_left = 887.0
 offset_top = 670.0
 offset_right = 1071.0
 offset_bottom = 711.0
-theme_override_font_sizes/font_size = 24
 theme_override_constants/separation = 8
 alignment = 1
 
@@ -149,5 +148,6 @@ offset_top = -183.0
 offset_right = 122.0
 offset_bottom = -3.0
 
-[node name="JokerPanel" parent="Root" instance=ExtResource("8_joker")]
+[node name="JokerPanel" parent="Root" unique_id=1860625749 instance=ExtResource("8_joker")]
 unique_name_in_owner = true
+layout_mode = 1

@@ -11,9 +11,10 @@ extends Resource
 @export var max_hp: int = 10
 
 @export_group("Combat")
-@export var base_damage: int = 2
-@export var ai_attack_weight: int = 3
-@export var ai_defend_weight: int = 1
+## 威势：每回合从怪物牌堆抽的牌数（1-10）
+@export_range(1, 10) var might: int = 3
+## 怪物技能表（EnemySkill 资源数组；用 Array 规避加载顺序类型依赖）
+@export var skills: Array = []
 
 @export_group("Visual")
 @export_multiline var description: String = ""
@@ -24,14 +25,8 @@ extends Resource
 @export var time_bar_start: int = -1
 ## 每回合减量（默认1）
 @export var time_bar_tick: int = 1
-## 到 0 时触发的技能 ID
+## 到 0 时触发的技能 ID（对应某个 EnemySkill.id；触发型技能 pattern_type=INVALID）
 @export var time_bar_skill_id: String = ""
-
-@export_group("Corrosion")
-## 施加腐蚀的间隔回合数（0=不会腐蚀）
-@export var corrosion_interval: int = 0
-## 每次施加的腐蚀层数
-@export var corrosion_amount: int = 1
 
 @export_group("Phase Two")
 ## Boss 二阶段机制

@@ -1,0 +1,48 @@
+﻿skill_id,order,parent,slot,effect,amount,stacks,damage_type,status,extra_params
+back_in_time,1,,,heal,,,,,"{""amount_expr"":""info.draw_pile_gap_last_turn""}"
+culling_blade,1,,,conditional,,,,,"{""condition"":""target_hp <= 10""}"
+culling_blade,2,1,if_true,execute,,,,,
+culling_blade,3,1,if_false,damage,5,,,,
+echo,1,,,replay_last_skill,,,,,
+flush_element_burst,1,,,damage,10,,,,
+four_kind_ruin_fist,1,,,damage,15,,,,
+full_house_iron_assault,1,,,damage,12,,,,
+grand_finale,1,,,conditional,,,,,"{""condition"":""q.played_suit(\""spade\"") >= 1 and q.played_suit(\""heart\"") >= 1 and q.played_suit(\""club\"") >= 1 and q.played_suit(\""diamond\"") >= 1""}"
+grand_finale,2,1,if_true,heal,4,,,,
+grand_finale,3,1,if_true,block,4,,,,"{""target"":""self""}"
+grand_finale,4,1,if_true,apply_status,,4,,vulnerable,"{""target"":""all_enemies""}"
+grand_finale,5,1,if_true,damage,4,,,,"{""target"":""all_enemies""}"
+kings_flame,1,,,damage,6,,,,
+kings_flame,2,,,repeat_until,,,,,"{""max_repeats"":20,""stop_condition"":""info.hand_size <= 0""}"
+kings_flame,3,2,body,discard,1,,,,"{""random"":true}"
+mana_cycle,1,,,conditional,,,,,"{""condition"":""info.draw_pile_size < 10""}"
+mana_cycle,2,1,if_true,heal,5,,,,
+mana_cycle,3,1,if_false,draw,5,,,,
+merlin_flush_shield,1,,,block,10,,,,
+merlin_flush_shield,2,,,apply_status,,1,,divine_shield,
+merlin_pair_heal,1,,,heal,6,,,,
+merlin_pair_heal,2,,,draw,1,,,,
+merlin_straight_dmg,1,,,damage,10,,force,,
+pair_double_strike,1,,,damage,3,,,,
+poison_burst,1,,,conditional,,,,,"{""condition"":""info.target_poison > 0""}"
+poison_burst,2,1,if_true,apply_status,,,,poison,"{""force_stack"":true,""ignore_max_stacks"":true,""stacks_expr"":""info.target_poison""}"
+poison_burst,3,1,if_false,apply_status,,5,,poison,
+silver_flash,1,,,enemy_discard,1,,,,
+single_club,1,,,apply_status,,1,,vulnerable,
+single_diamond,1,,,block,1,,,,
+single_heart,1,,,heal,1,,,,
+single_slash,1,,,damage,1,,,,
+single_spade,1,,,damage,1,,,,
+straight_storm_blade,1,,,damage,8,,,,
+three_great_bash,1,,,damage,6,,,,
+vengeance,1,,,conditional,,,,,"{""condition"":""q.damage_taken_from_previous_turn() > 0""}"
+vengeance,2,1,if_true,damage,12,,,,
+vengeance,3,1,if_false,damage,6,,,,
+winner_takes_all,1,,,set_var,,,,,"{""expr"":""info.hand_size"",""name"":""hand_before""}"
+winner_takes_all,2,,,set_var,,,,,"{""expr"":""info.target_might_count"",""name"":""might_before""}"
+winner_takes_all,3,,,discard,,,,,"{""amount_expr"":""vars.hand_before"",""source"":""winner_takes_all""}"
+winner_takes_all,4,,,enemy_discard,,,,,"{""amount_expr"":""vars.might_before""}"
+winner_takes_all,5,,,conditional,,,,,"{""condition"":""vars.hand_before > vars.might_before""}"
+winner_takes_all,6,5,if_true,draw,,,,,"{""amount_expr"":""vars.hand_before""}"
+winner_takes_all,7,5,if_false,enemy_draw,,,,,"{""amount_expr"":""vars.might_before""}"
+wither,1,,,damage_lowest_enemy_chain,,,,,"{""base_damage"":4,""increment"":1,""max_chain"":10}"

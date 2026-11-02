@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="StatusData" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/status_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_o6250"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_iog0t"]
 
 [resource]
 script = ExtResource("1_data")
@@ -8,7 +10,5 @@ id = "fraying"
 status_name = "虚损"
 description = "摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。"
 max_stacks = 5
-stack_behavior = 1
 disposition = 1
-dispellable = true
 decays_caster_turn = true

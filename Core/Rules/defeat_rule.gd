@@ -47,6 +47,15 @@ func force_lose(reason: String = "unknown") -> void:
 	_emit_lose_once()
 
 
+## 强制胜利（控制台 victory 指令 / 调试用）
+func force_win() -> void:
+	if battle_over:
+		return
+	Log.d("[DefeatRule] 触发胜利（控制台 victory 指令）")
+	Events.append_battle_log("战斗胜利触发（控制台指令）", "RESULT")
+	_emit_win_once()
+
+
 func _on_player_died() -> void:
 	if battle_over:
 		return

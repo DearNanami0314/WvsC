@@ -1,0 +1,11 @@
+﻿character_id,order,slot,skill
+merlin,1,PAIR,merlin_pair_heal
+merlin,2,STRAIGHT,merlin_straight_dmg
+merlin,3,FLUSH,merlin_flush_shield
+merlin,4,THREE_OF_A_KIND,three_great_bash
+merlin,5,FULL_HOUSE,full_house_iron_assault
+merlin,6,FOUR_OF_A_KIND,four_kind_ruin_fist
+merlin,7,SPADE,single_spade
+merlin,8,HEART,single_heart
+merlin,9,CLUB,single_club
+merlin,10,DIAMOND,single_diamond

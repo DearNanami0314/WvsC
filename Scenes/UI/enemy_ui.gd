@@ -55,6 +55,8 @@ func _on_enemy_intent_changed(enemy_index: int, action: String, value: int) -> v
 			intent_label.text = "Attack (%d)" % value
 		"defend":
 			intent_label.text = "Defend (+%d)" % value
+		"might":
+			intent_label.text = "威势 %d" % value
 		_:
 			intent_label.text = action
 

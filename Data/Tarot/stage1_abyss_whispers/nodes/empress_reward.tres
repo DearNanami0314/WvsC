@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/narrative_node.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Art/Scene/campfire.png" id="2_bg"]
+[ext_resource type="Script" path="res://CustomResources/stat_effect.gd" id="3_eff_script"]
+[sub_resource type="Resource" id="Eff_1"]
+script = ExtResource("3_eff_script")
+gold_change = 5
+heal_amount = 8
+[resource]
+script = ExtResource("1_script")
+id = "empress_reward"
+display_name = "坍塌的粮仓"
+narrative_text = "你在坍塌的粮仓里找到未被污染的补给。这些食物和水足以支撑你继续前行。\n\n（获得 5 金币，回复 8 点生命）"
+speaker = "旁白"
+background = ExtResource("2_bg")
+next_node_id = "$tarot_reveal"
+on_enter_effect = SubResource("Eff_1")

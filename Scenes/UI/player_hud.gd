@@ -40,6 +40,7 @@ func _ready() -> void:
 	Events.hand_selection_started.connect(_on_hand_selection_started)
 	Events.hand_selection_count_changed.connect(_on_hand_selection_count_changed)
 	Events.hand_selection_ended.connect(_on_hand_selection_ended)
+	Events.discard_limit_set.connect(_on_discard_limit_set)
 
 
 # =========================================================
@@ -122,7 +123,21 @@ func _on_phase_changed(phase) -> void:
 
 	current_phase = phase
 	_update_buttons_by_phase(phase)
-	_show_phase_subtitle(_phase_to_text(phase))
+	# 弃牌阶段的提示由 _on_discard_limit_set 显示（含具体张数）
+	# 其他阶段用字幕标题（自动淡出）
+	if phase != Phase.PlayerPhase.DISCARD:
+		_show_phase_subtitle(_phase_to_text(phase))
+
+
+## 弃牌阶段：显示"需弃 N 张牌"持续提示
+func _on_discard_limit_set(count: int) -> void:
+	if current_phase != Phase.PlayerPhase.DISCARD:
+		return
+	if count > 0:
+		_show_subtitle("弃牌阶段：需弃 %d 张牌" % count, true)
+	else:
+		# count=0 不需要弃牌，隐藏提示
+		subtitle_label.visible = false
 
 
 func _update_buttons_by_phase(phase: int) -> void:

@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://2tmdyvxukai0"]
+[gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
-[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
 
-[sub_resource type="Resource" id="Special_1"]
+[sub_resource type="Resource" id="Resource_woq6m"]
 script = ExtResource("2")
 
 [resource]
@@ -15,4 +15,4 @@ card_type = 1
 display_name = "♦J"
 description = "持有型：在牌库时，弃牌阶段手牌上限 +1。"
 tags = PackedStringArray("jqk", "diamond")
-special = SubResource("Special_1")
+special = SubResource("Resource_woq6m")

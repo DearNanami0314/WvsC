@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SettlementNode" format=3]
+[ext_resource type="Script" path="res://CustomResources/settlement_node.gd" id="1_script"]
+[resource]
+script = ExtResource("1_script")
+id = "settlement"
+display_name = "冒险结束"
+settlement_title = "第一关 · 深渊低语 — 完成"
+settlement_subtitle = "下一关即将开启…"
+next_node_id = "$run_end"

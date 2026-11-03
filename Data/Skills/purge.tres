@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_fhnsb"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_v06j2"]
+
+[sub_resource type="Resource" id="Resource_fhnsb"]
+script = ExtResource("1_fhnsb")
+effect_script_path = "res://Core/Effects/cleanse_effect.gd"
+params = {
+"amount": 0,
+"filter_mode": "negative",
+"target_scope": "self"
+}
+
+[sub_resource type="Resource" id="Resource_v06j2"]
+script = ExtResource("1_fhnsb")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 4
+}
+
+[resource]
+script = ExtResource("2_v06j2")
+id = "purge"
+skill_name = "净化"
+description = "驱散自身所有负面状态，获得 4 点护甲。"
+pattern_type = 4
+target_type = 1
+rarity = 1
+slot = "STRAIGHT"
+effects = Array[ExtResource("1_fhnsb")]([SubResource("Resource_fhnsb"), SubResource("Resource_v06j2")])

@@ -24,4 +24,5 @@ skill_name = "元素调和"
 description = "对子技能：恢复 6 点生命，抽 1 张牌。"
 pattern_type = 2
 target_type = 1
+slot = "PAIR"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_hgptq"), SubResource("Resource_ty6vm")])

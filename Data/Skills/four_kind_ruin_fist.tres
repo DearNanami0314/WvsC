@@ -16,4 +16,5 @@ id = "four_kind_ruin_fist"
 skill_name = "Ruin Fist"
 description = "四条默认技能：对单个敌人造成 15 点伤害。"
 pattern_type = 7
+slot = "FOUR_OF_A_KIND"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_enub0")])

@@ -31,6 +31,9 @@ enum Rarity {
 @export var pattern_type: PatternTypes.Type = PatternTypesScript.Type.INVALID
 @export var target_type: TargetType = TargetType.SINGLE_ENEMY
 @export var rarity: Rarity = Rarity.COMMON
+## 该技能天然对应的槽位（PAIR / FLUSH / SPADE / ...）
+## 留空时由 pattern_type 推导；SINGLE 技能必须显式填写花色槽位
+@export var slot: String = ""
 
 @export_group("Skill Effects")
 @export var effects: Array[ConfiguredEffect] = []
@@ -56,6 +59,20 @@ func create_effects() -> Array[BaseEffect]:
 		result.append(effect)
 
 	return result
+
+
+## 商店/界面上用于确定"这个技能替换哪个槽位"
+## 优先用显式 slot；否则用 pattern_type 的枚举名（SINGLE 不推导）
+func get_slot_name() -> String:
+	var explicit := slot.strip_edges().to_upper()
+	if not explicit.is_empty():
+		return explicit
+	if pattern_type != PatternTypesScript.Type.INVALID \
+			and pattern_type != PatternTypesScript.Type.SINGLE:
+		var names := PatternTypesScript.Type.keys()
+		if pattern_type >= 0 and pattern_type < names.size():
+			return str(names[pattern_type])
+	return ""
 
 
 func get_target_type_key() -> String:

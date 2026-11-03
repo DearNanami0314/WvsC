@@ -15,6 +15,16 @@ extends Node
 var cards: Array = []
 
 
+func _ready() -> void:
+	Events.card_transformed.connect(_on_card_transformed)
+
+
+## 手牌被变牌后重新渲染（牌型提示也会一起刷新）
+func _on_card_transformed(card, _transform) -> void:
+	if cards.has(card):
+		Events.hand_changed.emit(cards.duplicate())
+
+
 # -------------------------
 # 引用
 # -------------------------

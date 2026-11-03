@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ShopData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/shop_data.gd" id="1_3jtwc"]
+
+[resource]
+script = ExtResource("1_3jtwc")
+id = "hermit_shop"
+display_name = "流浪商人"
+max_removes = 1

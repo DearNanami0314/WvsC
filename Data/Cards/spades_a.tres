@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_nfteq"]
+
+[resource]
+script = ExtResource("1_nfteq")
+id = "spades_a"
+display_name = "♠A"
+tags = PackedStringArray("base")

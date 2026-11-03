@@ -24,6 +24,7 @@ const STATUS_PRELOAD_LIST: Array = [
 # 支持指令（不区分大小写）：
 #   Kill <目标id>                          — 击杀目标
 #   Skill <技能名或id> [目标id]            — 发动技能（单体对敌技能必须给目标id）
+#   LearnSkill <槽位> <技能id>              — 把技能装到指定槽位（PAIR/FLUSH/SPADE/...）
 #   Effect <效果名> <参数...> [目标id]      — 施加效果
 #   Status_on <状态名> <目标id> [层数]      — 施加状态
 #   Status_off <状态名> <目标id>            — 解除状态
@@ -55,6 +56,8 @@ static func execute(text: String, context: Node) -> String:
 			return _cmd_kill(parts, context)
 		"skill":
 			return _cmd_skill(parts, context)
+		"learnskill", "learn_skill":
+			return _cmd_learn_skill(parts, context)
 		"effect":
 			return _cmd_effect(parts, context)
 		"status_on":
@@ -66,7 +69,7 @@ static func execute(text: String, context: Node) -> String:
 		"victory":
 			return _cmd_victory(context)
 		_:
-			return "[Cmd] 未知指令: %s（支持: Kill/Skill/Effect/Status_on/Status_off/Status_trigger/Victory）" % cmd
+			return "[Cmd] 未知指令: %s（支持: Kill/Skill/LearnSkill/Effect/Status_on/Status_off/Status_trigger/Victory）" % cmd
 
 
 # =========================================================
@@ -91,6 +94,35 @@ static func _cmd_kill(parts: PackedStringArray, context: Node) -> String:
 		return "[Cmd] 目标已死亡: %s" % parts[1]
 	life.call("take_damage", current_hp, "cmd_kill")
 	return "[Cmd] 已击杀: %s" % parts[1]
+
+
+## LearnSkill <槽位> <技能id>
+static func _cmd_learn_skill(parts: PackedStringArray, context: Node) -> String:
+	if parts.size() < 3:
+		return "[Cmd] 用法: LearnSkill <槽位> <技能id>（槽位如 PAIR/FLUSH/SPADE）"
+
+	var slot: String = parts[1]
+	var skill_id: String = parts[2]
+	var player_ctrl: Node = context.get("player_controller")
+	if player_ctrl == null:
+		return "[Cmd] 无 player_controller"
+	var resolver = player_ctrl.get("skill_resolver")
+	if resolver == null:
+		return "[Cmd] 无 skill_resolver"
+
+	var skill: Resource = resolver.call("find_skill_by_name", skill_id)
+	if skill == null:
+		return "[Cmd] 找不到技能: %s" % skill_id
+
+	var stats = context.get("character_stats")
+	if stats == null or not stats.has_method("set_skill_slot"):
+		return "[Cmd] 无 character_stats"
+	if not stats.set_skill_slot(slot, skill):
+		return "[Cmd] 装配失败: %s → %s" % [skill_id, slot]
+
+	# 立即刷新本场战斗的技能表
+	resolver.call("configure", stats.skill_slots)
+	return "[Cmd] 已学习: %s → %s" % [skill_id, slot.to_upper()]
 
 
 ## Skill <技能名> [目标id]

@@ -5,6 +5,7 @@
 [sub_resource type="Resource" id="Eff_1"]
 script = ExtResource("3_eff_script")
 heal_amount = 12
+is_rest = true
 [resource]
 script = ExtResource("1_script")
 id = "temperance_rest"

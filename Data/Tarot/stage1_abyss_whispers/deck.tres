@@ -1,36 +1,36 @@
 [gd_resource type="Resource" script_class="TarotDeck" format=3]
 
-[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_5wbgq"]
-[ext_resource type="Script" path="res://CustomResources/tarot_deck.gd" id="1_script"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_magician.tres" id="2_5wbgq"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_priestess.tres" id="3_0avn6"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_fool.tres" id="4_uh2li"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_empress.tres" id="5_3a4sj"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_emperor.tres" id="6_fryvr"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hierophant.tres" id="7_i028k"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_lovers.tres" id="8_ijk3r"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_chariot.tres" id="9_my56r"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_strength.tres" id="10_2pk16"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hermit.tres" id="11_ohsdx"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_wheel.tres" id="12_3tpqu"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_justice.tres" id="13_df7b7"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hanged.tres" id="14_ts7as"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_death.tres" id="15_o18u5"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_temperance.tres" id="16_46aus"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_devil.tres" id="17_6e7k5"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_tower.tres" id="18_lglt0"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_star.tres" id="19_t5qf1"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_moon.tres" id="20_cirjg"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_sun.tres" id="21_68mk3"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_judgment.tres" id="22_xp2pk"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_world.tres" id="23_xgxca"]
+[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_osra8"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_magician.tres" id="2_xtsit"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_priestess.tres" id="3_5wbgq"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_fool.tres" id="4_0avn6"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_empress.tres" id="5_uh2li"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_emperor.tres" id="6_3a4sj"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hierophant.tres" id="7_fryvr"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_lovers.tres" id="8_i028k"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_chariot.tres" id="9_ijk3r"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_strength.tres" id="10_my56r"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hermit.tres" id="11_2pk16"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_wheel.tres" id="12_ohsdx"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_justice.tres" id="13_3tpqu"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_hanged.tres" id="14_df7b7"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_death.tres" id="15_ts7as"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_temperance.tres" id="16_o18u5"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_devil.tres" id="17_46aus"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_tower.tres" id="18_6e7k5"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_star.tres" id="19_lglt0"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_moon.tres" id="20_t5qf1"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_sun.tres" id="21_cirjg"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_judgment.tres" id="22_68mk3"]
+[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/cards/card_world.tres" id="23_xp2pk"]
+[ext_resource type="Script" path="res://CustomResources/tarot_deck.gd" id="24_xgxca"]
 
 [resource]
-script = ExtResource("1_script")
+script = ExtResource("24_xgxca")
 deck_id = "demo_stage1"
 display_name = "荒芜村庄调查"
 description = "Demo 1.2 完整周目 — 22 张大阿尔卡那"
-cards = Array[ExtResource("1_5wbgq")]([ExtResource("2_5wbgq"), ExtResource("3_0avn6"), ExtResource("4_uh2li"), ExtResource("5_3a4sj"), ExtResource("6_fryvr"), ExtResource("7_i028k"), ExtResource("8_ijk3r"), ExtResource("9_my56r"), ExtResource("10_2pk16"), ExtResource("11_ohsdx"), ExtResource("12_3tpqu"), ExtResource("13_df7b7"), ExtResource("14_ts7as"), ExtResource("15_o18u5"), ExtResource("16_46aus"), ExtResource("17_6e7k5"), ExtResource("18_lglt0"), ExtResource("19_t5qf1"), ExtResource("20_cirjg"), ExtResource("21_68mk3"), ExtResource("22_xp2pk"), ExtResource("23_xgxca")])
+cards = Array[ExtResource("1_osra8")]([ExtResource("2_xtsit"), ExtResource("3_5wbgq"), ExtResource("4_0avn6"), ExtResource("5_uh2li"), ExtResource("6_3a4sj"), ExtResource("7_fryvr"), ExtResource("8_i028k"), ExtResource("9_ijk3r"), ExtResource("10_my56r"), ExtResource("11_2pk16"), ExtResource("12_ohsdx"), ExtResource("13_3tpqu"), ExtResource("14_df7b7"), ExtResource("15_ts7as"), ExtResource("16_o18u5"), ExtResource("17_46aus"), ExtResource("18_6e7k5"), ExtResource("19_lglt0"), ExtResource("20_t5qf1"), ExtResource("21_cirjg"), ExtResource("22_68mk3"), ExtResource("23_xp2pk")])
 order_constraints = Array[Dictionary]([{
 "after": "stage1_lovers",
 "before": "stage1_priestess"

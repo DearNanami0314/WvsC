@@ -107,6 +107,9 @@ static func _child_columns_for(child: Dictionary) -> Array:
 		return cols
 	if child.has("slot_fields"):
 		cols.append(str(child.get("slot_col", "slot")))
+		if child.has("branch_map"):
+			cols.append("parent")
+			cols.append("branch")
 		_append_effect_cols(cols, child)
 		return cols
 	if child.has("branch_map") and not child.has("script"):
@@ -199,6 +202,12 @@ static func _collect_children(res: Resource, link_val: String, link2_val: String
 				var effs = seq.get("effects")
 				if not (effs is Array) or (effs as Array).is_empty():
 					continue
+				if ch.has("branch_map"):
+					_emit_slot_effect_tree(
+						effs, link_val, link2_val, str(slot), "", "", ch,
+						rows_by_csv[cf], [0]
+					)
+					continue
 				var order := 0
 				for e in effs:
 					if e == null:
@@ -271,6 +280,35 @@ static func _emit_effect_tree(items: Array, link_val: String, link2_val: String,
 			var kids = params.get(str(bm[s]))
 			if kids is Array and not (kids as Array).is_empty():
 				_emit_effect_tree(kids, link_val, link2_val, str(my_order), str(s), ch, out, counter)
+
+
+## 递归输出"按 phase 分组"的效果树（特殊牌子表）
+## slot = hold/trigger/active；parent = 父效果 order；branch = if_true/if_false/body/seq
+static func _emit_slot_effect_tree(items: Array, link_val: String, link2_val: String, slot: String, parent_order: String, branch: String, ch: Dictionary, out: Array, counter: Array) -> void:
+	for e in items:
+		if e == null:
+			continue
+		counter[0] = int(counter[0]) + 1
+		var my_order: int = int(counter[0])
+		var row := {}
+		row[str(ch.get("link", "link"))] = link_val
+		if ch.has("link2"):
+			row[str(ch.get("link2"))] = link2_val
+		row[str(ch.get("order", "order"))] = str(my_order)
+		row[str(ch.get("slot_col", "slot"))] = slot
+		row["parent"] = parent_order
+		row["branch"] = branch
+		_effect_row(e, ch, row)
+		out.append(row)
+		var alias := str(row.get(str(ch.get("alias_col", "effect")), ""))
+		var bm: Dictionary = (ch.get("branch_map", {}) as Dictionary).get(alias, {})
+		if bm.is_empty():
+			continue
+		var params: Dictionary = e.get("params") if e.get("params") else {}
+		for s in bm.keys():
+			var kids = params.get(str(bm[s]))
+			if kids is Array and not (kids as Array).is_empty():
+				_emit_slot_effect_tree(kids, link_val, link2_val, slot, str(my_order), str(s), ch, out, counter)
 
 
 static func _effect_row(e, child: Dictionary, row: Dictionary) -> void:

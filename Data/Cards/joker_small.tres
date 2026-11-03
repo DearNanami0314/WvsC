@@ -30,4 +30,5 @@ card_type = 5
 display_name = "小王"
 description = "战斗开始时，获得阿瓦隆庇护。"
 tags = PackedStringArray("joker")
+rarity = 3
 special = SubResource("Resource_bug0g")

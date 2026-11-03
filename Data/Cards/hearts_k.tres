@@ -41,4 +41,5 @@ card_type = 3
 display_name = "♥K"
 description = "主动型：单独打出时，可选择抽 3 张牌并获得 3 层虚损。"
 tags = PackedStringArray("jqk", "heart")
+rarity = 2
 special = SubResource("Resource_s5t2t")

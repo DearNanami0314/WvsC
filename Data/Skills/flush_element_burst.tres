@@ -16,4 +16,5 @@ id = "flush_element_burst"
 skill_name = "Element Burst"
 description = "同花默认技能：对单个敌人造成 10 点伤害。"
 pattern_type = 5
+slot = "FLUSH"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_hvbyp")])

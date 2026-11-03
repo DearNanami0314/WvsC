@@ -31,4 +31,5 @@ card_type = 2
 display_name = "♣Q"
 description = "被动型：随牌型打出时，附加 1 层易伤。"
 tags = PackedStringArray("jqk", "club")
+rarity = 1
 special = SubResource("Resource_37glw")

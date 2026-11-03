@@ -15,3 +15,4 @@ stages = Array[Dictionary]([{
 "stage_id": "stage1_abyss"
 }])
 character_data = ExtResource("2_char")
+starting_gold = 20

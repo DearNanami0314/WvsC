@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_oxbtk"]
+
+[resource]
+script = ExtResource("1_oxbtk")
+id = "spades_9"
+rank = 9
+display_name = "♠9"
+tags = PackedStringArray("base")

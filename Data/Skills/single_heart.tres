@@ -17,4 +17,5 @@ skill_name = "生命绽放"
 description = "♥ 单张：恢复 1 点生命。"
 pattern_type = 1
 target_type = 1
+slot = "HEART"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_f0xy7")])

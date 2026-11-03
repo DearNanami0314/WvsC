@@ -1,6 +1,9 @@
 class_name MonsterDeck
 extends RefCounted
 
+const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
+const CardTransformServiceScript := preload("res://Core/Cards/card_transform_service.gd")
+
 # =========================================================
 # 怪物牌堆 (Demo 1.4 怪物牌型机制)
 # 职责：一场战斗一副 52 张（A-K × 4 花色，无大小王），全体怪物共享
@@ -39,10 +42,16 @@ func draw(count: int) -> Array:
 
 
 ## 打出牌进入弃牌堆
+## 敌方牌同样遵守“进入弃牌堆 → until_discard 变牌过期”
 func discard(cards: Array) -> void:
 	for c in cards:
-		if c != null:
-			discard_pile.append(c)
+		if c == null:
+			continue
+		if c is CardInstance:
+			CardTransformServiceScript.expire_card(
+				c, CardTransformScript.Duration.UNTIL_DISCARD, false
+			)
+		discard_pile.append(c)
 
 
 func get_draw_count() -> int:

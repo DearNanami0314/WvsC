@@ -129,3 +129,11 @@ func _get_hand_manager(context: Dictionary):
 		if pc != null:
 			hm = pc.get("hand_manager")
 	return hm
+
+
+## 带 battle_start_only:true 的效果，只在战斗开始阶段执行
+## （hold 在牌被销毁时会重算，一次性效果靠这个标记避免重复触发）
+func _skip_if_not_battle_start(context: Dictionary) -> bool:
+	if not bool(params.get("battle_start_only", false)):
+		return false
+	return not bool(context.get("is_battle_start", false))

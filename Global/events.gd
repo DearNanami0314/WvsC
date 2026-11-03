@@ -88,6 +88,8 @@ signal deck_count_changed(draw_count: int, discard_count: int)
 signal destroy_count_changed(count: int)
 # 一张牌被销毁（移入销毁区）（参数：卡牌）。用于持有型(buff)效果即时失效
 signal card_destroyed(card)
+# 一张牌发生变化（参数：卡牌, CardTransform；transform=null 表示变化过期）
+signal card_transformed(card, transform)
 # -------------------------
 # 敌人流程相关
 # -------------------------

@@ -14,4 +14,5 @@ skill_name = "回响"
 description = "复现上一次打出的牌型所触发的技能（原目标）。"
 pattern_type = 2
 target_type = 1
+slot = "PAIR"
 effects = Array[ExtResource("1_kldmv")]([SubResource("Resource_kldmv")])

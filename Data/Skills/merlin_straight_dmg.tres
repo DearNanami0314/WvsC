@@ -17,4 +17,5 @@ id = "merlin_straight_dmg"
 skill_name = "奥术飞弹"
 description = "顺子技能：造成 10 点力场伤害（无视护甲）。"
 pattern_type = 4
+slot = "STRAIGHT"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_ojruq")])

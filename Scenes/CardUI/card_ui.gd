@@ -11,6 +11,7 @@ signal clicked(card_data: CardData)
 @export var card_data: CardData : set = _set_card_data
 
 @onready var title: Label = $Panel/VBox/Title
+@onready var name_label: Label = $Panel/VBox/Name
 @onready var panel: Panel = $Panel
 
 var selected := false : set = set_selected
@@ -26,9 +27,29 @@ func _set_card_data(value: CardData) -> void:
 	if not card_data:
 		Log.d("[DBG-CardUI] _set_card_data: card_data 为 null, 清空显示")
 		title.text = ""
+		name_label.text = ""
+		name_label.visible = false
 		return
 
-	title.text = card_data.get_short_text()
+	var short_text: String = card_data.get_short_text()
+	title.text = short_text
+
+	# 同花色/点数可能有多个版本（如旧 ♠K 与新的「毒牙」），用小字显示名字区分
+	var display: String = card_data.display_name
+	if display.is_empty() or display == short_text:
+		name_label.text = ""
+		name_label.visible = false
+	else:
+		name_label.text = display
+		name_label.visible = true
+
+	# 被变过的牌加“变”标记
+	if card_data is CardInstance and card_data.is_transformed():
+		name_label.visible = true
+		if display.is_empty() or display == short_text:
+			name_label.text = "变"
+		else:
+			name_label.text = "变 " + display
 
 
 func _gui_input(event: InputEvent) -> void:

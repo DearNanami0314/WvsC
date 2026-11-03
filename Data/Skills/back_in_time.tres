@@ -17,4 +17,5 @@ skill_name = "回到过去"
 description = "回收弃牌堆至抽牌堆，数量等于上回合结束时与当前的差额。"
 pattern_type = 4
 target_type = 1
+slot = "STRAIGHT"
 effects = Array[ExtResource("1_5vlcw")]([SubResource("Resource_5vlcw")])

@@ -16,4 +16,5 @@ id = "three_great_bash"
 skill_name = "Great Bash"
 description = "三条默认技能：对单个敌人造成 6 点伤害。"
 pattern_type = 3
+slot = "THREE_OF_A_KIND"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_4j0r0")])

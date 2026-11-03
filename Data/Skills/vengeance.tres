@@ -32,4 +32,5 @@ id = "vengeance"
 skill_name = "复仇一击"
 description = "对敌方单体造成 6 点伤害；若其上回合对你造成过伤害，改为 12 点。"
 pattern_type = 2
+slot = "PAIR"
 effects = Array[ExtResource("1_x2bo5")]([SubResource("Resource_a3utp")])

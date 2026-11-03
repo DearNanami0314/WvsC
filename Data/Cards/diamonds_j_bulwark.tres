@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_n52k5"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_ljy3l"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_owe4e"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="4_vgvwl"]
+
+[sub_resource type="Resource" id="Resource_n52k5"]
+script = ExtResource("2_ljy3l")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 2,
+"battle_start_only": true
+}
+
+[sub_resource type="Resource" id="Resource_ljy3l"]
+script = ExtResource("3_owe4e")
+effects = Array[ExtResource("2_ljy3l")]([SubResource("Resource_n52k5")])
+
+[sub_resource type="Resource" id="Resource_owe4e"]
+script = ExtResource("4_vgvwl")
+hold_sequence = SubResource("Resource_ljy3l")
+
+[resource]
+script = ExtResource("1_n52k5")
+id = "diamonds_j_bulwark"
+suit = 3
+rank = 11
+card_type = 1
+display_name = "铁壁"
+description = "持有型：战斗开始时，获得 2 点护甲。"
+tags = PackedStringArray("jqk", "diamond", "new")
+special = SubResource("Resource_owe4e")

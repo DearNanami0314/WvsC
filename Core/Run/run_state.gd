@@ -44,6 +44,12 @@ var rng: RandomNumberGenerator = null
 # -------------------------
 var tarot_state: TarotState = null
 
+# -------------------------
+# 商店状态（当前商店货架/售罄/刷新/删卡次数）
+# 结构：{node_id, offers, rerolls_used, removes_used}
+# -------------------------
+var shop_state: Dictionary = {}
+
 
 # =========================================================
 # 初始化
@@ -56,6 +62,7 @@ func init(config: RunConfig) -> void:
 		return
 	run_config = config
 	visited_node_ids.clear()
+	shop_state.clear()
 	# 新周目：默认随机种子（每局不同）；config.run_seed 非 0 时用固定种子（调试/复现）
 	run_seed = config.run_seed if config.run_seed != 0 else _roll_seed()
 	run_seed_text = config.run_seed_text if not config.run_seed_text.is_empty() else str(run_seed)
@@ -101,6 +108,8 @@ func load_from_save(save_data: Dictionary) -> void:
 		run_seed_text = str(run_seed)
 	rng = RandomNumberGenerator.new()
 	rng.seed = run_seed
+	# 商店状态（没有则为空字典）
+	shop_state = save_data.get("shop_state", {})
 	# v2: 恢复塔罗状态
 	var tarot_data: Dictionary = save_data.get("tarot_state", {})
 	if not tarot_data.is_empty() and run_config != null:
@@ -131,6 +140,8 @@ func export_save() -> Dictionary:
 	}
 	if tarot_state != null:
 		data["tarot_state"] = tarot_state.export_save()
+	if not shop_state.is_empty():
+		data["shop_state"] = shop_state
 	return data
 
 

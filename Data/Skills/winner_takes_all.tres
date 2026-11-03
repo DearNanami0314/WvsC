@@ -63,4 +63,5 @@ id = "winner_takes_all"
 skill_name = "胜者通吃"
 description = "弃掉你所有手牌和目标敌人的全部威势；你弃得多则摸回同样数量，否则敌方威势补回。"
 pattern_type = 7
+slot = "FOUR_OF_A_KIND"
 effects = Array[ExtResource("1_l2f6n")]([SubResource("Resource_l2f6n"), SubResource("Resource_g8cxm"), SubResource("Resource_tj4sd"), SubResource("Resource_rtcgs"), SubResource("Resource_v7ki2")])

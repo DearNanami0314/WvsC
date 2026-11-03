@@ -33,4 +33,5 @@ card_type = 3
 display_name = "♦K"
 description = "主动型：单独打出时，可选择检览牌堆颖 5 张。"
 tags = PackedStringArray("jqk", "diamond")
+rarity = 2
 special = SubResource("Resource_doa47")

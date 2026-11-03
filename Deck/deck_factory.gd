@@ -3,108 +3,100 @@ extends RefCounted
 
 # =========================================================
 # 牌组工厂
-# 职责：构建初始牌组 — 循环生成 40 张基础 A~10
-#        + 从 Data/Cards/ 加载特殊牌（JQK）
-# 数据驱动：增删特殊牌只需新建/删除 .tres 文件
+# 职责：
+#   - 按 CharacterData.starting_deck 构建玩家初始牌组
+#   - 按 id 查回 CardData（优先注册表，兼容旧存档的基础牌 id）
+#   - 为怪物牌堆生成临时 A~K（不表化、不保存）
 #
-# 注意：特殊牌用 preload 硬编码引用，不依赖 DirAccess 扫描目录。
-# 原因：DirAccess.open("res://...") 在导出的 exe 中可能无法列举
-# PCK 内的 .tres 文件，导致特殊牌（含♠J）在 exe 中丢失。
+# 设计变化（Demo 1.7）：
+#   - 玩家初始牌不再程序生成，也不再把所有特殊牌自动塞入牌组
+#   - A~10 普通牌改为 Data/Cards/*.tres，由 cards.csv 导入
+#   - 角色在 characters.csv 的 starting_deck 列决定带哪些牌
 # =========================================================
 
-# -------------------------
-# 卡牌注册表（由 addons/csv_tres 自动生成；增删卡牌后重新生成即可）
-# -------------------------
 const _CARD_REGISTRY := preload("res://Generated/card_registry.gd")
 
-
-## 特殊牌（JQK，不含大小王）
-static func _special_cards() -> Array:
-	var out: Array = []
-	for id in _CARD_REGISTRY.all_entries().keys():
-		var c = _CARD_REGISTRY.get_entry(str(id))
-		if c is CardData and not _is_joker(c):
-			out.append(c)
-	return out
-
-
-## 大小王（独立系统，不进入常规牌组）
-static func _joker_cards() -> Dictionary:
-	var out := {}
-	for id in _CARD_REGISTRY.all_entries().keys():
-		var c = _CARD_REGISTRY.get_entry(str(id))
-		if c is CardData and _is_joker(c):
-			out[str(c.id)] = c
-	return out
-
-
-static func _is_joker(c) -> bool:
-	return c != null and (c.card_type == CardData.CardType.BIG_JOKER or c.card_type == CardData.CardType.SMALL_JOKER)
-
-# 基础牌 id 模式："{suit_int}_{rank}"（如 "0_1" / "3_10"）
-const _BASE_ID_PATTERN := "^([0-3])_([0-9]+)$"
+# 旧存档基础牌 id 形如 "{suit_int}_{rank}"（如 "0_1" / "3_10"）
+const _LEGACY_BASE_ID_PATTERN := "^([0-3])_([0-9]+)$"
+const _SUIT_NAMES := ["spades", "hearts", "clubs", "diamonds"]
 
 
 # =========================================================
 # 公开接口
 # =========================================================
 
-## 根据 id 查询 CardData（用于存档反序列化）
-## 返回新构造的 CardData 引用（基础牌会调用 _make_base_card 实时生成）；
-## 调用方需自行用 CardInstance.from_template 包装为独立实例。
+## 根据 id 查询 CardData
+## 1) 优先查注册表（新 id：spades_a / spades_2 / ...）
+## 2) 兼容旧存档的 "0_1" 形式，映射到新 id
 ## 未找到时返回 null。
 static func get_card_by_id(card_id: String) -> CardData:
 	if card_id.is_empty():
 		return null
 
-	# 1. 基础牌：id 形如 "{suit}_{rank}"
-	var regex := RegEx.new()
-	regex.compile(_BASE_ID_PATTERN)
-	var m := regex.search(card_id)
-	if m != null:
-		var suit := int(m.get_string(1))
-		var rank := int(m.get_string(2))
-		if rank < 1 or rank > 10:
-			push_warning("[DeckFactory] 无效基础牌 rank: %s" % card_id)
-			return null
-		return _make_base_card(suit, rank)
-
-	# 2. JQK 特殊牌 + 大小王（注册表）
 	var c = _CARD_REGISTRY.get_entry(card_id)
 	if c is CardData:
 		return c
 
+	var legacy_id := _legacy_id_to_readable(card_id)
+	if not legacy_id.is_empty():
+		c = _CARD_REGISTRY.get_entry(legacy_id)
+		if c is CardData:
+			Log.d("[DeckFactory] 旧 id 兼容: %s → %s" % [card_id, legacy_id])
+			return c
+
 	push_warning("[DeckFactory] 未找到卡牌 id: %s" % card_id)
 	return null
 
-## 构建起始牌组（40 张 A~10 + 所有特殊牌）
-static func build_starting_deck() -> Array:
+
+## 按角色配置构建初始牌组（只读 starting_deck，不再自动追加特殊牌）
+static func build_character_deck(data: CharacterData) -> Array:
 	var deck: Array = []
+	if data == null:
+		push_warning("[DeckFactory] build_character_deck 收到 null")
+		return deck
+	if data.starting_deck.is_empty():
+		push_warning("[DeckFactory] %s 的 starting_deck 为空" % data.id)
+		return deck
 
-	# 基础 40 张：4 花色 × A~10（rank 1~10）
-	for suit in CardData.Suit.values():
-		for rank in range(1, 11):
-			deck.append(_make_base_card(suit, rank))
+	for card in data.starting_deck:
+		if card == null:
+			continue
+		var inst := CardInstance.from_template(card)
+		if inst != null:
+			deck.append(inst)
 
-	# 特殊牌：从 preload 列表加载
-	_load_special_cards(deck)
-
-	Log.d("[DeckFactory] 起始牌组构建完成: 基础=%d, 特殊=%d, 总计=%d" \
-		% [40, deck.size() - 40, deck.size()])
+	Log.d("[DeckFactory] 角色牌组构建完成: role=%s, 总计=%d" % [data.id, deck.size()])
 	return deck
 
 
-## 单独构建基础牌（不包含特殊牌），用于纯基础测试
+## 无角色上下文时的兜底牌组（测试/异常路径）
+static func build_starting_deck() -> Array:
+	var default_char := load("res://Data/merlin.tres") as CharacterData
+	if default_char != null and not default_char.starting_deck.is_empty():
+		return build_character_deck(default_char)
+	push_warning("[DeckFactory] 无法读取默认角色 merlin，回退到 40 张普通牌")
+	return build_base_deck()
+
+
+## 仅普通牌 A~10（从注册表读取，供测试/工具使用）
 static func build_base_deck() -> Array:
 	var deck: Array = []
-	for suit in CardData.Suit.values():
-		for rank in range(1, 11):
-			deck.append(_make_base_card(suit, rank))
+	for id in _CARD_REGISTRY.all_entries().keys():
+		var c = _CARD_REGISTRY.get_entry(str(id))
+		if not (c is CardData):
+			continue
+		if c.card_type != CardData.CardType.NORMAL:
+			continue
+		if c.rank < 1 or c.rank > 10:
+			continue
+		var inst := CardInstance.from_template(c)
+		if inst != null:
+			deck.append(inst)
 	return deck
 
 
 ## 构建完整 52 张扑克牌（A-K × 4 花色，无大小王，全部普通牌）
-## 用于怪物牌堆：怪物也需要 J/Q/K 参与牌型，但它们是普通牌（无 special 行为）
+## 仅用于怪物牌堆：怪物需要 J/Q/K 参与牌型，但它们是临时牌（无 special、不存档）
 static func build_full_poker_deck() -> Array:
 	var deck: Array = []
 	for suit in CardData.Suit.values():
@@ -113,48 +105,32 @@ static func build_full_poker_deck() -> Array:
 	return deck
 
 
-## 从 CharacterData 构建角色牌组（A~10基础牌 + JQK特殊牌）
-## 大小王不加入牌组，由 CharacterStats 独立持有（左下角图标系统）
-static func build_character_deck(_char_data: CharacterData) -> Array:
-	var deck: Array = []
-
-	# 生成 40 张基础牌（A~10 × 4 花色）
-	for suit in CardData.Suit.values():
-		for rank in range(1, 11):
-			deck.append(_make_base_card(suit, rank))
-
-	# JQK 特殊牌（从 preload 列表加载）
-	_load_special_cards(deck)
-
-	Log.d("[DeckFactory] 角色牌组构建完成: 总计=%d (不含大小王)" % deck.size())
-	return deck
-
-
 # =========================================================
 # 内部实现
 # =========================================================
 
-## 创建一张基础牌（A~10，普通类型）
+## 旧存档兼容："{suit_int}_{rank}" → "{suit_name}_{a|2..10}"
+static func _legacy_id_to_readable(card_id: String) -> String:
+	var regex := RegEx.new()
+	regex.compile(_LEGACY_BASE_ID_PATTERN)
+	var m := regex.search(card_id)
+	if m == null:
+		return ""
+	var suit := int(m.get_string(1))
+	var rank := int(m.get_string(2))
+	if suit < 0 or suit >= _SUIT_NAMES.size():
+		return ""
+	if rank < 1 or rank > 10:
+		return ""
+	var rank_text := "a" if rank == 1 else str(rank)
+	return "%s_%s" % [_SUIT_NAMES[suit], rank_text]
+
+
+## 创建一张临时基础牌（仅怪物牌堆使用，不写入注册表/存档）
 static func _make_base_card(suit: int, rank: int) -> CardData:
 	var card := CardData.new()
 	card.suit = suit as CardData.Suit
 	card.rank = rank
 	card.id = "%d_%d" % [suit, rank]
 	card.display_name = card.get_short_text()
-	# 包装为独立实例
 	return CardInstance.from_template(card)
-
-
-## 从 preload 列表加载特殊牌，包装为独立实例
-## 用 preload 而非 DirAccess 扫描，确保导出 exe 后特殊牌不丢失
-static func _load_special_cards(deck: Array) -> void:
-	var loaded := 0
-	for card in _special_cards():
-		if card is CardData:
-			deck.append(CardInstance.from_template(card))
-			loaded += 1
-		else:
-			push_warning("[DeckFactory] 跳过非 CardData 资源: %s" % str(card))
-
-	if loaded > 0:
-		Log.d("[DeckFactory] 加载了 %d 张特殊牌" % loaded)

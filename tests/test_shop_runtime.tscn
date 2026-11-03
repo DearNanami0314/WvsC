@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1shopruntime01"]
+
+[ext_resource type="Script" path="res://tests/test_shop_runtime.gd" id="1_shop"]
+
+[node name="TestShopRuntime" type="Node"]
+script = ExtResource("1_shop")

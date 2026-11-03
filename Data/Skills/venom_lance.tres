@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_kxypm"]
+[ext_resource type="Resource" path="res://Data/Statuses/poison.tres" id="2_5lgnr"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="3_3ljil"]
+
+[sub_resource type="Resource" id="Resource_kxypm"]
+script = ExtResource("1_kxypm")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 3,
+"status_data": ExtResource("2_5lgnr")
+}
+
+[resource]
+script = ExtResource("3_3ljil")
+id = "venom_lance"
+skill_name = "毒矛"
+description = "对敌方单体施加 3 层中毒。"
+pattern_type = 2
+slot = "PAIR"
+effects = Array[ExtResource("1_kxypm")]([SubResource("Resource_kxypm")])

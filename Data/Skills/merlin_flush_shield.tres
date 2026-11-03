@@ -26,4 +26,5 @@ skill_name = "元素护盾"
 description = "同花技能：获得 10 点护甲，并获得 1 层闪避。"
 pattern_type = 5
 target_type = 1
+slot = "FLUSH"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_uorv8"), SubResource("Resource_khs36")])

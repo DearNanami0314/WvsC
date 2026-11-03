@@ -19,4 +19,5 @@ skill_name = "凋零"
 description = "对生命值最低的敌人造成 4 点伤害；若其死亡，对下一个最低的造成 5 点，依此类推。"
 pattern_type = 5
 target_type = 4
+slot = "FLUSH"
 effects = Array[ExtResource("1_6xpy1")]([SubResource("Resource_6xpy1")])

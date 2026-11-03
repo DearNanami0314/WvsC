@@ -33,4 +33,5 @@ card_type = 3
 display_name = "♠K"
 description = "主动型：单独打出时，可选择造成 5 层中毒。"
 tags = PackedStringArray("jqk", "spade")
+rarity = 2
 special = SubResource("Resource_g6uki")

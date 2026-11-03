@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_0y4mq"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_k3ran"]
+
+[sub_resource type="Resource" id="Resource_6i6c0"]
+script = ExtResource("1_0y4mq")
+effect_script_path = "res://Core/Effects/transform_card_effect.gd"
+params = {
+"count": 2,
+"delta": 1,
+"duration": "until_discard",
+"mode": "rank_delta",
+"pick": "choose",
+"source": "hand"
+}
+
+[sub_resource type="Resource" id="Resource_2e6pm"]
+script = ExtResource("1_0y4mq")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount": 2
+}
+
+[resource]
+script = ExtResource("2_k3ran")
+id = "temper"
+skill_name = "调律"
+description = "选择 2 张手牌，点数各 +1（K→A）直到进入弃牌堆；抽 2 张牌。"
+pattern_type = 2
+target_type = 1
+rarity = 1
+slot = "PAIR"
+effects = Array[ExtResource("1_0y4mq")]([SubResource("Resource_6i6c0"), SubResource("Resource_2e6pm")])

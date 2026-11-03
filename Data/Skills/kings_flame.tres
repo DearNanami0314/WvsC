@@ -34,4 +34,5 @@ skill_name = "君之焰"
 description = "对敌方全体造成 6 点伤害，然后随机弃手牌直至没有手牌。"
 pattern_type = 5
 target_type = 4
+slot = "FLUSH"
 effects = Array[ExtResource("1_w0c31")]([SubResource("Resource_w0c31"), SubResource("Resource_jh3yp")])

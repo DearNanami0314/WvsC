@@ -1,0 +1,2 @@
+﻿id,display_name,card_offer_count,skill_offer_count,include_normal_cards,card_rarity_weights,skill_rarity_weights,sale_chance,sale_ratio,reroll_cost,reroll_growth,max_rerolls,remove_enabled,remove_cost,remove_growth,max_removes
+hermit_shop,流浪商人,3,1,FALSE,Common:50|Uncommon:35|Rare:13|Legendary:2,Common:60|Uncommon:30|Rare:10,0.2,0.5,3,2,3,TRUE,5,5,1

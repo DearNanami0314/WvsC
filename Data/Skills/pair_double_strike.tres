@@ -16,4 +16,5 @@ id = "pair_double_strike"
 skill_name = "Double Strike"
 description = "对子默认技能：对单个敌人造成 3 点伤害。"
 pattern_type = 2
+slot = "PAIR"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_btf6d")])

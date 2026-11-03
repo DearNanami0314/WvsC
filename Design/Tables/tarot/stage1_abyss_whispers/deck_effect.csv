@@ -1,1 +1,1 @@
-﻿deck_id,order,gold_change,heal_amount,damage_amount,add_cards,discard_from_draw,destroy_random_cards,set_flags,add_modifiers,add_pre_battle_statuses
+﻿deck_id,order,gold_change,heal_amount,damage_amount,add_cards,discard_from_draw,destroy_random_cards,set_flags,add_modifiers,add_pre_battle_statuses,is_rest

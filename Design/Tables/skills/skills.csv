@@ -1,26 +1,43 @@
-﻿id,skill_name,description,pattern_type,target_type,rarity
-back_in_time,回到过去,回收弃牌堆至抽牌堆，数量等于上回合结束时与当前的差额。,Straight,Self,Common
-culling_blade,淘汰之刃,对敌方单体使用，若其生命值小于等于10则斩杀，否则造成五点伤害。,Flush,Single Enemy,Common
-echo,回响,复现上一次打出的牌型所触发的技能（原目标）。,Pair,Self,Common
-flush_element_burst,Element Burst,同花默认技能：对单个敌人造成 10 点伤害。,Flush,Single Enemy,Common
-four_kind_ruin_fist,Ruin Fist,四条默认技能：对单个敌人造成 15 点伤害。,Four Of A Kind,Single Enemy,Common
-full_house_iron_assault,Iron Assault,葫芦默认技能：对单个敌人造成 12 点伤害。,Full House,Single Enemy,Common
-grand_finale,魔力迸发,本回合四种花色都打出过时：回复 4、获得 4 护甲、全体敌人 +4 易伤并受到 4 点伤害。,Full House,All Enemies,Common
-kings_flame,君之焰,对敌方全体造成 6 点伤害，然后随机弃手牌直至没有手牌。,Flush,All Enemies,Common
-mana_cycle,法力循环,抽牌堆少于 10 张时回收 5 张牌，否则摸 5 张牌。,Straight,Self,Common
-merlin_flush_shield,元素护盾,同花技能：获得 10 点护甲，并获得 1 层闪避。,Flush,Self,Common
-merlin_pair_heal,元素调和,对子技能：恢复 6 点生命，抽 1 张牌。,Pair,Self,Common
-merlin_straight_dmg,奥术飞弹,顺子技能：造成 10 点力场伤害（无视护甲）。,Straight,Single Enemy,Common
-pair_double_strike,Double Strike,对子默认技能：对单个敌人造成 3 点伤害。,Pair,Single Enemy,Common
-poison_burst,毒素激发,若目标已有中毒则翻倍，否则施加 5 层中毒。,Pair,Single Enemy,Common
-silver_flash,银光闪耀,弃置敌方威势中的第一张牌，然后重新计算行动计划。,Three Of A Kind,All Enemies,Common
-single_club,弱点洞察,♣单张：对单个敌人施加1层易伤（受到伤害+50%）。,Single,Single Enemy,Common
-single_diamond,钻石护体,♦ 单张：获得 2 点护甲。,Single,Self,Common
-single_heart,生命绽放,♥ 单张：恢复 1 点生命。,Single,Self,Common
-single_slash,Slash,单张默认技能：对单个敌人造成 1 点伤害。,Single,Single Enemy,Common
-single_spade,暗影刺击,♠ 单张：对单个敌人造成 1 点伤害。,Single,Single Enemy,Common
-straight_storm_blade,Storm Blade,顺子默认技能：对单个敌人造成 8 点伤害。,Straight,Single Enemy,Common
-three_great_bash,Great Bash,三条默认技能：对单个敌人造成 6 点伤害。,Three Of A Kind,Single Enemy,Common
-vengeance,复仇一击,对敌方单体造成 6 点伤害；若其上回合对你造成过伤害，改为 12 点。,Pair,Single Enemy,Common
-winner_takes_all,胜者通吃,弃掉你所有手牌和目标敌人的全部威势；你弃得多则摸回同样数量，否则敌方威势补回。,Four Of A Kind,Single Enemy,Common
-wither,凋零,对生命值最低的敌人造成 4 点伤害；若其死亡，对下一个最低的造成 5 点，依此类推。,Flush,All Enemies,Common
+﻿id,skill_name,description,pattern_type,target_type,rarity,slot
+alchemy,炼金,选择一张手牌，改变其花色直到它进入弃牌堆。,Pair,Self,Uncommon,PAIR
+back_in_time,回到过去,回收弃牌堆至抽牌堆，数量等于上回合结束时与当前的差额。,Straight,Self,Common,STRAIGHT
+battle_trance,战斗恍惚,抽 2 张牌，获得 2 层活力。,Full House,Self,Uncommon,FULL_HOUSE
+bulwark,壁垒,获得 8 点护甲。,Three Of A Kind,Self,Common,THREE_OF_A_KIND
+culling_blade,淘汰之刃,对敌方单体使用，若其生命值小于等于10则斩杀，否则造成五点伤害。,Flush,Single Enemy,Common,FLUSH
+echo,回响,复现上一次打出的牌型所触发的技能（原目标）。,Pair,Self,Common,PAIR
+flush_element_burst,Element Burst,同花默认技能：对单个敌人造成 10 点伤害。,Flush,Single Enemy,Common,FLUSH
+focus_draw,专注,抽 2 张牌。,Straight,Self,Common,STRAIGHT
+four_kind_ruin_fist,Ruin Fist,四条默认技能：对单个敌人造成 15 点伤害。,Four Of A Kind,Single Enemy,Common,FOUR_OF_A_KIND
+full_house_iron_assault,Iron Assault,葫芦默认技能：对单个敌人造成 12 点伤害。,Full House,Single Enemy,Common,FULL_HOUSE
+genesis,返璞,选择 1 张手牌，将其永久变成 ♠A。,Full House,Self,Rare,FULL_HOUSE
+grand_finale,魔力迸发,本回合四种花色都打出过时：回复 4、获得 4 护甲、全体敌人 +4 易伤并受到 4 点伤害。,Full House,All Enemies,Common,FULL_HOUSE
+jinx,干扰,随机将目标敌人威势中的一张牌改成红桃，直到它进入弃牌堆。,Flush,Single Enemy,Uncommon,FLUSH
+kings_flame,君之焰,对敌方全体造成 6 点伤害，然后随机弃手牌直至没有手牌。,Flush,All Enemies,Common,FLUSH
+last_stand,背水一战,对敌方全体造成 6 点伤害；若本回合受到过伤害，改为 12 点。,Four Of A Kind,All Enemies,Rare,FOUR_OF_A_KIND
+mana_cycle,法力循环,抽牌堆少于 10 张时回收 5 张牌，否则摸 5 张牌。,Straight,Self,Common,STRAIGHT
+merlin_flush_shield,元素护盾,同花技能：获得 10 点护甲，并获得 1 层闪避。,Flush,Self,Common,FLUSH
+merlin_pair_heal,元素调和,对子技能：恢复 6 点生命，抽 1 张牌。,Pair,Self,Common,PAIR
+merlin_straight_dmg,奥术飞弹,顺子技能：造成 10 点力场伤害（无视护甲）。,Straight,Single Enemy,Common,STRAIGHT
+mold,塑形,选择 3 张手牌，改变为同一种自选花色直到进入弃牌堆；获得 3 点护甲。,Straight,Self,Uncommon,STRAIGHT
+overkill,过量击杀,对敌方单体造成 6 点伤害；若因此击杀目标，抽 2 张牌。,Flush,Single Enemy,Rare,FLUSH
+pair_double_strike,Double Strike,对子默认技能：对单个敌人造成 3 点伤害。,Pair,Single Enemy,Common,PAIR
+pierce,穿刺,对敌方单体造成 5 点伤害，无视护甲。,Flush,Single Enemy,Uncommon,FLUSH
+poison_burst,毒素激发,若目标已有中毒则翻倍，否则施加 5 层中毒。,Pair,Single Enemy,Common,PAIR
+purge,净化,驱散自身所有负面状态，获得 4 点护甲。,Straight,Self,Uncommon,STRAIGHT
+refract,折射,选择一种花色，将抽牌堆顶 3 张变成该花色直到休息。,Flush,Self,Rare,FLUSH
+silver_flash,银光闪耀,弃置敌方威势中的第一张牌，然后重新计算行动计划。,Three Of A Kind,All Enemies,Common,THREE_OF_A_KIND
+single_club,弱点洞察,♣单张：对单个敌人施加1层易伤（受到伤害+50%）。,Single,Single Enemy,Common,CLUB
+single_diamond,钻石护体,♦ 单张：获得 2 点护甲。,Single,Self,Common,DIAMOND
+single_heart,生命绽放,♥ 单张：恢复 1 点生命。,Single,Self,Common,HEART
+single_slash,Slash,单张默认技能：对单个敌人造成 1 点伤害。,Single,Single Enemy,Common,
+single_spade,暗影刺击,♠ 单张：对单个敌人造成 1 点伤害。,Single,Single Enemy,Common,SPADE
+straight_storm_blade,Storm Blade,顺子默认技能：对单个敌人造成 8 点伤害。,Straight,Single Enemy,Common,STRAIGHT
+suit_combo,同花连击,造成 6 点伤害；若本回合已打出至少 2 张黑桃和 1 张红桃，改为 10 点并施加 2 层易伤。,Flush,Single Enemy,Rare,FLUSH
+swift_strike,迅击,对敌方单体造成 7 点伤害。,Pair,Single Enemy,Common,PAIR
+temper,调律,选择 2 张手牌，点数各 +1（K→A）直到进入弃牌堆；抽 2 张牌。,Pair,Self,Uncommon,PAIR
+three_great_bash,Great Bash,三条默认技能：对单个敌人造成 6 点伤害。,Three Of A Kind,Single Enemy,Common,THREE_OF_A_KIND
+transmute,变形术,选择一张手牌，将其变成「毒牙」直到抵达休息区。,Full House,Self,Rare,FULL_HOUSE
+vengeance,复仇一击,对敌方单体造成 6 点伤害；若其上回合对你造成过伤害，改为 12 点。,Pair,Single Enemy,Common,PAIR
+venom_lance,毒矛,对敌方单体施加 3 层中毒。,Pair,Single Enemy,Common,PAIR
+winner_takes_all,胜者通吃,弃掉你所有手牌和目标敌人的全部威势；你弃得多则摸回同样数量，否则敌方威势补回。,Four Of A Kind,Single Enemy,Common,FOUR_OF_A_KIND
+wither,凋零,对生命值最低的敌人造成 4 点伤害；若其死亡，对下一个最低的造成 5 点，依此类推。,Flush,All Enemies,Common,FLUSH

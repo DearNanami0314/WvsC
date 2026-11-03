@@ -51,4 +51,5 @@ skill_name = "魔力迸发"
 description = "本回合四种花色都打出过时：回复 4、获得 4 护甲、全体敌人 +4 易伤并受到 4 点伤害。"
 pattern_type = 6
 target_type = 4
+slot = "FULL_HOUSE"
 effects = Array[ExtResource("1_tel41")]([SubResource("Resource_qj7fe")])

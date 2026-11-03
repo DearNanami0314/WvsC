@@ -19,8 +19,8 @@ extends Resource
 @export var big_joker: CardData
 ## 小王槽位 — 唯一，结构约束
 @export var little_joker: CardData
-## 基础牌组（A~10 基础牌，不含 JQK 特殊牌）
-@export var base_deck: Array[CardData] = []
+## 初始牌组（由角色决定带哪些牌，含普通牌与特殊牌；大小王仍走独立槽位）
+@export var starting_deck: Array[CardData] = []
 
 @export_group("Skills")
 ## 初始技能：槽位 → 技能（槽位名 = PatternTypes.Type / CardData.Suit 的枚举名）

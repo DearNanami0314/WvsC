@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_wfev8"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_ah4qv"]
+[ext_resource type="Resource" path="res://Data/Statuses/fraying.tres" id="3_04pig"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="4_e536c"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="5_884c2"]
+
+[sub_resource type="Resource" id="Resource_wfev8"]
+script = ExtResource("2_ah4qv")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 6
+}
+
+[sub_resource type="Resource" id="Resource_ah4qv"]
+script = ExtResource("2_ah4qv")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount": 2
+}
+
+[sub_resource type="Resource" id="Resource_04pig"]
+script = ExtResource("2_ah4qv")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 2,
+"status_data": ExtResource("3_04pig")
+}
+
+[sub_resource type="Resource" id="Resource_e536c"]
+script = ExtResource("2_ah4qv")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "info.draw_pile_size * 3 < info.deck_total + info.hand_size",
+"if_false_effects": [SubResource("Resource_ah4qv"), SubResource("Resource_04pig")],
+"if_true_effects": [SubResource("Resource_wfev8")]
+}
+
+[sub_resource type="Resource" id="Resource_884c2"]
+script = ExtResource("4_e536c")
+effects = Array[ExtResource("2_ah4qv")]([SubResource("Resource_e536c")])
+
+[sub_resource type="Resource" id="Resource_vr1gq"]
+script = ExtResource("5_884c2")
+active_sequence = SubResource("Resource_884c2")
+active_choice_title = "选择效果"
+active_label = "血契 (低牌堆回收6 / 否则抽2+虚损2)"
+normal_label = "作为普通牌"
+
+[resource]
+script = ExtResource("1_wfev8")
+id = "hearts_k_bloodpact"
+suit = 1
+rank = 13
+card_type = 3
+display_name = "血契"
+description = "主动型：单独打出时，若抽牌堆少于总牌数的 1/3，回收 6 张牌；否则抽 2 张牌并获得 2 层虚损。"
+tags = PackedStringArray("jqk", "heart", "new")
+rarity = 2
+special = SubResource("Resource_vr1gq")

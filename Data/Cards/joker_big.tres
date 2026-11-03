@@ -31,4 +31,5 @@ card_type = 4
 display_name = "大王"
 description = "作为单牌打出时，可选择使用预言之力，抽 3 张牌。"
 tags = PackedStringArray("joker")
+rarity = 3
 special = SubResource("Resource_73kd7")

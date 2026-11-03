@@ -16,4 +16,5 @@ id = "straight_storm_blade"
 skill_name = "Storm Blade"
 description = "顺子默认技能：对单个敌人造成 8 点伤害。"
 pattern_type = 4
+slot = "STRAIGHT"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_q3w46")])

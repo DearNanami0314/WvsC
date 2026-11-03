@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1cardtransform01"]
+
+[ext_resource type="Script" path="res://tests/test_card_transform.gd" id="1_ct"]
+
+[node name="TestCardTransform" type="Node"]
+script = ExtResource("1_ct")

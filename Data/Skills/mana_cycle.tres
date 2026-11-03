@@ -33,4 +33,5 @@ skill_name = "法力循环"
 description = "抽牌堆少于 10 张时回收 5 张牌，否则摸 5 张牌。"
 pattern_type = 4
 target_type = 1
+slot = "STRAIGHT"
 effects = Array[ExtResource("1_nlyq2")]([SubResource("Resource_qffxh")])

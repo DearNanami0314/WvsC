@@ -149,10 +149,6 @@ func _on_phase_changed(phase) -> void:
 			if pressure_stacks > 0:
 				mhs = maxi(mhs - pressure_stacks, 0)
 				Events.append_battle_log("压力：手牌上限 -%d → %d" % [pressure_stacks, mhs], "HAND")
-		# ♦J 持有效果：弃牌阶段手牌上限+1
-		if _has_card_in_deck("diamonds_j"):
-			mhs += 1
-			Events.append_battle_log("♦J 效果：手牌上限 +1 → %d" % mhs, "HAND")
 		Log.d("[PlayerController] 进入弃牌阶段，当前手牌=%d，上限=%d" % [hand_manager.get_card_count(), mhs])
 		var discard_count := hand_manager.get_card_count() - mhs
 		Events.append_battle_log("玩家进入弃牌阶段：手牌=%d/%d（需弃%d张）" % [hand_manager.get_card_count(), mhs, maxi(discard_count, 0)], "TURN")
@@ -176,17 +172,6 @@ func _remove_fraying_after_draw(psc: Node) -> void:
 				psc.remove_status(st)
 				Log.d("[PlayerController] 虚损状态已移除（摸牌阶段结束）")
 				break
-
-
-## 检查牌库中是否有指定ID的牌（就绪牌堆+弃牌堆）
-func _has_card_in_deck(card_id: String) -> bool:
-	for card in deck_manager.draw_pile:
-		if card is CardData and card.id == card_id:
-			return true
-	for card in deck_manager.discard_pile:
-		if card is CardData and card.id == card_id:
-			return true
-	return false
 
 
 ## 回合结束净化：清除所有牌的腐蚀标记
@@ -359,6 +344,7 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		"deck_manager": deck_manager,
 		"corruption_penalty": has_corrupted,
 		"character_stats": character_stats,
+		"cards": cards.duplicate(),
 	}
 	for key in target_context.keys():
 		resolve_context[key] = target_context[key]
@@ -426,8 +412,6 @@ func _on_discard_cards_requested(cards: Array) -> void:
 		var pressure_stacks: int = psc.get_status_stacks("pressure")
 		if pressure_stacks > 0:
 			current_mhs = maxi(current_mhs - pressure_stacks, 0)
-	if _has_card_in_deck("diamonds_j"):
-		current_mhs += 1
 	Log.d("[PlayerController] 弃牌后手牌=%d, 当前上限=%d" % [hand_count, current_mhs])
 
 	if hand_count <= current_mhs:

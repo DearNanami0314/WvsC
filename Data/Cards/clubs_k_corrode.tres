@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_gdh8m"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_d5m8l"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="3_0jlgn"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="4_d838o"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="5_5qron"]
+
+[sub_resource type="Resource" id="Resource_1kyrf"]
+script = ExtResource("2_d5m8l")
+effect_script_path = "res://Core/Effects/transform_card_effect.gd"
+params = {
+"count": 1,
+"delta": -1,
+"duration": "until_discard",
+"mode": "rank_delta",
+"pick": "choose",
+"source": "enemy"
+}
+
+[sub_resource type="Resource" id="Resource_eiqea"]
+script = ExtResource("2_d5m8l")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 2,
+"status_data": ExtResource("3_0jlgn")
+}
+
+[sub_resource type="Resource" id="Resource_6cnln"]
+script = ExtResource("4_d838o")
+effects = Array[ExtResource("2_d5m8l")]([SubResource("Resource_1kyrf"), SubResource("Resource_eiqea")])
+
+[sub_resource type="Resource" id="Resource_h8u1o"]
+script = ExtResource("5_5qron")
+active_sequence = SubResource("Resource_6cnln")
+active_choice_title = "选择效果"
+active_label = "侵蚀 (敌方点数-1+易伤2)"
+normal_label = "作为普通牌"
+
+[resource]
+script = ExtResource("1_gdh8m")
+id = "clubs_k_corrode"
+suit = 2
+rank = 13
+card_type = 3
+display_name = "侵蚀"
+description = "主动型：选择 1 张敌方威势牌点数 -1，直到进入弃牌堆；对该敌人施加 2 层易伤。"
+tags = PackedStringArray("jqk", "club", "new")
+rarity = 2
+special = SubResource("Resource_h8u1o")

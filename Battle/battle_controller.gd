@@ -18,6 +18,8 @@ const DEFAULT_BATTLE_CONFIG := preload("res://Data/Battles/boss_tentacle.tres")
 # 状态 ID → StatusData 资源映射（由 addons/csv_tres 自动生成注册表）
 const _STATUS_REGISTRY := preload("res://Generated/status_registry.gd")
 const BATTLE_LOG_SCRIPT := preload("res://Core/Log/battle_log.gd")
+const CARD_TRANSFORM_SCRIPT := preload("res://Core/Cards/card_transform.gd")
+const CARD_TRANSFORM_SERVICE := preload("res://Core/Cards/card_transform_service.gd")
 
 # =========================================================
 # 战斗总编排（多敌人版本，Demo 0.95）
@@ -67,6 +69,7 @@ func _ready() -> void:
 	Events.phase_advance_requested.connect(_on_phase_advance_requested)
 	Events.draw_failed.connect(_on_draw_failed)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
+	Events.card_transformed.connect(_on_card_transformed)
 	Events.damage_dealt.connect(_on_damage_dealt)
 	# 牌被销毁 → 刷新持有效果（buff 牌销毁即失效）
 	Events.card_destroyed.connect(_on_card_destroyed)
@@ -160,7 +163,7 @@ func start_battle() -> void:
 	_spawn_enemies(enemy_datas)
 
 	# 4. 持有型JQK生效（可刷新：牌库变化/牌被销毁时会重算）
-	refresh_hold_effects()
+	refresh_hold_effects(true)
 
 	# 5. 持续性战斗前置状态生效（跨战斗持久，如女祭司1 的闪避祝福）
 	_apply_pre_battle_statuses()
@@ -251,10 +254,11 @@ func _init_player_components() -> void:
 
 
 ## 持有型牌生效：以"当前生效牌库 = 就绪 + 弃牌（不含销毁）"为准重算
-## - ♠J / ♥J：重算 bonus_damage / bonus_heal 计数器
+## - 所有被动加成通过 hold_sequence 里的 passive_bonus 效果重算
 ## - 其它持有型：先移除所有来源为 hold: 的状态，再重新施加（带来源标记）
+## is_battle_start = true 时，带 battle_start_only 参数的效果才会执行
 ## 战斗开始时调用一次；之后每张牌被销毁时再次调用 → 销毁 buff 牌即令其失效
-func refresh_hold_effects() -> void:
+func refresh_hold_effects(is_battle_start: bool = false) -> void:
 	if character_stats == null or player_controller == null:
 		return
 	var dm = player_controller.deck_manager
@@ -268,39 +272,51 @@ func refresh_hold_effects() -> void:
 		status_comp.remove_by_source_prefix(HOLD_SOURCE_PREFIX)
 	character_stats.bonus_damage = 0
 	character_stats.bonus_heal = 0
+	character_stats.passive_discard_retain = 0
 
 	# 2) 生效牌库 = 就绪 + 弃牌（销毁的牌不生效）
 	var active_deck: Array = []
 	active_deck.append_array(dm.draw_pile)
 	active_deck.append_array(dm.discard_pile)
 
-	# 3) 重算加成 + 重新施加持有型效果
+	# 3) 重新施加持有型效果
+	# passive_bonus 必须先生效（同步执行），否则 heal/block 可能先于加成结算，
+	# 导致结果依赖牌堆顺序。
 	var pushed := 0
 	for card in active_deck:
 		if not (card is CardData):
 			continue
 		var cd: CardData = card
-		match cd.id:
-			"spades_j":
-				character_stats.bonus_damage += 1
-			"hearts_j":
-				character_stats.bonus_heal += 1
 		if cd.special != null and cd.special.has_hold():
-			var ctx := _hold_effect_context(cd, dm, stack)
+			var ctx := _hold_effect_context(cd, dm, stack, is_battle_start)
 			for e in cd.special.hold_sequence.create_effects():
-				stack.push(e, ctx)
-				pushed += 1
+				if _is_passive_bonus(e):
+					e.execute(ctx)
+				else:
+					stack.push(e, ctx)
+					pushed += 1
 
 	if character_stats.bonus_damage > 0:
-		Log.d("[BattleController] ♠J 持有效果: bonus_damage +%d" % character_stats.bonus_damage)
+		Log.d("[BattleController] 被动伤害加成: +%d" % character_stats.bonus_damage)
 	if character_stats.bonus_heal > 0:
-		Log.d("[BattleController] ♥J 持有效果: bonus_heal +%d" % character_stats.bonus_heal)
+		Log.d("[BattleController] 被动治疗加成: +%d" % character_stats.bonus_heal)
+	if character_stats.passive_discard_retain > 0:
+		Log.d("[BattleController] 被动弃牌保留: +%d" % character_stats.passive_discard_retain)
 
 	if pushed > 0:
 		await stack.resolve_all()
 
 
-func _hold_effect_context(cd: CardData, dm, stack: EffectStack) -> Dictionary:
+func _is_passive_bonus(e) -> bool:
+	if e == null:
+		return false
+	var script = e.get_script()
+	if script == null:
+		return false
+	return str(script.resource_path).ends_with("passive_bonus_effect.gd")
+
+
+func _hold_effect_context(cd: CardData, dm, stack: EffectStack, is_battle_start: bool) -> Dictionary:
 	return {
 		"player_controller": player_controller,
 		"deck_manager": dm,
@@ -315,6 +331,8 @@ func _hold_effect_context(cd: CardData, dm, stack: EffectStack) -> Dictionary:
 		# （refresh_hold_effects 在 _ready 阶段执行，turn_manager.start_player_turn 紧随其后）
 		"caster_side": Phase.Side.PLAYER,
 		"decay_delay": 1,
+		# battle_start_only 效果用它判断是否允许执行
+		"is_battle_start": is_battle_start,
 		# 来源标记：便于整体撤销（销毁 buff 牌时 remove_by_source_prefix）
 		"status_source_id": HOLD_SOURCE_PREFIX + cd.id,
 	}
@@ -328,9 +346,21 @@ func _on_card_destroyed(_card) -> void:
 	call_deferred("_deferred_refresh_hold_effects")
 
 
+## 一张牌发生变化：若它在生效牌库中，重算持有效果（可能变成/不再是持有型）
+func _on_card_transformed(card, _transform) -> void:
+	if is_battle_over or _hold_refresh_pending:
+		return
+	if player_controller == null or player_controller.deck_manager == null:
+		return
+	var dm = player_controller.deck_manager
+	if dm.draw_pile.has(card) or dm.discard_pile.has(card):
+		_hold_refresh_pending = true
+		call_deferred("_deferred_refresh_hold_effects")
+
+
 func _deferred_refresh_hold_effects() -> void:
 	_hold_refresh_pending = false
-	await refresh_hold_effects()
+	await refresh_hold_effects(false)
 
 
 ## 持续性战斗前置状态生效：每次战斗开始时施加 CharacterStats.pre_battle_statuses 中的状态
@@ -473,6 +503,19 @@ func _on_battle_over_screen_requested(text: String, _type) -> void:
 				player_controller.deck_manager.discard_pile.append(card)
 			player_controller.hand_manager.cards.clear()
 			Log.d("[BattleController] 手牌 %d 张已移入弃牌堆" % hand.size())
+
+		# 战斗结束：清理战斗内变化（END_OF_BATTLE + UNTIL_DISCARD）
+		var all_cards: Array = []
+		all_cards.append_array(player_controller.deck_manager.draw_pile)
+		all_cards.append_array(player_controller.deck_manager.discard_pile)
+		all_cards.append_array(player_controller.deck_manager.destroyed_pile)
+		CARD_TRANSFORM_SERVICE.expire_cards(
+			all_cards, CARD_TRANSFORM_SCRIPT.Duration.END_OF_BATTLE, false
+		)
+		CARD_TRANSFORM_SERVICE.expire_cards(
+			all_cards, CARD_TRANSFORM_SCRIPT.Duration.UNTIL_DISCARD, false
+		)
+
 		# 再同步到 CharacterStats
 		character_stats.sync_after_battle(player_controller.deck_manager)
 		Log.d("[BattleController] 牌堆状态已同步到 CharacterStats")

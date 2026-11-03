@@ -18,4 +18,5 @@ id = "single_club"
 skill_name = "弱点洞察"
 description = "♣单张：对单个敌人施加1层易伤（受到伤害+50%）。"
 pattern_type = 1
+slot = "CLUB"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_h600k")])

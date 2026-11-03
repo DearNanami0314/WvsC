@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_48qdi"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_6l3if"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_vjqb8"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="4_14kfb"]
+
+[sub_resource type="Resource" id="Resource_48qdi"]
+script = ExtResource("2_6l3if")
+effect_script_path = "res://Core/Effects/scry_effect.gd"
+params = {
+"amount": 3,
+"draw": 1
+}
+
+[sub_resource type="Resource" id="Resource_6l3if"]
+script = ExtResource("3_vjqb8")
+effects = Array[ExtResource("2_6l3if")]([SubResource("Resource_48qdi")])
+
+[sub_resource type="Resource" id="Resource_vjqb8"]
+script = ExtResource("4_14kfb")
+active_sequence = SubResource("Resource_6l3if")
+active_choice_title = "选择效果"
+active_label = "预见 (检视3张+抽1)"
+normal_label = "作为普通牌"
+
+[resource]
+script = ExtResource("1_48qdi")
+id = "diamonds_k_foresight"
+suit = 3
+rank = 13
+card_type = 3
+display_name = "预见"
+description = "主动型：单独打出时，可选择检视牌堆顶 3 张，将其中 1 张收入手牌。"
+tags = PackedStringArray("jqk", "diamond", "new")
+rarity = 1
+special = SubResource("Resource_vjqb8")

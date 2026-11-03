@@ -28,4 +28,5 @@ card_type = 2
 display_name = "♠Q"
 description = "被动型：随牌型打出时，额外造成 3 点伤害。"
 tags = PackedStringArray("jqk", "spade")
+rarity = 1
 special = SubResource("Resource_3nmwu")

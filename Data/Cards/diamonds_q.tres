@@ -31,4 +31,5 @@ card_type = 2
 display_name = "♦Q"
 description = "被动型：随牌型打出时，获得 1 层活力。"
 tags = PackedStringArray("jqk", "diamond")
+rarity = 1
 special = SubResource("Resource_qc1ag")

@@ -32,6 +32,7 @@ func _ready() -> void:
 		title_label.text = "弃牌堆"
 		Events.card_discarded.connect(_on_card_discarded)
 		Events.deck_count_changed.connect(_on_deck_count_changed)
+		Events.card_transformed.connect(_on_card_transformed)
 		card_stack.visible = true
 
 	_update_count_label(0)
@@ -65,6 +66,16 @@ func _on_card_discarded(card_data: CardData, _reason: String) -> void:
 
 	_discard_queue.append(card_data)
 	_process_discard_queue()
+
+
+## 弃牌堆里的牌被变牌后，刷新对应卡面
+func _on_card_transformed(card, _transform) -> void:
+	if pile_type != PileType.DISCARD or card == null:
+		return
+	for child in card_stack.get_children():
+		var ui := child as CardUI
+		if ui != null and ui.card_data == card:
+			ui.card_data = card
 
 
 func _process_discard_queue() -> void:

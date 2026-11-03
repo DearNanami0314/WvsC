@@ -2,65 +2,64 @@ class_name ShopData
 extends Resource
 
 # =========================================================
-# 商店数据 (Demo 1.0)
-# 职责：定义一个商店节点的完整配置——商品、定价、删卡服务
-#   - 数据驱动：不同商店只需创建不同 .tres
+# 商店配置 (Demo 1.0 → Demo 1.7)
+# 职责：定义一个商店节点的随机货架规则
+#   - 数据驱动：Design/Tables/shops/shops.csv → Data/Shops/*.tres
 #   - 由 ShopNode.shop_data 引用
+#   - 运行时由 ShopRuntime 生成具体商品/价格/售罄状态
 # =========================================================
 
-# -------------------------
-# 商品卡牌
-# -------------------------
-## 可购买的卡牌池
-@export var card_pool: Array[CardData] = []
-## 对应价格（与 card_pool 等长，一一对应）
-@export var card_prices: Array[int] = []
-## 打折卡索引（-1 = 随机选一张打折，>=0 = 指定索引）
-@export var card_sale_index: int = -1
+@export_group("Identity")
+@export var id: String = ""
+@export var display_name: String = "商店"
+
+@export_group("Offers")
+## 卡牌商品数量
+@export var card_offer_count: int = 3
+## 技能商品数量
+@export var skill_offer_count: int = 1
+## 是否允许普通牌 A~10 进入卡池（默认关闭：商店主要卖特殊牌）
+@export var include_normal_cards: bool = false
+## 卡牌稀有度权重，格式 "Common:50|Uncommon:35|Rare:13|Legendary:2"
+@export var card_rarity_weights: String = "Common:50|Uncommon:35|Rare:13|Legendary:2"
+## 技能稀有度权重，格式 "Common:60|Uncommon:30|Rare:10"
+@export var skill_rarity_weights: String = "Common:60|Uncommon:30|Rare:10"
+
+@export_group("Sale")
+## 每件商品单独打折的概率（0 = 不打折）
+@export_range(0.0, 1.0, 0.01) var sale_chance: float = 0.2
 ## 打折力度（0.5 = 半价）
-@export var card_sale_ratio: float = 0.5
+@export_range(0.1, 1.0, 0.05) var sale_ratio: float = 0.5
 
-# -------------------------
-# 删卡服务
-# -------------------------
-## 删卡基础价格
-@export var delete_cost: int = 5
-## 最多删卡次数
-@export var max_deletes: int = 2
-## 每次删卡后涨价（STS 式递增）
-@export var delete_cost_growth: int = 25
+@export_group("Reroll")
+@export var reroll_cost: int = 3
+@export var reroll_growth: int = 2
+@export var max_rerolls: int = 3
 
-# -------------------------
-# 遗物（未来扩展）
-# -------------------------
-## 遗物池（预留，Demo 1.0 暂不实现遗物商店）
-@export var relic_pool: Array = []
-## 遗物对应价格
-@export var relic_prices: Array[int] = []
+@export_group("Remove")
+@export var remove_enabled: bool = true
+@export var remove_cost: int = 5
+@export var remove_growth: int = 5
+@export var max_removes: int = 2
 
 
 # =========================================================
-# 运行时辅助方法
+# 运行时辅助
 # =========================================================
 
-## 获取指定卡牌的当前价格
-func get_card_price(index: int) -> int:
-	if index < 0 or index >= card_prices.size():
-		return 0
-	var price := card_prices[index]
-	# 打折
-	if card_sale_index >= 0 and index == card_sale_index:
-		price = int(price * card_sale_ratio)
-	return price
+func get_reroll_cost(rerolls_used: int) -> int:
+	return reroll_cost + reroll_growth * rerolls_used
 
-## 获取删卡服务的当前价格（根据已删次数）
-func get_delete_cost(deletes_used: int) -> int:
-	return delete_cost + delete_cost_growth * deletes_used
 
-## 是否还能删卡
-func can_delete(deletes_used: int) -> bool:
-	return deletes_used < max_deletes
+func can_reroll(rerolls_used: int) -> bool:
+	return max_rerolls < 0 or rerolls_used < max_rerolls
 
-## 卡牌数量
-func get_card_count() -> int:
-	return card_pool.size()
+
+func get_remove_cost(removes_used: int) -> int:
+	return remove_cost + remove_growth * removes_used
+
+
+func can_remove(removes_used: int) -> bool:
+	if not remove_enabled:
+		return false
+	return max_removes < 0 or removes_used < max_removes

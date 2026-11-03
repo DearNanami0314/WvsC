@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_uveuv"]
+[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_ltvf5"]
+
+[sub_resource type="Resource" id="Resource_ittmi"]
+script = ExtResource("1_uveuv")
+effect_script_path = "res://Core/Effects/transform_card_effect.gd"
+params = {
+"card_id": "spades_a",
+"count": 1,
+"duration": "permanent",
+"mode": "become",
+"pick": "choose",
+"source": "hand"
+}
+
+[resource]
+script = ExtResource("2_ltvf5")
+id = "genesis"
+skill_name = "返璞"
+description = "选择 1 张手牌，将其永久变成 ♠A。"
+pattern_type = 6
+target_type = 1
+rarity = 2
+slot = "FULL_HOUSE"
+effects = Array[ExtResource("1_uveuv")]([SubResource("Resource_ittmi")])

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_c1b7a"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_3mkc1"]
+[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_jr3vc"]
+[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="4_7qxyx"]
+
+[sub_resource type="Resource" id="Resource_1uuof"]
+script = ExtResource("2_3mkc1")
+effect_script_path = "res://Core/Effects/transform_card_effect.gd"
+params = {
+"count": 1,
+"duration": "until_rest",
+"mode": "set_suit",
+"pick": "choose",
+"source": "discard",
+"suit": "HEART"
+}
+
+[sub_resource type="Resource" id="Resource_g4vih"]
+script = ExtResource("2_3mkc1")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 3
+}
+
+[sub_resource type="Resource" id="Resource_ccb4i"]
+script = ExtResource("3_jr3vc")
+effects = Array[ExtResource("2_3mkc1")]([SubResource("Resource_1uuof"), SubResource("Resource_g4vih")])
+
+[sub_resource type="Resource" id="Resource_f4bbb"]
+script = ExtResource("4_7qxyx")
+active_sequence = SubResource("Resource_ccb4i")
+active_choice_title = "选择效果"
+active_label = "回生 (弃牌改红桃+回收3)"
+normal_label = "作为普通牌"
+
+[resource]
+script = ExtResource("1_c1b7a")
+id = "hearts_k_revive"
+suit = 1
+rank = 13
+card_type = 3
+display_name = "回生"
+description = "主动型：选择 1 张弃牌堆的牌变成红桃，直到休息；回收 3 张牌。"
+tags = PackedStringArray("jqk", "heart", "new")
+rarity = 2
+special = SubResource("Resource_f4bbb")

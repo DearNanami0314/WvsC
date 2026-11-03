@@ -23,7 +23,7 @@ func execute(context: Dictionary) -> void:
 
 	for _i in range(actual):
 		var card = deck_manager.draw_pile.pop_front()
-		deck_manager.discard_pile.append(card)
+		# 统一走 discard_card：会触发 card_discarded、数量广播与变牌过期
+		deck_manager.discard_card(card, "discard_from_draw")
 
-	deck_manager._update_deck_count()
 	_append_log("就绪堆弃牌: %d/%d 张" % [actual, amount])

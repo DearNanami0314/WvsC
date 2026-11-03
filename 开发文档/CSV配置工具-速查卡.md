@@ -21,12 +21,13 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 |---|---|---|
 | 怪物 | `enemies/enemies.csv` | 一只怪一行（威势/技能/时间条/二阶段） |
 | 怪物技能 | `enemy_skills/enemy_skills.csv` + `enemy_skill_effects.csv` | 技能 + 效果 |
-| 玩家技能 | `skills/skills.csv` + `skill_effects.csv` | 不含槽位；`skill_effects` 支持 `parent`+`slot` 嵌套控制流 |
+| 玩家技能 | `skills/skills.csv` + `skill_effects.csv` | `slot` = 技能天然槽位；`skill_effects` 支持 `parent`+`slot` 嵌套控制流 |
 | 状态 | `statuses/statuses.csv` + `status_triggers.csv` + `status_trigger_effects.csv` + `status_apply_effects.csv` + `status_remove_effects.csv` | 状态 + 触发器 + 效果 |
 | 战斗 | `battles/battles.csv` | 一场战斗一行（敌人/奖励/布局） |
-| 卡牌 | `cards/cards.csv` + `card_special.csv` + `card_special_effects.csv` | JQK 特殊行为（hold/trigger/active） |
+| 卡牌 | `cards/cards.csv` + `card_special.csv` + `card_special_effects.csv` | 普通牌 A~10 + JQK/Joker + `rarity`；特殊行为 hold/trigger/active |
 | 剧本 | `campaigns/campaigns.csv` + `campaign_stages.csv` | 剧本 + 关卡顺序 |
-| 角色 | `characters/characters.csv` + `character_skills.csv` | 初始属性 + 技能槽位 |
+| 角色 | `characters/characters.csv` + `character_skills.csv` | 初始属性 + `starting_deck` + 技能槽位 |
+| 商店 | `shops/shops.csv` | 随机货架/稀有度权重/价格/刷新/删卡 |
 | 塔罗关卡 | `tarot/<关卡>/cards.csv` + `card_effect.csv` + `deck.csv` + `deck_constraints.csv` + `deck_effect.csv` | 一幕一套 |
 | 共享隐藏牌 | `tarot/hidden/cards.csv` + `card_effect.csv` | 各关之外，可重复使用 |
 
@@ -50,11 +51,13 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 | `trigger_type` | `Periodic` `Reactive` `Manual` |
 | `battle_type` | `Normal` `Elite` `Boss` `Event` |
 | `damage_type` | 空=`physical`；`poison` `burn` `bleed` `force` |
+| 技能 `slot` | `PAIR` `STRAIGHT` `FLUSH` `THREE_OF_A_KIND` `FULL_HOUSE` `FOUR_OF_A_KIND` `SPADE` `HEART` `CLUB` `DIAMOND` |
+| 卡牌 `rarity` / 技能 `rarity` | `Common` `Uncommon` `Rare` `Legendary` |
 | 塔罗 `card_type` | `Node` `Effect` |
 
 ## 四、效果别名（`effect` 列）
 
-`damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until`
+`damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card`
 
 通用列：`amount`（数值）、`stacks`（层数）、`damage_type`、`status`（状态 id）、`extra_params`（JSON 兜底）。
 
@@ -88,8 +91,20 @@ culling_blade,3,1,if_false,damage,5,
 `character_skills.csv`：`character_id, order, slot, skill`。槽位 = 牌型名（`PAIR`/`STRAIGHT`/`FLUSH`/`THREE_OF_A_KIND`/`FULL_HOUSE`/`FOUR_OF_A_KIND`）或花色名（`SPADE`/`HEART`/`CLUB`/`DIAMOND`）。**一个槽位只能挂一个技能**，技能可跨角色复用。
 
 `characters.csv` 里 `discard_retain`：弃牌阶段有效上限 = `base_max_hand_size + discard_retain`。
+`starting_deck`：列出该角色开局的全部卡牌 id（竖线分隔），不再自动生成或追加特殊牌。
 
-## 七、报错对照
+## 七、变牌
+
+`transform_card`：`source`(`hand`/`draw`/`discard`/`any`/`played`/`enemy`/`all_enemies`) + `pick`(`choose`/`random`/`top`/`all`) + `mode`(`set_rank`/`set_suit`/`rank_delta`/`become`/`copy_rank`) + `duration`(`until_discard`/`end_of_battle`/`until_rest`/`permanent`)。
+`copy_rank` 用 `ref: hand_first_excluding_played`；`source=hand` / `any` 会排除本次打出的牌。
+改点数/花色保留特殊能力；`become` 才替换能力；大小王不能被变。
+
+## 八、商店
+
+`shops.csv` 每行一个商店：`card_offer_count` / `skill_offer_count` / `card_rarity_weights` / `skill_rarity_weights` / `sale_chance` / `reroll_*` / `remove_*`。
+技能购买只会顶替 `skills.csv` 里 `slot` 对应的槽位，不能移动槽位；每个商店只能删 1 张牌。
+
+## 九、报错对照
 
 | 报错 | 处理 |
 |---|---|

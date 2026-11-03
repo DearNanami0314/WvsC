@@ -37,4 +37,5 @@ id = "poison_burst"
 skill_name = "毒素激发"
 description = "若目标已有中毒则翻倍，否则施加 5 层中毒。"
 pattern_type = 2
+slot = "PAIR"
 effects = Array[ExtResource("1_srf7s")]([SubResource("Resource_gog67")])

@@ -12,6 +12,8 @@ extends Resource
 # 等接口，探索效果就是调用这些方法，无需单独的效果类体系。
 # =========================================================
 
+const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
+
 # -------------------------
 # 经济
 # -------------------------
@@ -54,6 +56,12 @@ extends Resource
 ## 添加持续性战斗前置状态 {status_id: stacks}，每次战斗开始时自动施加
 ## 例: {"divine_shield": 1} → 每次战斗开始获得 1 层闪避
 @export var add_pre_battle_statuses: Dictionary = {}
+
+# -------------------------
+# 休息区
+# -------------------------
+## 是否算作“休息区”：会清理所有 until_rest 的变牌
+@export var is_rest: bool = false
 
 
 # =========================================================
@@ -103,6 +111,10 @@ func apply(stats: CharacterStats) -> void:
 		var stacks: int = int(add_pre_battle_statuses[status_id])
 		stats.add_pre_battle_status(status_id, stacks)
 
+	# 休息区：清理 until_rest 的变牌
+	if is_rest:
+		stats.on_rest()
+
 
 ## 是否为空效果（无任何修改）
 func is_empty() -> bool:
@@ -114,7 +126,8 @@ func is_empty() -> bool:
 		and destroy_random_cards == 0 \
 		and set_flags.is_empty() \
 		and add_modifiers.is_empty() \
-		and add_pre_battle_statuses.is_empty()
+		and add_pre_battle_statuses.is_empty() \
+		and not is_rest
 
 
 # =========================================================
@@ -125,4 +138,8 @@ func _discard_from_draw(stats: CharacterStats, amount: int) -> void:
 	for i in range(amount):
 		if stats.draw_pile.is_empty():
 			break
-		stats.discard_pile.append(stats.draw_pile.pop_front())
+		var card = stats.draw_pile.pop_front()
+		if card is CardInstance:
+			# 战斗外没有 DeckManager，直接执行“进入弃牌堆”的过期
+			card.expire_duration(CardTransformScript.Duration.UNTIL_DISCARD)
+		stats.discard_pile.append(card)

@@ -1,15 +1,67 @@
-﻿id,suit,rank,cost,card_type,display_name,description,art,tags,special_skill_id
-clubs_j,Club,11,0,Passive Hold,♣J,持有型：战斗开始时，获得 1 层荊棘。,,jqk|club,
-clubs_k,Club,13,0,Active,♣K,主动型：单独打出时，可选择附加 3 层易伤。,,jqk|club,
-clubs_q,Club,12,0,Passive Trigger,♣Q,被动型：随牌型打出时，附加 1 层易伤。,,jqk|club,
-diamonds_j,Diamond,11,0,Passive Hold,♦J,持有型：在牌库时，弃牌阶段手牌上限 +1。,,jqk|diamond,
-diamonds_k,Diamond,13,0,Active,♦K,主动型：单独打出时，可选择检览牌堆颖 5 张。,,jqk|diamond,
-diamonds_q,Diamond,12,0,Passive Trigger,♦Q,被动型：随牌型打出时，获得 1 层活力。,,jqk|diamond,
-hearts_j,Heart,11,0,Passive Hold,♥J,持有型：在牌库时，恢复生命 +1。,,jqk|heart,
-hearts_k,Heart,13,0,Active,♥K,主动型：单独打出时，可选择抽 3 张牌并获得 3 层虚损。,,jqk|heart,
-hearts_q,Heart,12,0,Passive Trigger,♥Q,被动型：随牌型打出时，先抽 1 张牌再结算技能。,,jqk|heart,
-joker_big,Spade,14,0,Big Joker,大王,作为单牌打出时，可选择使用预言之力，抽 3 张牌。,,joker,
-joker_small,Spade,15,0,Small Joker,小王,战斗开始时，获得阿瓦隆庇护。,,joker,
-spades_j,Spade,11,0,Passive Hold,♠J,持有型：在牌库时，造成的伤害 +1。,,jqk|spade,
-spades_k,Spade,13,0,Active,♠K,主动型：单独打出时，可选择造成 5 层中毒。,,jqk|spade,
-spades_q,Spade,12,0,Passive Trigger,♠Q,被动型：随牌型打出时，额外造成 3 点伤害。,,jqk|spade,
+﻿id,suit,rank,cost,card_type,display_name,description,art,tags,special_skill_id,rarity
+clubs_10,Club,10,0,Normal,♣10,,,base,,Common
+clubs_2,Club,2,0,Normal,♣2,,,base,,Common
+clubs_3,Club,3,0,Normal,♣3,,,base,,Common
+clubs_4,Club,4,0,Normal,♣4,,,base,,Common
+clubs_5,Club,5,0,Normal,♣5,,,base,,Common
+clubs_6,Club,6,0,Normal,♣6,,,base,,Common
+clubs_7,Club,7,0,Normal,♣7,,,base,,Common
+clubs_8,Club,8,0,Normal,♣8,,,base,,Common
+clubs_9,Club,9,0,Normal,♣9,,,base,,Common
+clubs_a,Club,1,0,Normal,♣A,,,base,,Common
+clubs_j,Club,11,0,Passive Hold,♣J,持有型：战斗开始时，获得 1 层荊棘。,,jqk|club,,Uncommon
+clubs_k,Club,13,0,Active,♣K,主动型：单独打出时，可选择附加 3 层易伤。,,jqk|club,,Rare
+clubs_k_breaker,Club,13,0,Active,破甲,主动型：单独打出时，可选择清除目标 5 点护甲并造成 3 点伤害。,,jqk|club|new,,Uncommon
+clubs_k_chameleon,Club,13,0,Active,变色,主动型：单独打出时，可选择一张手牌改变其花色，直到它进入弃牌堆。,,jqk|club|new,,Rare
+clubs_k_corrode,Club,13,0,Active,侵蚀,主动型：选择 1 张敌方威势牌点数 -1，直到进入弃牌堆；对该敌人施加 2 层易伤。,,jqk|club|new,,Rare
+clubs_q,Club,12,0,Passive Trigger,♣Q,被动型：随牌型打出时，附加 1 层易伤。,,jqk|club,,Uncommon
+diamonds_10,Diamond,10,0,Normal,♦10,,,base,,Common
+diamonds_2,Diamond,2,0,Normal,♦2,,,base,,Common
+diamonds_3,Diamond,3,0,Normal,♦3,,,base,,Common
+diamonds_4,Diamond,4,0,Normal,♦4,,,base,,Common
+diamonds_5,Diamond,5,0,Normal,♦5,,,base,,Common
+diamonds_6,Diamond,6,0,Normal,♦6,,,base,,Common
+diamonds_7,Diamond,7,0,Normal,♦7,,,base,,Common
+diamonds_8,Diamond,8,0,Normal,♦8,,,base,,Common
+diamonds_9,Diamond,9,0,Normal,♦9,,,base,,Common
+diamonds_a,Diamond,1,0,Normal,♦A,,,base,,Common
+diamonds_j,Diamond,11,0,Passive Hold,♦J,持有型：在牌库时，弃牌阶段手牌上限 +1。,,jqk|diamond,,Uncommon
+diamonds_j_bulwark,Diamond,11,0,Passive Hold,铁壁,持有型：战斗开始时，获得 2 点护甲。,,jqk|diamond|new,,Common
+diamonds_k,Diamond,13,0,Active,♦K,主动型：单独打出时，可选择检览牌堆颖 5 张。,,jqk|diamond,,Rare
+diamonds_k_bastion,Diamond,13,0,Active,坚垒,主动型：全部手牌变成方块，直到进入弃牌堆；获得 4 点护甲。,,jqk|diamond|new,,Rare
+diamonds_k_foresight,Diamond,13,0,Active,预见,主动型：单独打出时，可选择检视牌堆顶 3 张，将其中 1 张收入手牌。,,jqk|diamond|new,,Uncommon
+diamonds_q,Diamond,12,0,Passive Trigger,♦Q,被动型：随牌型打出时，获得 1 层活力。,,jqk|diamond,,Uncommon
+diamonds_q_focus,Diamond,12,0,Passive Trigger,聚气,被动型：随牌型打出时，获得 1 层力量。,,jqk|diamond|new,,Uncommon
+hearts_10,Heart,10,0,Normal,♥10,,,base,,Common
+hearts_2,Heart,2,0,Normal,♥2,,,base,,Common
+hearts_3,Heart,3,0,Normal,♥3,,,base,,Common
+hearts_4,Heart,4,0,Normal,♥4,,,base,,Common
+hearts_5,Heart,5,0,Normal,♥5,,,base,,Common
+hearts_6,Heart,6,0,Normal,♥6,,,base,,Common
+hearts_7,Heart,7,0,Normal,♥7,,,base,,Common
+hearts_8,Heart,8,0,Normal,♥8,,,base,,Common
+hearts_9,Heart,9,0,Normal,♥9,,,base,,Common
+hearts_a,Heart,1,0,Normal,♥A,,,base,,Common
+hearts_j,Heart,11,0,Passive Hold,♥J,持有型：在牌库时，恢复生命 +1。,,jqk|heart,,Uncommon
+hearts_j_renew,Heart,11,0,Passive Hold,回春,持有型：战斗开始时，从弃牌堆回收 2 张牌。,,jqk|heart|new,,Uncommon
+hearts_k,Heart,13,0,Active,♥K,主动型：单独打出时，可选择抽 3 张牌并获得 3 层虚损。,,jqk|heart,,Rare
+hearts_k_bloodpact,Heart,13,0,Active,血契,主动型：单独打出时，若抽牌堆少于总牌数的 1/3，回收 6 张牌；否则抽 2 张牌并获得 2 层虚损。,,jqk|heart|new,,Rare
+hearts_k_revive,Heart,13,0,Active,回生,主动型：选择 1 张弃牌堆的牌变成红桃，直到休息；回收 3 张牌。,,jqk|heart|new,,Rare
+hearts_q,Heart,12,0,Passive Trigger,♥Q,被动型：随牌型打出时，先抽 1 张牌再结算技能。,,jqk|heart,,Uncommon
+joker_big,Spade,14,0,Big Joker,大王,作为单牌打出时，可选择使用预言之力，抽 3 张牌。,,joker,,Legendary
+joker_small,Spade,15,0,Small Joker,小王,战斗开始时，获得阿瓦隆庇护。,,joker,,Legendary
+spades_10,Spade,10,0,Normal,♠10,,,base,,Common
+spades_2,Spade,2,0,Normal,♠2,,,base,,Common
+spades_3,Spade,3,0,Normal,♠3,,,base,,Common
+spades_4,Spade,4,0,Normal,♠4,,,base,,Common
+spades_5,Spade,5,0,Normal,♠5,,,base,,Common
+spades_6,Spade,6,0,Normal,♠6,,,base,,Common
+spades_7,Spade,7,0,Normal,♠7,,,base,,Common
+spades_8,Spade,8,0,Normal,♠8,,,base,,Common
+spades_9,Spade,9,0,Normal,♠9,,,base,,Common
+spades_a,Spade,1,0,Normal,♠A,,,base,,Common
+spades_j,Spade,11,0,Passive Hold,♠J,持有型：在牌库时，造成的伤害 +1。,,jqk|spade,,Uncommon
+spades_k,Spade,13,0,Active,♠K,主动型：单独打出时，可选择造成 5 层中毒。,,jqk|spade,,Rare
+spades_k_assimilate,Spade,13,0,Active,同化,主动型：选择 1 张手牌，将其点数变成手牌第一张牌的点数，直到战斗结束。,,jqk|spade|new,,Rare
+spades_k_venomfang,Spade,13,0,Active,毒牙,主动型：单独打出时，可选择对目标施加 4 层中毒并抽 1 张牌。,,jqk|spade|new,,Rare
+spades_q,Spade,12,0,Passive Trigger,♠Q,被动型：随牌型打出时，额外造成 3 点伤害。,,jqk|spade,,Uncommon

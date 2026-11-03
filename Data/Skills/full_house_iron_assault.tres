@@ -16,4 +16,5 @@ id = "full_house_iron_assault"
 skill_name = "Iron Assault"
 description = "葫芦默认技能：对单个敌人造成 12 点伤害。"
 pattern_type = 6
+slot = "FULL_HOUSE"
 effects = Array[ExtResource("2_configured")]([SubResource("Resource_v5u64")])

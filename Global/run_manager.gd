@@ -90,6 +90,9 @@ func start_new_demo_run(campaign: CampaignData = null, seed_text: String = "") -
 		Log.s("使用固定种子：%s (seed=%d)" % [config.run_seed_text, config.run_seed], "SYSTEM")
 	character_stats = CHARACTER_STATS_SCRIPT.new()
 	character_stats.init_from_data(config.character_data)
+	# 覆盖初始金币（campaign.starting_gold）
+	if config.starting_gold > 0:
+		character_stats.gold = config.starting_gold
 	if character_stats.loop_count == 0:
 		character_stats.loop_count = 1
 	run_state = RunState.new()
@@ -263,10 +266,13 @@ func _grant_battle_rewards(node: BattleNode) -> void:
 	if character_stats == null:
 		Log.d("[RunManager] character_stats 为空，跳过奖励")
 		return
-	# 金币奖励
-	if node.rewards_gold > 0:
-		character_stats.add_gold(node.rewards_gold)
-		Log.d("[RunManager] 金币奖励 +%d (当前=%d)" % [node.rewards_gold, character_stats.gold])
+	# 金币奖励：节点固定值优先；为 0 时回退到 BattleConfig 的随机区间
+	var gold_reward := node.rewards_gold
+	if gold_reward <= 0 and node.battle_config != null:
+		gold_reward = node.battle_config.get_gold_reward()
+	if gold_reward > 0:
+		character_stats.add_gold(gold_reward)
+		Log.d("[RunManager] 金币奖励 +%d (当前=%d)" % [gold_reward, character_stats.gold])
 	# 固定卡牌奖励
 	Log.d("[RunManager] 固定卡牌奖励数量=%d" % node.rewards_cards.size())
 	for card in node.rewards_cards:

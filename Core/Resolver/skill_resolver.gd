@@ -65,6 +65,7 @@ func resolve_played_cards(cards: Array, pattern_type: int, context: Dictionary =
 	effect_context["targets"] = targets
 	effect_context["skill_name"] = skill_name
 	effect_context["pattern_type"] = pattern_type
+	effect_context["cards"] = cards.duplicate()
 	effect_context["source_node"] = context.get("player_controller")
 	# 技能由玩家打出 → 释放者侧别固定为 PLAYER
 	# （未来敌方技能系统接入时，敌方 SkillResolver 传 ENEMY）

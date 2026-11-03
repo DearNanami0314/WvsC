@@ -1,15 +1,27 @@
 ﻿card_id,order,trigger_timing,active_choice_title,active_label,normal_label
 clubs_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 clubs_k,1,After Pattern,选择效果,猎刃印记 (3层易伤),作为普通牌
+clubs_k_breaker,1,After Pattern,选择效果,破甲 (清5护甲+3伤害),作为普通牌
+clubs_k_chameleon,1,After Pattern,选择效果,变色 (选1张手牌改任意花色),作为普通牌
+clubs_k_corrode,1,After Pattern,选择效果,侵蚀 (敌方点数-1+易伤2),作为普通牌
 clubs_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 diamonds_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+diamonds_j_bulwark,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 diamonds_k,1,After Pattern,选择效果,预知显现 (检览5张),作为普通牌
+diamonds_k_bastion,1,After Pattern,选择效果,坚垒 (全体手牌变方块+4护甲),作为普通牌
+diamonds_k_foresight,1,After Pattern,选择效果,预见 (检视3张+抽1),作为普通牌
 diamonds_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+diamonds_q_focus,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 hearts_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
+hearts_j_renew,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 hearts_k,1,After Pattern,选择效果,魔力爆发 (抽3张+3层虚损),作为普通牌
+hearts_k_bloodpact,1,After Pattern,选择效果,血契 (低牌堆回收6 / 否则抽2+虚损2),作为普通牌
+hearts_k_revive,1,After Pattern,选择效果,回生 (弃牌改红桃+回收3),作为普通牌
 hearts_q,1,Before Pattern,选择技能,使用特殊技能,使用普通技能
 joker_big,1,After Pattern,预言之力,预言之力 (抽3张牌),作为普通牌
 joker_small,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 spades_j,1,After Pattern,选择技能,使用特殊技能,使用普通技能
 spades_k,1,After Pattern,选择效果,蛇毒 (5层中毒),作为普通牌
+spades_k_assimilate,1,After Pattern,选择效果,同化 (复制手牌第一张点数),作为普通牌
+spades_k_venomfang,1,After Pattern,选择效果,毒牙 (4层中毒+抽1),作为普通牌
 spades_q,1,After Pattern,选择技能,使用特殊技能,使用普通技能

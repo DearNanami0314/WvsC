@@ -17,6 +17,13 @@ enum CardType {
 	SMALL_JOKER,
 }
 
+enum Rarity {
+	COMMON,
+	UNCOMMON,
+	RARE,
+	LEGENDARY,
+}
+
 @export_group("Card Attributes")
 @export var id: String
 @export var suit: Suit
@@ -32,6 +39,7 @@ enum CardType {
 @export_group("Card Tags")
 @export var tags: PackedStringArray = PackedStringArray()
 @export var special_skill_id: String = ""
+@export var rarity: Rarity = Rarity.COMMON
 
 @export_group("Special Behavior")
 ## 特殊牌行为（JQK/Joker）。普通牌为 null。

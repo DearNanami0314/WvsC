@@ -18,6 +18,7 @@ extends RefCounted
 # 用 preload 显式引用以避免对全局 class_name 注册顺序的依赖
 const _SkillLibrary := preload("res://Core/Skills/skill_registry.gd")
 const _DeckFactory := preload("res://Deck/deck_factory.gd")
+const _CardTransform := preload("res://Core/Cards/card_transform.gd")
 
 # -------------------------
 # 身份
@@ -76,10 +77,12 @@ var little_joker_used: bool = false
 # -------------------------
 # 全局加成（牌库中有特定牌时生效，进出牌堆时增减）
 # -------------------------
-## 额外伤害加成（♠J 持有时 +1）
+## 额外伤害加成（由牌库中的被动牌通过 passive_bonus 效果提供）
 var bonus_damage: int = 0
-## 额外治疗加成（♥J 持有时 +1）
+## 额外治疗加成（由牌库中的被动牌通过 passive_bonus 效果提供）
 var bonus_heal: int = 0
+## 牌库提供的额外弃牌保留数（由 passive_bonus 效果重算，不存档）
+var passive_discard_retain: int = 0
 
 # -------------------------
 # 基础属性（base 值 + modifiers 修正）
@@ -196,8 +199,23 @@ func load_from_save(save_data: Dictionary) -> void:
 	stage_index = save_data.get("stage_index", 0)
 	loop_count = save_data.get("loop_count", 0)
 
-	# 技能列表：从 [{id}] 反序列化（Skill 是纯 .tres 静态资源，无运行时字段）
-	skills = _deserialize_skills(save_data.get("skills", []))
+	# 技能：skill_slots 是唯一事实来源
+	# 新存档直接恢复 {slot: skill_id}；旧存档只有 skills 数组时按原槽位顺序回填
+	var saved_slots: Dictionary = save_data.get("skill_slots", {})
+	if not saved_slots.is_empty():
+		skill_slots.clear()
+		for slot in saved_slots.keys():
+			var s := _SkillLibrary.get_skill_by_id(str(saved_slots[slot]))
+			if s != null:
+				skill_slots[str(slot)] = s
+		skills.assign(skill_slots.values())
+	else:
+		var saved_skills := _deserialize_skills(save_data.get("skills", []))
+		if not saved_skills.is_empty():
+			var slot_keys := skill_slots.keys()
+			for i in range(mini(saved_skills.size(), slot_keys.size())):
+				skill_slots[slot_keys[i]] = saved_skills[i]
+			skills.assign(skill_slots.values())
 
 	# flags 需要 Array[String]
 	flags.clear()
@@ -229,6 +247,7 @@ func export_save() -> Dictionary:
 		"discard_pile": _serialize_pile(discard_pile),
 		"destroyed_pile": _serialize_pile(destroyed_pile),
 		"skills": _serialize_skills(skills),
+		"skill_slots": _serialize_skill_slots(skill_slots),
 		"base_cards_per_turn": base_cards_per_turn,
 		"base_max_hand_size": base_max_hand_size,
 		"base_discard_retain": base_discard_retain,
@@ -243,20 +262,35 @@ func export_save() -> Dictionary:
 	}
 
 
-## 序列化牌堆：CardInstance -> {id, corrupted, instance_id}
-## 因 CardInstance 是 RefCounted/Resource，JSON 无法可靠序列化为完整对象，
-## 必须拆成基础数据；读档时通过 DeckFactory.get_card_by_id + CardInstance.from_template 重建。
+## 序列化牌堆：CardInstance -> {id, base_id, corrupted, instance_id, transforms}
+## 变牌后 id 可能已经变了，所以必须同时保存 base_id + transforms。
 static func _serialize_pile(pile: Array) -> Array:
 	var out: Array = []
 	for card in pile:
 		if not (card is CardInstance):
 			push_warning("[CharacterStats] 跳过非 CardInstance 牌: %s" % str(card))
 			continue
+		var t_list: Array = []
+		for t in card.transforms:
+			if t != null:
+				t_list.append(t.to_dict())
 		out.append({
 			"id": card.id,
+			"base_id": card.get_base_id(),
 			"corrupted": card.corrupted,
 			"instance_id": card.instance_id,
+			"transforms": t_list,
 		})
+	return out
+
+
+## 序列化技能槽位：{slot: skill_id}
+static func _serialize_skill_slots(slots: Dictionary) -> Dictionary:
+	var out := {}
+	for slot in slots.keys():
+		var s = slots[slot]
+		if s is Skill:
+			out[str(slot)] = s.id
 	return out
 
 
@@ -272,20 +306,30 @@ static func _serialize_skills(skills_arr: Array) -> Array:
 	return out
 
 
-## 反序列化牌堆：[{id, corrupted, instance_id}] -> Array[CardInstance]
-## 保留运行时字段（corrupted/instance_id）以确保 UI 选中与腐蚀状态一致。
+## 反序列化牌堆：[{id, base_id, corrupted, instance_id, transforms}] -> Array[CardInstance]
+## 旧存档没有 base_id/transforms，按无变化处理。
 static func _deserialize_pile(arr: Array) -> Array:
 	var out: Array = []
 	for entry in arr:
 		if not (entry is Dictionary):
 			continue
-		var card_id: String = str(entry.get("id", ""))
+		var card_id: String = str(entry.get("base_id", entry.get("id", "")))
 		var data := _DeckFactory.get_card_by_id(card_id)
 		if data == null:
 			continue
 		var inst := CardInstance.from_template(data)
 		if inst == null:
 			continue
+
+		# 恢复变化
+		var raw_transforms: Array = entry.get("transforms", [])
+		for tdata in raw_transforms:
+			var tr = _CardTransform.from_dict(tdata)
+			if tr != null:
+				inst.transforms.append(tr)
+		if not inst.transforms.is_empty():
+			inst.recompute()
+
 		inst.corrupted = bool(entry.get("corrupted", false))
 		var saved_iid: String = str(entry.get("instance_id", ""))
 		if not saved_iid.is_empty():
@@ -320,9 +364,9 @@ func get_cards_per_turn() -> int:
 func get_max_hand_size() -> int:
 	return base_max_hand_size + int(modifiers.get("max_hand_size", 0))
 
-## 弃牌保留数 = base + 修正
+## 弃牌保留数 = base + 修正 + 牌库被动加成
 func get_discard_retain() -> int:
-	return base_discard_retain + int(modifiers.get("discard_retain", 0))
+	return base_discard_retain + int(modifiers.get("discard_retain", 0)) + passive_discard_retain
 
 ## 伤害乘数（1.0 = 无修正，1.5 = +50% 伤害）
 func get_damage_multiplier() -> float:
@@ -356,24 +400,45 @@ func remove_modifier(key: String, value: float) -> void:
 # 技能管理
 # =========================================================
 
-## 替换技能（升级/事件选择时调用）
+## 设置某个槽位的技能（商店学习 / 事件替换）
+## 槽位名 = PatternTypes.Type 枚举名（PAIR/FLUSH/...）或 CardData.Suit 枚举名（SPADE/HEART/...）
+func set_skill_slot(slot: String, new_skill: Skill) -> bool:
+	var key := slot.strip_edges().to_upper()
+	if key.is_empty() or new_skill == null:
+		push_warning("[CharacterStats] set_skill_slot: slot 或 skill 为空")
+		return false
+
+	var old_skill = skill_slots.get(key)
+	skill_slots[key] = new_skill
+	skills.assign(skill_slots.values())
+	Log.d("[CharacterStats] 技能槽位更新: %s: %s → %s" % [
+		key,
+		str(old_skill.skill_name) if old_skill != null else "空",
+		new_skill.skill_name,
+	])
+	return true
+
+## 替换技能：找到旧技能所在槽位并替换（保留旧接口）
 func replace_skill(old_skill: Skill, new_skill: Skill) -> void:
-	var idx := skills.find(old_skill)
-	if idx >= 0:
-		skills[idx] = new_skill
-		Log.d("[CharacterStats] 技能替换: index=%d, %s → %s" % [idx, old_skill.skill_name, new_skill.skill_name])
-	else:
-		push_warning("[CharacterStats] replace_skill: 未找到技能 %s" % old_skill.skill_name)
+	for slot in skill_slots.keys():
+		if skill_slots[slot] == old_skill:
+			set_skill_slot(str(slot), new_skill)
+			return
+	push_warning("[CharacterStats] replace_skill: 未找到技能 %s" % old_skill.skill_name)
 
-## 获得新技能
-func add_skill(new_skill: Skill) -> void:
-	skills.append(new_skill)
-	Log.d("[CharacterStats] 获得技能: %s" % new_skill.skill_name)
+## 兼容旧接口：技能必须绑定槽位才能进入 SkillResolver
+func add_skill(_new_skill: Skill) -> void:
+	push_warning("[CharacterStats] add_skill 已弃用：请用 set_skill_slot(slot, skill)")
 
-## 移除技能
+## 移除技能（同时清空对应槽位）
 func remove_skill(skill: Skill) -> void:
-	skills.erase(skill)
-	Log.d("[CharacterStats] 移除技能: %s" % skill.skill_name)
+	for slot in skill_slots.keys():
+		if skill_slots[slot] == skill:
+			skill_slots.erase(slot)
+			skills.assign(skill_slots.values())
+			Log.d("[CharacterStats] 移除技能: %s（槽位 %s）" % [skill.skill_name, str(slot)])
+			return
+	push_warning("[CharacterStats] remove_skill: 未找到技能 %s" % skill.skill_name)
 
 
 # =========================================================
@@ -418,12 +483,24 @@ func destroy_random_cards(count: int) -> int:
 		Log.d("[CharacterStats] 随机销毁: %s" % entry.card.id)
 	return destroyed
 
-## 篝火休整：弃牌堆 → 就绪牌堆，洗牌
+## 篝火休整：弃牌堆 → 就绪牌堆，洗牌；同时清理“直到休息区”的变化
 func rest_at_bonfire() -> void:
 	while not discard_pile.is_empty():
 		draw_pile.append(discard_pile.pop_front())
 	draw_pile.shuffle()
+	on_rest()
 	Log.d("[CharacterStats] 篝火休整: 就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
+
+
+## 抵达休息区：清理所有“直到休息区”的变牌
+func on_rest() -> void:
+	var changed := 0
+	for pile in [draw_pile, discard_pile, destroyed_pile]:
+		for card in pile:
+			if card is CardInstance and card.expire_duration(_CardTransform.Duration.UNTIL_REST):
+				changed += 1
+	if changed > 0:
+		Log.d("[CharacterStats] 休息区清理变牌: %d 张" % changed)
 
 
 # =========================================================

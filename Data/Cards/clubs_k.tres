@@ -34,4 +34,5 @@ card_type = 3
 display_name = "♣K"
 description = "主动型：单独打出时，可选择附加 3 层易伤。"
 tags = PackedStringArray("jqk", "club")
+rarity = 2
 special = SubResource("Resource_mbeu1")

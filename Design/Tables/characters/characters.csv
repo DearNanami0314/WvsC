@@ -1,2 +1,2 @@
-﻿id,display_name,base_hp,big_joker,little_joker,base_deck,base_cards_per_turn,base_max_hand_size,initial_hand_size,discard_retain,base_gold
-merlin,梅林,60,joker_big,joker_small,,5,8,5,0,0
+﻿id,display_name,base_hp,big_joker,little_joker,starting_deck,base_cards_per_turn,base_max_hand_size,initial_hand_size,discard_retain,base_gold
+merlin,梅林,60,joker_big,joker_small,spades_a|spades_2|spades_3|spades_4|spades_5|spades_6|spades_7|spades_8|spades_9|spades_10|spades_j|spades_q|spades_k|hearts_a|hearts_2|hearts_3|hearts_4|hearts_5|hearts_6|hearts_7|hearts_8|hearts_9|hearts_10|hearts_j|hearts_q|hearts_k|clubs_a|clubs_2|clubs_3|clubs_4|clubs_5|clubs_6|clubs_7|clubs_8|clubs_9|clubs_10|clubs_j|clubs_q|clubs_k|diamonds_a|diamonds_2|diamonds_3|diamonds_4|diamonds_5|diamonds_6|diamonds_7|diamonds_8|diamonds_9|diamonds_10|diamonds_j|diamonds_q|diamonds_k,5,8,5,0,0

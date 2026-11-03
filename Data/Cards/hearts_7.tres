@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_5fius"]
+
+[resource]
+script = ExtResource("1_5fius")
+id = "hearts_7"
+suit = 1
+rank = 7
+display_name = "♥7"
+tags = PackedStringArray("base")

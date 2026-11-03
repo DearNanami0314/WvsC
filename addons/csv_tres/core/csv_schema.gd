@@ -47,6 +47,8 @@ static func effect_alias_map() -> Dictionary:
 		"replay_last_skill": base + "replay_last_skill_effect.gd",
 		"damage_lowest_enemy_chain": base + "damage_lowest_enemy_chain_effect.gd",
 		"set_var": base + "set_var_effect.gd",
+		"passive_bonus": base + "passive_bonus_effect.gd",
+		"transform_card": base + "transform_card_effect.gd",
 	}
 
 
@@ -156,6 +158,7 @@ static func all() -> Dictionary:
 								"trigger": "trigger_sequence",
 								"active": "active_sequence",
 							},
+							"branch_map": _effect_branches(),
 							"wrap_script": "res://Core/Cards/effect_sequence.gd",
 							"alias_col": "effect",
 							"alias_map": effect_alias_map(),
@@ -199,7 +202,7 @@ static func all() -> Dictionary:
 			"refs": {
 				"big_joker": {"mode": "ref", "folder": "res://Data/Cards/", "by": "id"},
 				"little_joker": {"mode": "ref", "folder": "res://Data/Cards/", "by": "id"},
-				"base_deck": {"mode": "ref_list", "folder": "res://Data/Cards/", "by": "id"},
+				"starting_deck": {"mode": "ref_list", "folder": "res://Data/Cards/", "by": "id"},
 			},
 			"children": [
 				{
@@ -210,6 +213,18 @@ static func all() -> Dictionary:
 					"children": [],
 				},
 			],
+		},
+		"shops": {
+			"id": "shops",
+			"csv": "shops/shops.csv",
+			"script": "res://CustomResources/shop_data.gd",
+			"folder": "res://Data/Shops/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/shop_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [],
 		},
 		# 共享隐藏塔罗牌（各关之外，独立事件；由效果按需插入，可重复使用）
 		"tarot_hidden": {
@@ -371,6 +386,7 @@ static func registry_specs() -> Array:
 		{"folder": "res://Data/Skills/", "key": "id", "out": "res://Generated/skill_registry.gd"},
 		{"folder": "res://Data/Statuses/", "key": "id", "out": "res://Generated/status_registry.gd"},
 		{"folder": "res://Data/Cards/", "key": "id", "out": "res://Generated/card_registry.gd"},
+		{"folder": "res://Data/Shops/", "key": "id", "out": "res://Generated/shop_registry.gd"},
 		{"folder": "res://Data/Campaigns/", "key": "campaign_id", "out": "res://Generated/campaign_registry.gd"},
 		# 共享隐藏塔罗牌（各关之外）
 		{"folder": "res://Data/Tarot/hidden/cards/", "key": "card_id", "out": "res://Generated/tarot_hidden_registry.gd"},

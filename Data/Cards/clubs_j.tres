@@ -31,4 +31,5 @@ card_type = 1
 display_name = "♣J"
 description = "持有型：战斗开始时，获得 1 层荊棘。"
 tags = PackedStringArray("jqk", "club")
+rarity = 1
 special = SubResource("Resource_dooea")

@@ -17,4 +17,5 @@ skill_name = "钻石护体"
 description = "♦ 单张：获得 2 点护甲。"
 pattern_type = 1
 target_type = 1
+slot = "DIAMOND"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_e4bq8")])

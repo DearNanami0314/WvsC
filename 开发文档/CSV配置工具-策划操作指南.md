@@ -148,7 +148,7 @@ CSV 落到 `.tres` 的位置：
 | `battles.enemies` | 多个怪物 id |
 | `battles.card_reward_pool` | 多个卡牌 id |
 | `characters.big_joker` / `little_joker` | 卡牌 id |
-| `characters.base_deck` | 卡牌 id 列表 |
+| `characters.starting_deck` | 卡牌 id 列表（这个角色开局的全部牌，含普通牌与特殊牌） |
 | `character_skills.skill` | 技能 id |
 | `skills.effects` 子表里的 `status` | 状态 id |
 | 塔罗 `node_pool` | 节点 id 列表 |
@@ -255,7 +255,7 @@ CSV 落到 `.tres` 的位置：
 ### 5.3 玩家技能 `skills.csv` + `skill_effects.csv`
 
 > 和怪物技能结构一样，但**没有 `priority`**。
-> 技能本身**不记录「属于哪个角色、占哪个槽位」**——槽位绑定在角色子表 `character_skills.csv`（见 §5.8）。
+> 角色初始绑定仍在角色子表 `character_skills.csv`（见 §5.8）；`skills.csv` 的 `slot` 只表示“这个技能天然对应哪个槽位”，商店购买时用它决定顶替哪个槽位。
 
 **主表 `skills.csv`**
 
@@ -266,6 +266,7 @@ CSV 落到 `.tres` 的位置：
 | `pattern_type` | 打出的牌型 |
 | `target_type` | 目标（`Self` / `Single Enemy` / `All Enemies`…） |
 | `rarity` | 稀有度 |
+| `slot` | 技能天然对应的槽位：`PAIR` / `STRAIGHT` / `FLUSH` / `THREE_OF_A_KIND` / `FULL_HOUSE` / `FOUR_OF_A_KIND` / `SPADE` / `HEART` / `CLUB` / `DIAMOND`。留空时由 `pattern_type` 推导；`Single` 技能必须显式填花色槽位 |
 
 **子表 `skill_effects.csv`**
 
@@ -341,15 +342,18 @@ CSV 落到 `.tres` 的位置：
 
 | 列 | 含义 |
 |---|---|
-| `id` | 卡牌 id（也是文件名） |
+| `id` | 卡牌 id（也是文件名）。普通牌用可读 id：`spades_a` / `spades_2` … `diamonds_10`；特殊牌沿用 `clubs_j` 等 |
 | `suit` | `Spade` / `Heart` / `Club` / `Diamond` |
 | `rank` | 点数 1~13 |
-| `cost` | 费用 |
+| `cost` | 费用（当前未使用，保留） |
 | `card_type` | `Normal` / `Passive Hold` / `Passive Trigger` / `Active` / `Big Joker` / `Small Joker` |
 | `display_name` / `description` | 显示名 / 描述 |
 | `art` | 卡面图路径 |
 | `tags` | 标签（竖线分隔） |
 | `special_skill_id` | 关联的特殊技能 id（可空） |
+| `rarity` | `Common` / `Uncommon` / `Rare` / `Legendary`；商店按稀有度定价（5±1 / 8±2 / 12±3 / 20±4） |
+
+> 普通牌 A~10 现在也在这张表里（40 行），不再由程序生成。角色的初始牌组由 `characters.csv` 的 `starting_deck` 决定。
 
 **子表 `card_special.csv`**（JQK 特殊行为）
 
@@ -363,7 +367,12 @@ CSV 落到 `.tres` 的位置：
 
 **子表 `card_special_effects.csv`**（特殊行为的效果）
 
-列：`card_id, order, slot, effect, amount, stacks, damage_type, status, extra_params`
+列：`card_id, order, slot, parent, branch, effect, amount, stacks, damage_type, status, extra_params`
+
+- `slot`：`hold` / `trigger` / `active`，表示这套效果属于哪个钩子。
+- `parent`：父效果的 `order`（留空 = 顶层）。
+- `branch`：条件/循环的分支名（`if_true` / `if_false` / `body` / `seq`），留空 = 顶层。
+- 例：♥K 血契的 `conditional` 在 `order=1`，两个分支行写 `parent=1` + `branch=if_true/if_false`。
 
 > `slot` = `hold` / `trigger` / `active`，对应三种特殊行为序列。
 
@@ -402,7 +411,7 @@ CSV 落到 `.tres` 的位置：
 | `display_name` | 名字 |
 | `base_hp` | 初始/最大生命 |
 | `big_joker` / `little_joker` | 大王/小王（`cards.csv` 的 id） |
-| `base_deck` | 基础牌组（一般留空，程序自动生成 40 张 A~10） |
+| `starting_deck` | 初始牌组：列出该角色开局的所有卡牌 id（竖线分隔）。普通牌 A~10 与特殊牌都要显式列出；不再自动生成或自动追加 |
 | `base_cards_per_turn` | 每回合抽牌数 |
 | `base_max_hand_size` | 手牌上限 |
 | `initial_hand_size` | 首回合抽牌量 |
@@ -478,6 +487,36 @@ CSV 落到 `.tres` 的位置：
 - 通过 `RunConfig.special_tarot_pool` 加载（`Generated/tarot_hidden_registry.gd`）。
 - 关卡里的效果/事件可以按 `card_id` 或 `tags`（如 `hidden`）取用。
 
+### 5.11 商店 `shops.csv`
+
+> 每行一个商店配置，导入到 `Data/Shops/<id>.tres`，由 `ShopNode.shop_data` 引用。
+
+| 列 | 含义 |
+|---|---|
+| `id` | 商店 id（也是 `.tres` 文件名） |
+| `display_name` | 显示名 |
+| `card_offer_count` | 卡牌商品数量 |
+| `skill_offer_count` | 技能商品数量 |
+| `include_normal_cards` | 是否允许 A~10 普通牌进卡池 |
+| `card_rarity_weights` | 卡牌稀有度权重，格式 `Common:50\|Uncommon:35\|Rare:13\|Legendary:2` |
+| `skill_rarity_weights` | 技能稀有度权重，格式 `Common:60\|Uncommon:30\|Rare:10` |
+| `sale_chance` | 每件商品打折概率（0~1） |
+| `sale_ratio` | 打折力度（0.5 = 半价） |
+| `reroll_cost` | 刷新基础费用 |
+| `reroll_growth` | 每次刷新涨价 |
+| `max_rerolls` | 最大刷新次数（-1 = 无限） |
+| `remove_enabled` | 是否启用删卡 |
+| `remove_cost` | 删卡基础费用 |
+| `remove_growth` | 每次删卡涨价 |
+| `max_removes` | 最大删卡次数（-1 = 无限） |
+
+生成规则：
+
+- 卡池排除大小王；`include_normal_cards=false` 时排除 A~10 普通牌。
+- 技能池为 `skills.csv` 中 `slot` 非空、或可由 `pattern_type` 推导出槽位的技能。
+- 价格按 `CardData.rarity` / `Skill.rarity` 从 `ShopPricing` 取：Common 5±1 / Uncommon 8±2 / Rare 12±3 / Legendary 20±4。
+- 技能购买会直接顶替该技能 `slot` 对应的当前技能；玩家不能把技能移到别的槽位。
+
 ---
 
 ## 六、效果参数
@@ -508,6 +547,9 @@ CSV 落到 `.tres` 的位置：
 | `sequence` | 顺序执行一组效果 | 见 §6.4 |
 | `conditional` | 条件分支 | 见 §6.4 |
 | `repeat_until` | 条件循环（while 语义，先判断后执行） | 见 §6.4 |
+| `passive_bonus` | 牌库被动加成（只放在 `hold` 槽位） | `extra_params`: `bonus_damage` / `bonus_heal` / `discard_retain` |
+
+> `heal` / `block` / `draw` 加 `extra_params.battle_start_only = true` 后，只会在战斗开始阶段执行；之后因牌被销毁而重算 hold 时会跳过。
 
 ### 6.2 通用参数列
 
@@ -657,6 +699,46 @@ q.discarded_suit("heart") >= 2
 **什么时候才需要显式 `sequence`**：想让一组效果变成可复用的"命名子树"，或作为更深的嵌套节点（`sequence` 的子效果用 `parent` = sequence 的 `order`、`slot = seq`）。普通分支直接写多行即可。
 
 > 嵌套层数上限 16 层。
+
+### 6.5 变牌 `transform_card`
+
+改变手牌/抽牌堆/弃牌堆/本次打出牌的点数、花色，或整张替换成另一张牌。
+
+| 参数（`extra_params`） | 值 |
+|---|---|
+| `source` | `hand` / `draw` / `discard` / `any` / `played` / `enemy` / `all_enemies` |
+| `pick` | `choose`（玩家选）/ `random` / `top` / `all` |
+| `count` | 张数，支持 `count_expr` |
+| `mode` | `set_rank` / `set_suit` / `rank_delta` / `become` / `copy_rank` |
+| `rank` | `set_rank` 目标点数 1~13；越界循环 |
+| `suit` | `set_suit` 目标花色（`Spade`/`Heart`/`Club`/`Diamond` 或 `choose`） |
+| `delta` | `rank_delta` 增减值；越界循环 |
+| `card_id` | `become` 目标卡 id；不能是大小王 |
+| `ref` | `copy_rank` 参照：`hand_first_excluding_played` |
+| `duration` | `until_discard` / `end_of_battle` / `until_rest` / `permanent` |
+
+示例：
+
+```csv
+# 炼金：选 1 张手牌改成自选花色，直到进入弃牌堆
+alchemy,1,,,transform_card,,,,,"{""source"":""hand"",""pick"":""choose"",""count"":1,""mode"":""set_suit"",""suit"":""choose"",""duration"":""until_discard""}"
+
+# 调律：抽牌堆顶 1 张点数 +1，直到休息
+temper,1,,,transform_card,,,,,"{""source"":""draw"",""pick"":""top"",""mode"":""rank_delta"",""delta"":1,""duration"":""until_rest""}"
+
+# 变形术：选 1 张手牌整张变成「毒牙」，直到休息
+transmute,1,,,transform_card,,,,,"{""source"":""hand"",""pick"":""choose"",""count"":1,""mode"":""become"",""card_id"":""spades_k_venomfang"",""duration"":""until_rest""}"
+```
+
+规则：
+
+- 改点数/花色 **保留特殊能力**；`become` 才会替换能力。
+- 大小王不能被变，也不能作为 `become` 目标。
+- `become` 会 **清空这张牌之前的变化**。
+- `source=played` 的变牌发生在牌型识别之后，**不会改变当前这次牌型**；想“变牌凑牌型”，请把效果放在主动牌/单张牌上，先打它再打牌型。
+- `source=hand` / `any` 会排除本次打出的牌；`copy_rank` 的参照也会排除打出的牌。
+- `until_discard` 在**下一次进入弃牌堆**时失效，战斗结束也会统一清一次。
+- 休息区目前是 **高塔**、**节制** 两个节点（`StatEffect.is_rest = true`）。
 
 ---
 

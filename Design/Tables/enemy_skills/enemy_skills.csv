@@ -1,18 +1,18 @@
-﻿id,priority,skill_name,description,pattern_type,target_type,rarity
-boss_corrupt_burst,30,腐蚀喷涌,三条：喷涌腐化，腐蚀玩家 2 张手牌。,Three Of A Kind,Player,Common
-boss_double_strike,20,双重打击,对子：两条触须同时抽打，造成 5 点伤害。,Pair,Player,Common
-boss_madness,50,疯狂蔓延,同花：造成 6 点伤害，自身力量 +1。,Flush,Player,Common
-boss_mind_blast,0,心灵爆震,时间条触发：造成 6 点伤害并使玩家易伤 +1。,Invalid,Player,Common
-boss_ruin_grip,70,毁灭之握,四条：千面之魔全力握下，造成 12 点伤害。,Four Of A Kind,Player,Common
-boss_tendril_lash,10,触须抽打,单张：触须抽打，造成 3 点伤害。,Single,Player,Common
-boss_thousand_whispers,60,千面低语,葫芦：使玩家易伤 +2，并造成 8 点伤害。,Full House,Player,Common
-deep_one_corrupt_touch,20,腐蚀之触,对子：腐蚀玩家 1 张手牌，并造成 1 点伤害。,Pair,Player,Common
-deep_one_gaze,30,深渊凝视,三条：使玩家易伤 +1，并造成 3 点伤害。,Three Of A Kind,Player,Common
-deep_one_whisper,10,深海低语,单张：低语侵蚀，造成 2 点伤害。,Single,Player,Common
-priest_blessing,30,狂信祝福,三条：自身获得力量 +1。,Three Of A Kind,Self,Common
-priest_blood_sacrifice,20,血祭,对子：以血为祭，造成 4 点伤害。,Pair,Player,Common
-priest_pray,10,祈祷,单张：祈祷，自身获得 2 点护甲。,Single,Self,Common
-priest_time_blast,0,心灵震荡,时间条触发：造成 5 点伤害并使玩家易伤 +1。,Invalid,Player,Common
-priest_time_storm,40,时间风暴,顺子：时间乱流，造成 7 点伤害。,Straight,Player,Common
-villager_bite,10,啃咬,单张：咬向玩家，造成 1 点伤害。,Single,Player,Common
-villager_frenzy,20,疯狂撕咬,对子：发狂撕咬，造成 3 点伤害。,Pair,Player,Common
+﻿id,priority,skill_name,description,pattern_type,target_type,rarity,slot
+boss_corrupt_burst,30,腐蚀喷涌,三条：喷涌腐化，腐蚀玩家 2 张手牌。,Three Of A Kind,Player,Common,
+boss_double_strike,20,双重打击,对子：两条触须同时抽打，造成 5 点伤害。,Pair,Player,Common,
+boss_madness,50,疯狂蔓延,同花：造成 6 点伤害，自身力量 +1。,Flush,Player,Common,
+boss_mind_blast,0,心灵爆震,时间条触发：造成 6 点伤害并使玩家易伤 +1。,Invalid,Player,Common,
+boss_ruin_grip,70,毁灭之握,四条：千面之魔全力握下，造成 12 点伤害。,Four Of A Kind,Player,Common,
+boss_tendril_lash,10,触须抽打,单张：触须抽打，造成 3 点伤害。,Single,Player,Common,
+boss_thousand_whispers,60,千面低语,葫芦：使玩家易伤 +2，并造成 8 点伤害。,Full House,Player,Common,
+deep_one_corrupt_touch,20,腐蚀之触,对子：腐蚀玩家 1 张手牌，并造成 1 点伤害。,Pair,Player,Common,
+deep_one_gaze,30,深渊凝视,三条：使玩家易伤 +1，并造成 3 点伤害。,Three Of A Kind,Player,Common,
+deep_one_whisper,10,深海低语,单张：低语侵蚀，造成 2 点伤害。,Single,Player,Common,
+priest_blessing,30,狂信祝福,三条：自身获得力量 +1。,Three Of A Kind,Self,Common,
+priest_blood_sacrifice,20,血祭,对子：以血为祭，造成 4 点伤害。,Pair,Player,Common,
+priest_pray,10,祈祷,单张：祈祷，自身获得 2 点护甲。,Single,Self,Common,
+priest_time_blast,0,心灵震荡,时间条触发：造成 5 点伤害并使玩家易伤 +1。,Invalid,Player,Common,
+priest_time_storm,40,时间风暴,顺子：时间乱流，造成 7 点伤害。,Straight,Player,Common,
+villager_bite,10,啃咬,单张：咬向玩家，造成 1 点伤害。,Single,Player,Common,
+villager_frenzy,20,疯狂撕咬,对子：发狂撕咬，造成 3 点伤害。,Pair,Player,Common,

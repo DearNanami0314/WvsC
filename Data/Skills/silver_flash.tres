@@ -17,4 +17,5 @@ skill_name = "银光闪耀"
 description = "弃置敌方威势中的第一张牌，然后重新计算行动计划。"
 pattern_type = 3
 target_type = 4
+slot = "THREE_OF_A_KIND"
 effects = Array[ExtResource("1_k1hni")]([SubResource("Resource_k1hni")])

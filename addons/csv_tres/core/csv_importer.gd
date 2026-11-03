@@ -271,8 +271,11 @@ static func _apply_child(parent_obj: Object, parent_key: String, link2_val: Stri
 				parent_obj.set(sfield, null)
 				continue
 			var effects: Array = []
-			for r in srows:
-				effects.append(_build_effect(r, ch))
+			if ch.has("branch_map"):
+				effects = _build_slot_effect_tree(srows, "", "", ch)
+			else:
+				for r in srows:
+					effects.append(_build_effect(r, ch))
 			var wrap_script: String = str(ch.get("wrap_script", ""))
 			if wrap_script.is_empty():
 				parent_obj.set(sfield, effects)
@@ -295,6 +298,35 @@ static func _apply_child(parent_obj: Object, parent_key: String, link2_val: Stri
 		else:
 			items.append(_build_effect(r, ch))
 	_assign_array(parent_obj, field, items)
+
+
+## 递归构建"按 phase 分组"的效果树（特殊牌子表：slot=hold/trigger/active）
+## parent = 父效果的 order；branch = 分支名（if_true/if_false/body/seq）
+static func _build_slot_effect_tree(rows: Array, parent_order: String, branch: String, ch: Dictionary) -> Array:
+	var mine: Array = []
+	for r in rows:
+		if str(r.get("parent", "")).strip_edges() != parent_order:
+			continue
+		if str(r.get("branch", "")).strip_edges() != branch:
+			continue
+		mine.append(r)
+	var order_field: String = str(ch.get("order", "order"))
+	mine.sort_custom(func(a, b): return int(a.get(order_field, 0)) < int(b.get(order_field, 0)))
+
+	var result: Array = []
+	for r in mine:
+		var ce := _build_effect(r, ch)
+		var alias := str(r.get(str(ch.get("alias_col", "effect")), "")).strip_edges()
+		var bm: Dictionary = (ch.get("branch_map", {}) as Dictionary).get(alias, {})
+		if not bm.is_empty():
+			var params: Dictionary = ce.get("params") if ce.get("params") else {}
+			for s in bm.keys():
+				var kids := _build_slot_effect_tree(rows, str(r.get(order_field, "")).strip_edges(), str(s), ch)
+				if not kids.is_empty():
+					params[str(bm[s])] = kids
+			ce.set("params", params)
+		result.append(ce)
+	return result
 
 
 ## 递归构建效果树（控制流）：按 parent/slot 收集子效果并写入 params 对应键

@@ -16,4 +16,5 @@ id = "single_spade"
 skill_name = "暗影刺击"
 description = "♠ 单张：对单个敌人造成 1 点伤害。"
 pattern_type = 1
+slot = "SPADE"
 effects = Array[ExtResource("2_config")]([SubResource("Resource_dg6tf")])

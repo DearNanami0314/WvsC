@@ -88,7 +88,9 @@ func execute(context: Dictionary) -> void:
 			continue
 		if CardTransformServiceScript.apply(card, t):
 			applied += 1
-			var short := card.get_short_text() if card is CardData else "?"
+			var short: String = "?"
+			if card is CardData:
+				short = card.get_short_text()
 			_append_log("变牌: %s → %s (%s)" % [
 				short,
 				CardTransformScript.kind_to_string(t.kind),

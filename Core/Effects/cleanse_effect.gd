@@ -28,7 +28,7 @@ func execute(context: Dictionary) -> void:
 	var status_ids: Array = params.get("status_ids", [])
 	var max_cleanse: int = int(params.get("amount", 0))  # 0=无限制
 
-	var targets: Array = _resolve_targets(target_scope, context)
+	var targets: Array = _resolve_cleanse_targets(target_scope, context)
 	if targets.is_empty():
 		_append_log("驱散跳过：无目标")
 		return
@@ -67,7 +67,7 @@ func execute(context: Dictionary) -> void:
 	_append_log("驱散完成：移除 %d 个状态（目标 %d 个）" % [total_cleansed, targets.size()])
 
 
-func _resolve_targets(scope: String, context: Dictionary) -> Array:
+func _resolve_cleanse_targets(scope: String, context: Dictionary) -> Array:
 	match scope:
 		"self":
 			var pc = context.get("player_controller")

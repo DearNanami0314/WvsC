@@ -188,10 +188,11 @@ CSV 落到 `.tres` 的位置：
 | `card_type` | `Normal` / `Passive Hold` / `Passive Trigger` / `Active` / `Big Joker` / `Small Joker` |
 | `stack_behavior` | `Refresh` / `Stack` |
 | `disposition` | `Positive` / `Negative` / `Neutral` |
+| `damage_interaction` | `None` / `Weakness` / `Resistance` / `Immunity` |
 | `battle_type` | `Normal` / `Elite` / `Boss` / `Event` |
 | `layout_mode` | `Auto` / `Custom` |
 | `trigger_type` | `Periodic` / `Reactive` / `Manual` |
-| `damage_type` | 留空 = `physical`；可写 `poison` / `burn` / `bleed` / `force` |
+| `damage_type` | 留空或 `physical` = `slash`；可写 `slash` / `pierce` / `blunt` / `burn` / `freeze` / `poison` / `force` / `psychic` / `radiant` / `necrotic` |
 | 塔罗 `card_type` | `Node` / `Effect` |
 
 ### 4.6 布尔与空值
@@ -286,11 +287,29 @@ CSV 落到 `.tres` 的位置：
 | `status_name` / `description` | 显示名 / 描述 |
 | `max_stacks` | 最大层数（叠加会钳制） |
 | `stack_behavior` | 重复施加时：`Refresh`（只刷新持续时间）/ `Stack`（叠层并刷新） |
+| `stack_aggregation` | 同名多实例取值：`Sum`（求和）/ `Max`（取最高）/ `Unique`（只判断存在） |
 | `disposition` | 倾向：`Positive` / `Negative` / `Neutral` |
 | `dispellable` | 是否可被驱散 |
 | `flat_damage_reduction` | 每层减免的伤害值 |
+| `damage_interaction` | `None` / `Weakness` / `Resistance` / `Immunity` |
+| `damage_type_id` | 默认交互伤害类型；实际施加时可由 `apply_status` 的 `damage_type` 覆盖 |
 | `tick_decay` | 每次周期触发后层数衰减量（中毒 = 1） |
 | `decays_caster_turn` | 是否在释放者回合开始时 -1 层 |
+
+弱点 / 抗力 / 免疫只保留 3 个通用状态，伤害类型在施加时绑定：
+
+| 状态 | `damage_interaction` | `stack_aggregation` | 倾向 |
+|---|---|---|---|
+| `weakness` | `Weakness` | `Max` | 负面 |
+| `resistance` | `Resistance` | `Max` | 正面 |
+| `immunity` | `Immunity` | `Unique` | 正面 |
+
+- `weakness` 5 层 + `damage_type=burn` = 灼烧弱点 5：受到灼烧伤害 **+5**。
+- `resistance` 5 层 + `damage_type=poison` = 毒素抗力 5：受到毒素伤害 **-5**，最低 0。
+- `immunity` + `damage_type=force` = 力场免疫：无视力场伤害。
+- 同一个通用状态可以同时存在不同伤害类型的实例，互不影响。
+- 多个同类弱点/抗力按 `Max` 取最高；多个免疫按 `Unique` 只判断存在，不叠层。
+- 持续时间由效果参数 `duration` 控制：`-1` = 常驻，`3` = 携带者 3 个回合。常驻状态（J 牌持有效果）通常不填或填 `-1`。
 
 **子表 `status_triggers.csv`**（一个状态可以有多个触发器）
 
@@ -584,7 +603,7 @@ ENVIRONMENT_APPLIED / ENVIRONMENT_EXPIRED / ENVIRONMENT_REVERTED
 | `strip_block` | 清除护甲 | — |
 | `draw` | 抽牌 | `amount` |
 | `buff_draw` | 本回合摸牌数 +N | `amount` |
-| `apply_status` | 施加状态 | `stacks`、`status` |
+| `apply_status` | 施加状态 | `stacks`、`status`、`damage_type`、`duration` |
 | `cleanse` | 驱散负面状态 | `amount`（数量） |
 | `corruption` | 腐蚀卡牌 | `amount` |
 | `cycle` | 洗牌 / 循环牌堆 | `amount` |
@@ -609,9 +628,19 @@ ENVIRONMENT_APPLIED / ENVIRONMENT_EXPIRED / ENVIRONMENT_REVERTED
 |---|---|
 | `amount` | 主数值（伤害/治疗/护甲/抽牌数…） |
 | `stacks` | 层数（施加状态用） |
-| `damage_type` | 留空 = 物理；`poison` / `burn` / `bleed` / `force` |
+| `damage_type` | 留空或 `physical` = `slash`；`slash` / `pierce` / `blunt` / `burn` / `freeze` / `poison` / `force` / `psychic` / `radiant` / `necrotic` |
 | `status` | 状态 id（`apply_status` 必填） |
-| `extra_params` | 其它参数的 JSON |
+| `extra_params` | 其它参数的 JSON；`apply_status` 可用 `duration`（-1 = 常驻） |
+
+### 6.2.1 伤害结算顺序
+
+1. **加算区**：基础伤害 + 力量 + 目标弱点 − 目标抗力 − 固定减伤（如阿瓦隆庇护）。
+2. **免疫**：如果目标免疫该伤害类型，最终伤害直接为 0。
+3. **乘算区**：易伤 ×1.5 → 环境/天气倍率。
+4. 最后再进入护甲吸收。
+
+> 弱点/抗力在易伤之前结算，即“先加减再乘除”。
+> DoT（中毒/灼烧/冷冻）不吃力量、易伤、固定减伤，但仍吃弱点/抗力/免疫。
 
 ### 6.3 条件表达式可用的变量
 
@@ -680,7 +709,7 @@ info.damage_taken_this_turn == 0              # 本回合未受伤
 | `q.discarded_card("spades_k")` | 本回合弃掉该牌 id 的张数（不含"打出"） |
 | `q.discarded_reason("discard_phase")` | 本回合因某原因弃掉的张数 |
 | `q.damage_dealt_of_type("poison")` | 本回合造成的该类型伤害（结算后） |
-| `q.damage_taken_of_type("physical")` | 本回合受到的该类型伤害 |
+| `q.damage_taken_of_type("slash")` | 本回合受到的该类型伤害 |
 | `q.damage_dealt_by("PlayerController")` | 本回合该来源造成的伤害 |
 | `q.damage_taken_from("Enemy_0")` | 本回合来自该来源的伤害 |
 | `q.skill_used("PAIR")` | 本回合使用该牌型技能的次数 |
@@ -691,7 +720,7 @@ info.damage_taken_this_turn == 0              # 本回合未受伤
 ```
 q.played_suit("spade") >= 3
 q.played_rank(13) >= 1
-q.damage_taken_of_type("physical") == 0
+q.damage_taken_of_type("slash") == 0
 q.skill_used("PAIR") >= 2
 q.discarded_suit("heart") >= 2
 ```

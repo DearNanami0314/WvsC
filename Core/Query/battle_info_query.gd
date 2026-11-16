@@ -9,7 +9,7 @@ extends RefCounted
 #   q.played_card("jokers_big") >= 1
 #   q.discarded_suit("heart") >= 2
 #   q.damage_dealt_of_type("poison") >= 4
-#   q.damage_taken_of_type("physical") == 0
+#   q.damage_taken_of_type("slash") == 0
 #   q.damage_dealt_by("PlayerController") >= 10
 #   q.skill_used("PAIR") >= 2
 #   q.skill_named("元素调和") >= 1
@@ -31,7 +31,10 @@ const PUBLIC_METHODS: Array[String] = [
 ]
 
 const SUITS: Array[String] = ["spade", "heart", "club", "diamond"]
-const DAMAGE_TYPES: Array[String] = ["physical", "poison", "burn", "bleed", "force"]
+const DAMAGE_TYPES: Array[String] = [
+	"slash", "pierce", "blunt",
+	"burn", "freeze", "poison", "force", "psychic", "radiant", "necrotic",
+]
 
 var _log: BattleLog = null
 var _player_name: String = ""
@@ -170,7 +173,7 @@ static func validate_call(method: String, arg: String) -> String:
 				return "未知花色 '%s'（可选: spade/heart/club/diamond）" % arg
 		"damage_dealt_of_type", "damage_taken_of_type":
 			if not DAMAGE_TYPES.has(_norm_type(arg)):
-				return "未知伤害类型 '%s'（可选: physical/poison/burn/bleed/force）" % arg
+				return "未知伤害类型 '%s'（可选: %s）" % [arg, " / ".join(DAMAGE_TYPES)]
 	return ""
 
 
@@ -229,5 +232,4 @@ func _damage_sum(target_name: String, source_name: String, damage_type: String) 
 
 
 static func _norm_type(t: String) -> String:
-	var s := t.strip_edges().to_lower()
-	return "physical" if s.is_empty() else s
+	return DamageTypes.normalize(t)

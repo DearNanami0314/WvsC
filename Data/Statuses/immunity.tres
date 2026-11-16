@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_2w2my"]
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="2_2v531"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_713kh"]
+
+[resource]
+script = ExtResource("2_2v531")
+id = "immunity"
+status_name = "免疫"
+description = "免疫指定类型伤害；重复施加只刷新持续时间，不叠加。"
+stack_behavior = 0
+stack_aggregation = 2
+disposition = 0
+dispellable = false
+damage_interaction = 3

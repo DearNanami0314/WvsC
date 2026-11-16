@@ -159,7 +159,7 @@ BattleController._ready -> start_battle() -> start_player_turn()
 **Poison/DoT 合并路径**（本会话新增）：
 - `poison.tres` 用 `DotDamageEffect`（非 DamageEffect）
 - `StatusComponent._on_periodic_event` 检测 `_all_effects_are_dot(trigger.effects)`，是则压 1 个 effect（context.status_stacks 决定 amount 倍率），而非按 stacks 重复
-- DotDamageEffect 走 `BattleAPI.deal_damage_ignore_block`，跳过 Strength/Vulnerable/护甲，一次发 stacks 点伤害 + emit `damage_dealt(... damage_type="poison")`
+- DotDamageEffect 走 `BattleAPI.deal_damage_ignore_block`，跳过 Strength/Vulnerable/护甲，但应用弱点/抗力/免疫，一次发 stacks 点伤害 + emit `damage_dealt(... damage_type="poison")`
 
 ---
 
@@ -170,18 +170,18 @@ BattleController._ready -> start_battle() -> start_player_turn()
 `Events.damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String)`
 
 `damage_type` 取值：
-- `"physical"` — 攻击伤害（走护甲/Strength/Vulnerable/flat_reduction）
-- `"poison"` — 中毒 DoT（无视护甲、不吃修正、不触发荆棘/嗜血）
-- `"force"` — 力场伤害（`deal_damage_ignore_block` 默认）
-- `"burn"` / `"bleed"` — 预留其他 DoT 类型
+- `"slash"` / `"pierce"` / `"blunt"` — 物理攻击，走护甲/力量/易伤/固定减伤
+- `"poison"` / `"burn"` / `"freeze"` — DoT（无视护甲、不吃力量/易伤/固定减伤，但仍吃弱点/抗力/免疫）
+- `"force"` / `"psychic"` / `"radiant"` / `"necrotic"` — 其他伤害类型
+- 空值或旧版 `"physical"` 统一归一化为 `"slash"`
 
 ### 3.2 damage_dealt 监听者
 
 | 监听者 | 路径 | 过滤逻辑 |
 |---|---|---|
 | `BattleController._on_damage_dealt` | `Battle/battle_controller.gd:409` | 不过滤（时间条推进仍对 DoT 响应） |
-| `StatusComponent._on_damage_dealt` | `Core/Status/status_component.gd:296` | `if damage_type != "physical": return`（荆棘等只响应攻击伤害） |
-| `BloodlustCharm._on_damage_dealt` | `Battle/relics/bloodlust_charm.gd:19` | `if damage_type != "physical": return`（DoT 不抽牌） |
+| `StatusComponent._on_damage_dealt` | `Core/Status/status_component.gd` | 当前通用伤害触发；仅 `final_amount <= 0` 时跳过（避免空反弹） |
+| `BloodlustCharm._on_damage_dealt` | `Battle/relics/bloodlust_charm.gd` | 当前通用伤害触发；仍要求 `final_amount >= 3` |
 
 ### 3.3 三种 DamageEffect
 

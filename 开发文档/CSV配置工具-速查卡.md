@@ -48,10 +48,12 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 | `suit` | `Spade` `Heart` `Club` `Diamond` |
 | `card_type` | `Normal` `Passive Hold` `Passive Trigger` `Active` `Big Joker` `Small Joker` |
 | `stack_behavior` | `Refresh` `Stack` |
+| `stack_aggregation` | `Sum` `Max` `Unique` |
 | `disposition` | `Positive` `Negative` `Neutral` |
 | `trigger_type` | `Periodic` `Reactive` `Manual` |
 | `battle_type` | `Normal` `Elite` `Boss` `Event` |
-| `damage_type` | 空=`physical`；`poison` `burn` `bleed` `force` |
+| `damage_type` | 空/`physical`=`slash`；`slash` `pierce` `blunt` `burn` `freeze` `poison` `force` `psychic` `radiant` `necrotic` |
+| `damage_interaction` | `None` `Weakness` `Resistance` `Immunity`（状态用） |
 | 技能 `slot` | `PAIR` `STRAIGHT` `FLUSH` `THREE_OF_A_KIND` `FULL_HOUSE` `FOUR_OF_A_KIND` `SPADE` `HEART` `CLUB` `DIAMOND` |
 | 卡牌 `rarity` / 技能 `rarity` | `Common` `Uncommon` `Rare` `Legendary` |
 | 塔罗 `card_type` | `Node` `Effect` |
@@ -60,7 +62,14 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 
 `damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card` `set_environment`
 
-通用列：`amount`（数值）、`stacks`（层数）、`damage_type`、`status`（状态 id）、`extra_params`（JSON 兜底）。
+通用列：`amount`（数值）、`stacks`（层数/弱点数值）、`damage_type`、`status`（状态 id）、`extra_params`（JSON 兜底）。
+
+伤害结算：基础 + 力量 + 弱点 − 抗力 − 固定减伤 → 免疫则 0 → ×易伤 ×环境。
+DoT 不吃力量/易伤/固定减伤，但仍吃弱点/抗力/免疫。
+弱点/抗力/免疫只有 3 个通用状态：`weakness` / `resistance` / `immunity`。
+`apply_status` 用 `damage_type` 列绑定类型（如 `burn`），层数=数值，`duration` 控制持续时间（-1=常驻）。
+通用叠加：`Sum` 求和 / `Max` 取最高（弱点、抗力）/ `Unique` 只判断存在（免疫）。
+当前荆棘、嗜血护符对通用伤害触发。
 
 ## 五、控制流（`parent` + `slot`）
 
@@ -85,7 +94,7 @@ culling_blade,3,1,if_false,damage,5,
 
 旧变量仍可用：`target_hp` `target_block` `target_dead` `caster_hp` `caster_dead` `repeat_count`。
 
-维度查询 `q.xxx(...)`：`played_suit("spade")` `played_rank(13)` `played_card("id")` `discarded_suit("heart")` `discarded_card("id")` `discarded_reason("discard_phase")` `damage_dealt_of_type("poison")` `damage_taken_of_type("physical")` `damage_dealt_by("PlayerController")` `damage_taken_from("Enemy_0")` `skill_used("PAIR")` `skill_named("元素调和")`
+维度查询 `q.xxx(...)`：`played_suit("spade")` `played_rank(13)` `played_card("id")` `discarded_suit("heart")` `discarded_card("id")` `discarded_reason("discard_phase")` `damage_dealt_of_type("poison")` `damage_taken_of_type("slash")` `damage_dealt_by("PlayerController")` `damage_taken_from("Enemy_0")` `skill_used("PAIR")` `skill_named("元素调和")`
 
 ## 六、角色技能槽位
 

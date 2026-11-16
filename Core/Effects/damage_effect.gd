@@ -16,7 +16,7 @@ func execute(context: Dictionary) -> void:
 	var amount: int = _param_int(context, "amount", 0)
 	var targets: Array = _resolve_targets(context)
 	var source := _get_source_label(context)
-	var damage_type := str(params.get("damage_type", "physical"))
+	var damage_type := DamageTypes.normalize(str(params.get("damage_type", DamageTypes.SLASH)))
 	var ignore_block: bool = bool(params.get("ignore_block", false))
 	var source_node: Node = context.get("source_node") as Node
 	# 腐蚀惩罚：效果减半
@@ -49,30 +49,37 @@ func execute(context: Dictionary) -> void:
 func _calc_final_damage(base: int, source_node: Node, target_node: Node,
 		damage_type: String, context: Dictionary) -> int:
 	var dmg := base
+	var tgt_sc: Node = null
+	if target_node:
+		tgt_sc = _find_component(target_node, "StatusComponent")
 
-	# 施法者修正（Strength: 每层 +1 伤害）
+	# 1. 加算区：力量 → 弱点/抗力 → 固定减伤
+	# 施加者力量（Strength: 每层 +1 伤害）
 	if source_node:
 		var src_sc := _find_component(source_node, "StatusComponent")
 		if src_sc and src_sc.has_method("get_status_stacks"):
 			dmg += src_sc.get_status_stacks("strength")
 
-	# 目标修正（Vulnerable: 伤害 ×1.5）
-	if target_node:
-		var tgt_sc := _find_component(target_node, "StatusComponent")
-		if tgt_sc and tgt_sc.has_method("get_status_stacks"):
-			if tgt_sc.get_status_stacks("vulnerable") > 0:
-				dmg = ceili(float(dmg) * VULNERABLE_MULTIPLIER)
+	# 目标弱点/抗力/免疫：在易伤等乘区之前结算
+	if tgt_sc and tgt_sc.has_method("modify_incoming_damage"):
+		dmg = tgt_sc.modify_incoming_damage(dmg, damage_type)
 
-	# 目标减伤（如阿瓦隆庇护: 每层 -1 伤害）
-	if target_node:
-		var tgt_sc := _find_component(target_node, "StatusComponent")
-		if tgt_sc and tgt_sc.has_method("get_statuses"):
-			for status in tgt_sc.get_statuses():
-				var reduction: int = status.data.flat_damage_reduction
-				if reduction > 0:
-					dmg -= reduction * status.current_stacks
+	# 目标固定减伤（如阿瓦隆庇护: 每层 -1 伤害）
+	if tgt_sc and tgt_sc.has_method("get_statuses"):
+		for status in tgt_sc.get_statuses():
+			var reduction: int = status.data.flat_damage_reduction
+			if reduction > 0:
+				dmg -= reduction * status.current_stacks
 
-	# 天气/场地伤害倍率
+	dmg = maxi(dmg, 0)
+	if dmg <= 0:
+		return 0
+
+	# 2. 乘算区：易伤 → 环境/天气倍率
+	if tgt_sc and tgt_sc.has_method("get_status_stacks"):
+		if tgt_sc.get_status_stacks("vulnerable") > 0:
+			dmg = ceili(float(dmg) * VULNERABLE_MULTIPLIER)
+
 	var env_mult := BattleQuery.environment_damage_multiplier(context, damage_type)
 	if not is_equal_approx(env_mult, 1.0):
 		dmg = ceili(float(dmg) * env_mult)

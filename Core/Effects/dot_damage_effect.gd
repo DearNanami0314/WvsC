@@ -3,14 +3,15 @@ extends "res://Core/Effects/effect_base.gd"
 
 # =========================================================
 # DoT 伤害效果 (Demo 1.0)
-# 职责：中毒/燃烧/流血等持续伤害的合并结算效果
+# 职责：中毒/灼烧/冷冻等持续伤害的合并结算效果
 #
 # 与 DamageEffect 的区别：
 #   - 跳过 Strength/Vulnerable/flat_damage_reduction 等攻击伤害修正
 #   - 无视护甲（直接扣 HP）
 #   - 一次按 stacks 倍乘 amount 的合并伤害，而非每层独立结算
-#   - emit damage_dealt 时 damage_type = "poison"/"burn"/"bleed"
-#     让嗜血护符等"攻击伤害"被动过滤掉 DoT
+#   - 仍然应用弱点 / 抗力 / 免疫
+#   - emit damage_dealt 时 damage_type = "poison"/"burn"/"freeze"
+#     让嗜血护符等"物理攻击"被动过滤掉 DoT
 #
 # 配合 StatusComponent._on_periodic_event 的 DoT 合并路径：
 #   PERIODIC 触发器若所有 effects 都是 DotDamageEffect，
@@ -25,7 +26,7 @@ func execute(context: Dictionary) -> void:
 	# 合并伤害 = 基础值 × 层数（5 层中毒 amount=1 → 5 点）
 	var total := base_amount * stacks
 
-	var damage_type: String = str(params.get("damage_type", "poison"))
+	var damage_type: String = DamageTypes.normalize(str(params.get("damage_type", DamageTypes.POISON)))
 	var targets: Array = context.get("targets", [])
 	var source := _get_source_label(context)
 	var applied := 0
@@ -33,10 +34,29 @@ func execute(context: Dictionary) -> void:
 	for target in targets:
 		if not (target is Node):
 			continue
-		# DoT 无视护甲、不走 Strength/Vulnerable/flat_reduction 修正
-		BattleAPI.deal_damage_ignore_block(source, target as Node, total, damage_type)
+		# DoT 不加护甲、不吃 Strength/Vulnerable/flat_reduction 修正
+		# 但弱点 / 抗力 / 免疫属于伤害类型交互，必须生效
+		var final_total := total
+		var tgt_sc := _find_status_component(target as Node)
+		if tgt_sc and tgt_sc.has_method("modify_incoming_damage"):
+			final_total = tgt_sc.modify_incoming_damage(total, damage_type)
+		if final_total <= 0:
+			Log.s("DoT 被免疫/抗性抵消 → %s (type=%s, stacks=%d)" % [(target as Node).name, damage_type, stacks], "DAMAGE")
+			continue
+		BattleAPI.deal_damage_ignore_block(source, target as Node, final_total, damage_type)
 		applied += 1
 		var target_name: String = (target as Node).name if target else "?"
-		Log.s("DoT %d → %s (type=%s, stacks=%d)" % [total, target_name, damage_type, stacks], "DAMAGE")
+		Log.s("DoT %d → %s (type=%s, stacks=%d)" % [final_total, target_name, damage_type, stacks], "DAMAGE")
 
 	_append_log("DoT效果：base=%d, stacks=%d, total=%d, applied=%d, type=%s" % [base_amount, stacks, total, applied, damage_type])
+
+
+func _find_status_component(target: Node) -> Node:
+	if target == null:
+		return null
+	if target.has_node("StatusComponent"):
+		return target.get_node("StatusComponent")
+	var parent := target.get_parent()
+	if parent and parent.has_node("StatusComponent"):
+		return parent.get_node("StatusComponent")
+	return null

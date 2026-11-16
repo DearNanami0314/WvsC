@@ -136,8 +136,8 @@ signal battle_over_screen_requested(text: String, type)
 # -------------------------
 # 伤害已被结算
 # source: 伤害来源标签, target: 目标节点名, amount: 原始值, final: 最终值
-# damage_type: 伤害类型 — "physical"(攻击伤害) / "poison"(中毒) / "burn"/"bleed"(其他 DoT) / "force"(力场伤害)
-# 监听者可凭 damage_type 过滤 DoT（例如嗜血护符只响应攻击伤害）
+# damage_type: slash/pierce/blunt(物理) / burn/freeze/poison(DoT) / force/psychic/radiant/necrotic
+# 监听者可凭 DamageTypes.is_physical() 过滤 DoT（例如嗜血护符只响应物理攻击）
 signal damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String)
 # 治疗已被结算（amount: 请求值, actual: 实际生效值）
 signal heal_applied(amount: int, actual: int)

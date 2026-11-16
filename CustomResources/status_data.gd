@@ -18,12 +18,28 @@ enum Disposition {
 	NEUTRAL,   # 中性状态（标记/机制性）
 }
 
+enum DamageInteraction {
+	NONE,       # 不参与伤害类型交互
+	WEAKNESS,   # 弱点：受到该类型伤害时额外 +X（X = 层数）
+	RESISTANCE, # 抗力：受到该类型伤害时减少 X（X = 层数，最低 0）
+	IMMUNITY,   # 免疫：无视该类型伤害
+}
+
+## 同名状态存在多个实例时的通用取值方式
+enum StackAggregation {
+	SUM,     # 求和（原有状态默认）
+	MAX,     # 取最高（弱点 / 抗力）
+	UNIQUE,  # 只判断是否存在（免疫）
+}
+
 @export_group("Basic")
 @export var id: String = ""
 @export var status_name: String = ""
 @export_multiline var description: String = ""
 @export var max_stacks: int = 1
 @export var stack_behavior: StackBehavior = StackBehavior.STACK
+## 同名状态多实例的取值方式：Sum / Max / Unique
+@export var stack_aggregation: StackAggregation = StackAggregation.SUM
 
 @export_group("Classification")
 ## 状态倾向：正面/负面/中性
@@ -37,6 +53,10 @@ enum Disposition {
 @export_group("Damage Modification")
 ## 每层减免的伤害值（如阿瓦隆庇护: 受伤害-1）
 @export var flat_damage_reduction: int = 0
+## 伤害类型交互：弱点 / 抗力 / 免疫
+@export var damage_interaction: DamageInteraction = DamageInteraction.NONE
+## 默认交互伤害类型 id；实际施加时可由 apply_status 的 damage_type 覆盖
+@export var damage_type_id: String = ""
 
 @export_group("Tick Decay")
 ## 每次 PERIODIC 触发后层数衰减量（中毒=1，每 tick 减 1 层；0=不衰减）
@@ -57,8 +77,9 @@ enum Disposition {
 
 ## 创建运行时 Status 实例
 ## initial_stacks: 首次施加的层数（默认1）
-func create_instance(initial_stacks: int = 1) -> Status:
+func create_instance(initial_stacks: int = 1, initial_duration: int = -1) -> Status:
 	var inst := Status.new()
 	inst.data = self
 	inst.current_stacks = clampi(initial_stacks, 1, max_stacks)
+	inst.remaining_turns = initial_duration
 	return inst

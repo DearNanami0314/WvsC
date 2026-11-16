@@ -14,7 +14,7 @@ extends Resource
 ## 指向继承 BaseEffect 的效果脚本路径（如 "res://Core/Effects/damage_effect.gd"）
 ## 使用路径字符串避免 Script 类型带来的编译期 BattleAPI 依赖
 @export var effect_script_path: String = ""
-## 效果参数，如 {"amount": 5, "damage_type": "physical"}
+## 效果参数，如 {"amount": 5, "damage_type": "slash"}
 @export var params: Dictionary = {}
 
 

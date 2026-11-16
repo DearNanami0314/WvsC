@@ -15,6 +15,10 @@ func execute(context: Dictionary) -> void:
 	var stacks: int = _param_int(context, "stacks", 1)
 	stacks += BattleQuery.environment_bonus(context, "status_stacks_bonus")
 	stacks = maxi(stacks, 0)
+	# 独立持续时间：默认 -1 = 永久；常驻/持有效果通常不填
+	var duration_turns: int = _param_int(context, "duration", -1)
+	# 伤害交互状态（弱点/抗力/免疫）的运行时伤害类型；可写 damage_type 列或 extra_params.damage_type_id
+	var damage_type_id: String = str(params.get("damage_type_id", params.get("damage_type", "")))
 
 	if status_data == null:
 		_append_log("施加状态跳过：status_data 为空")
@@ -55,7 +59,9 @@ func execute(context: Dictionary) -> void:
 		comp.apply_status(
 			status_data, stacks, null, caster_side, decay_delay, source_id,
 			bool(params.get("force_stack", false)),
-			bool(params.get("ignore_max_stacks", false))
+			bool(params.get("ignore_max_stacks", false)),
+			duration_turns,
+			damage_type_id
 		)
 		applied += 1
 

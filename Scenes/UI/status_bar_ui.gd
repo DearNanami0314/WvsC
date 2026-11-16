@@ -42,6 +42,9 @@ var status_icon_map: Dictionary = {
 	"thorns": "res://Art/Status/throns.png",
 	"vigor": "res://Art/Status/vigor.png",
 	"vulnerable": "res://Art/Status/vulnerable.png",
+	"weakness": "res://Art/Status/vulnerable.png",
+	"resistance": "res://Art/Status/avalon_protection.png",
+	"immunity": "res://Art/Status/divne_shield.png",
 }
 
 func _ready() -> void:
@@ -158,6 +161,14 @@ func _get_eff_scale() -> float:
 
 func _add_icon(status_id: String, stacks: int) -> void:
 	var icon_path: String = status_icon_map.get(status_id, "")
+	# 弱点击破 / 抗力 / 免疫 共 30 种，暂无独立美术：先用同类通用图标占位
+	if icon_path.is_empty():
+		if status_id.begins_with("weakness_"):
+			icon_path = "res://Art/Status/vulnerable.png"
+		elif status_id.begins_with("resistance_"):
+			icon_path = "res://Art/Status/avalon_protection.png"
+		elif status_id.begins_with("immunity_"):
+			icon_path = "res://Art/Status/divne_shield.png"
 	if icon_path.is_empty():
 		return
 	var tex = load(icon_path)

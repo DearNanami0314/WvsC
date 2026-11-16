@@ -30,8 +30,8 @@ func register_deck_manager(dm: Node) -> void:
 # =========================================================
 
 ## target_node: 目标实体节点（其下应有 LifeComponent / BlockComponent 子节点）
-## damage_type: "physical"(攻击,吃护甲/Strength/Vulnerable) / "poison"(中毒DoT,无视护甲与修正) / "force"(力场)
-func deal_damage(source: String, target_node: Node, amount: int, damage_type: String = "physical") -> int:
+## damage_type: slash/pierce/blunt(物理攻击) / burn/freeze/poison(DoT) / force/psychic/radiant/necrotic
+func deal_damage(source: String, target_node: Node, amount: int, damage_type: String = DamageTypes.SLASH) -> int:
 	var remaining := maxi(amount, 0)
 	Log.d("[DBG-BattleAPI] deal_damage: source=%s target=%s amount=%d type=%s" % [source, target_node.name if target_node else "null", remaining, damage_type])
 	if remaining <= 0 or target_node == null:
@@ -124,18 +124,27 @@ func instant_kill(source: String, target_node: Node) -> int:
 
 ## 玩家受伤的异步入口：护甲吸收（同步）后委托 HandCardComponent 处理选择+结算
 ## 调用方（EnemyController 等）需 await 此方法
-func player_take_damage_async(source: String, amount: int) -> int:
+func player_take_damage_async(source: String, amount: int, damage_type: String = DamageTypes.SLASH) -> int:
 	var remaining := maxi(amount, 0)
 	var player: Node = _player_controller
 	if remaining <= 0 or player == null:
 		return 0
 
-	# 1. 护甲吸收（同步，先于选择）
+	# 0. 弱点 / 抗力 / 免疫（在护甲之前结算）
+	damage_type = DamageTypes.normalize(damage_type)
+	var tgt_sc := _find_component(player, "StatusComponent")
+	if tgt_sc and tgt_sc.has_method("modify_incoming_damage"):
+		remaining = tgt_sc.modify_incoming_damage(remaining, damage_type)
+	if remaining <= 0:
+		_emit_damage_signal(source, player, amount, 0, damage_type)
+		return 0
+
+	# 1. 护甲吸收（同步，玩家可选）
 	var block: BlockComponent = _find_component(player, "BlockComponent") as BlockComponent
 	if block and block.has_block():
 		remaining = block.absorb_damage(remaining)
 	if remaining <= 0:
-		_emit_damage_signal(source, player, amount, amount, "physical")
+		_emit_damage_signal(source, player, amount, amount, damage_type)
 		return amount
 
 	# 2. 委托 HandCardComponent 处理：算选项 → 选择 → 结算 → 死亡判定
@@ -145,7 +154,7 @@ func player_take_damage_async(source: String, amount: int) -> int:
 	else:
 		push_warning("[BattleAPI] 未找到 HandCardComponent，伤害未结算")
 
-	_emit_damage_signal(source, player, amount, remaining, "physical")
+	_emit_damage_signal(source, player, amount, remaining, damage_type)
 	return remaining
 
 
@@ -264,7 +273,7 @@ func _find_component(parent: Node, node_name: String) -> Node:
 	return null
 
 
-func _emit_damage_signal(source: String, target_node: Node, amount: int, final_amount: int, damage_type: String = "physical") -> void:
+func _emit_damage_signal(source: String, target_node: Node, amount: int, final_amount: int, damage_type: String = DamageTypes.SLASH) -> void:
 	var events_bus: Node = _get_events()
 	if events_bus == null:
 		return

@@ -1,12 +1,15 @@
-﻿id,status_name,description,max_stacks,stack_behavior,disposition,dispellable,flat_damage_reduction,tick_decay,decays_caster_turn
-avalon_protection,阿瓦隆庇护,每层使受到的伤害 -1。,99,Stack,Positive,FALSE,1,0,FALSE
-berserk,狂暴,每回合开始时，每层造成 3 点伤害（自动触发，不衰减）。,5,Stack,Negative,TRUE,0,0,FALSE
-divine_shield,闪避,免疫下一次伤害（优先于护甲结算）。释放者回合开始时 -1 层。,1,Refresh,Positive,TRUE,0,0,TRUE
-fraying,虚损,摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE
-poison,中毒,每回合开始时，每层造成 1 点伤害，然后层数-1。,999,Stack,Negative,TRUE,0,1,FALSE
-pressure,压力,弃牌阶段手牌上限减少 X（每层 1）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE
-strength,力量,每层使造成的伤害 +1。释放者回合开始时 -1 层。,99,Stack,Positive,TRUE,0,0,TRUE
-suppress,抑制,无法打出非单张牌型。释放者回合开始时 -1 层。,1,Refresh,Negative,TRUE,0,0,TRUE
-thorns,荆棘,受到伤害时，每层对伤害来源反弹 1 点伤害。释放者回合开始时 -1 层。,5,Refresh,Positive,TRUE,0,0,TRUE
-vigor,活力,每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。,3,Stack,Positive,TRUE,0,0,TRUE
-vulnerable,易伤,受到伤害提高 50%。释放者回合开始时 -1 层。,99,Stack,Negative,TRUE,0,0,TRUE
+﻿id,status_name,description,max_stacks,stack_behavior,disposition,dispellable,flat_damage_reduction,tick_decay,decays_caster_turn,damage_interaction,damage_type_id,stack_aggregation
+avalon_protection,阿瓦隆庇护,每层使受到的伤害 -1。,99,Stack,Positive,FALSE,1,0,FALSE,None,,Sum
+berserk,狂暴,每回合开始时，每层造成 3 点伤害（自动触发，不衰减）。,5,Stack,Negative,TRUE,0,0,FALSE,None,,Sum
+divine_shield,闪避,免疫下一次伤害（优先于护甲结算）。释放者回合开始时 -1 层。,1,Refresh,Positive,TRUE,0,0,TRUE,None,,Sum
+fraying,虚损,摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
+poison,中毒,每回合开始时，每层造成 1 点伤害，然后层数-1。,999,Stack,Negative,TRUE,0,1,FALSE,None,,Sum
+pressure,压力,弃牌阶段手牌上限减少 X（每层 1）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
+strength,力量,每层使造成的伤害 +1。释放者回合开始时 -1 层。,99,Stack,Positive,TRUE,0,0,TRUE,None,,Sum
+suppress,抑制,无法打出非单张牌型。释放者回合开始时 -1 层。,1,Refresh,Negative,TRUE,0,0,TRUE,None,,Sum
+thorns,荆棘,受到伤害时，每层对伤害来源反弹 1 点伤害。释放者回合开始时 -1 层。,5,Refresh,Positive,TRUE,0,0,TRUE,None,,Sum
+vigor,活力,每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。,3,Stack,Positive,TRUE,0,0,TRUE,None,,Sum
+vulnerable,易伤,受到伤害提高 50%。释放者回合开始时 -1 层。,99,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
+weakness,弱点,受到指定类型伤害时额外 +X 点（X=层数），在易伤倍率之前结算；多个同类弱点取最高值。,999,Refresh,Negative,TRUE,0,0,FALSE,Weakness,,Max
+resistance,抗力,受到指定类型伤害时减少 X 点（X=层数），最低 0；多个同类抗力取最高值。,999,Refresh,Positive,FALSE,0,0,FALSE,Resistance,,Max
+immunity,免疫,免疫指定类型伤害；重复施加只刷新持续时间，不叠加。,1,Refresh,Positive,FALSE,0,0,FALSE,Immunity,,Unique

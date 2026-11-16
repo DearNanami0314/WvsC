@@ -585,7 +585,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 玩家伤害减少时间条（精英战机制）
 ## 每 10 点伤害推进 3 格时间条
-func _on_damage_dealt(source: String, target: String, _amount: int, final_amount: int, _damage_type: String = "physical") -> void:
+func _on_damage_dealt(source: String, target: String, _amount: int, final_amount: int, _damage_type: String = DamageTypes.SLASH) -> void:
 	if is_battle_over:
 		return
 	# 只处理对敌人的伤害

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_cycv5"]
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="2_ff1q7"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_vdas1"]
+
+[resource]
+script = ExtResource("2_ff1q7")
+id = "resistance"
+status_name = "抗力"
+description = "受到指定类型伤害时减少 X 点（X=层数），最低 0；多个同类抗力取最高值。"
+max_stacks = 999
+stack_behavior = 0
+stack_aggregation = 1
+disposition = 0
+dispellable = false
+damage_interaction = 2

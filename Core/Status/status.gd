@@ -24,3 +24,9 @@ var decay_delay: int = 0
 ## 来源标识：用于标记该状态由谁施加（如 "hold:clubs_j" 表示来自 ♣J 持有效果）
 ## 同 id 但不同 source_id 的状态会各自独立存在，便于按来源整体移除
 var source_id: String = ""
+## 独立持续时间：-1 = 永久（常驻/持有效果），>0 = 携带者回合开始时 -1
+## 与 current_stacks 分离，层数表示数值（如弱点5），持续时间单独倒计时
+var remaining_turns: int = -1
+## 本次施加绑定的伤害类型；空 = 使用 StatusData.damage_type_id 默认值
+## 弱点 / 抗力 / 免疫 通过它区分“灼烧弱点”和“挥砍弱点”等实例
+var damage_type_id: String = ""

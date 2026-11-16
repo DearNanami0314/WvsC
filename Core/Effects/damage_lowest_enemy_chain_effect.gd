@@ -17,7 +17,7 @@ func execute(context: Dictionary) -> void:
 	var dmg := _param_int(context, "base_damage", 4)
 	var inc := _param_int(context, "increment", 1)
 	var max_chain := _param_int(context, "max_chain", 10)
-	var damage_type := str(params.get("damage_type", "physical"))
+	var damage_type := DamageTypes.normalize(str(params.get("damage_type", DamageTypes.SLASH)))
 	var hits := 0
 
 	for _i in range(max_chain):

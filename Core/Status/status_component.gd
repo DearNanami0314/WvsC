@@ -64,13 +64,27 @@ func setup(stack: EffectStack, player_ctrl: Node, deck_mgr: Node, side: int) -> 
 # 施加状态
 # =========================================================
 
-func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null, caster_side: int = -1, decay_delay: int = 0, source_id: String = "", force_stack: bool = false, ignore_max_stacks: bool = false) -> void:
+func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null, caster_side: int = -1, decay_delay: int = 0, source_id: String = "", force_stack: bool = false, ignore_max_stacks: bool = false, duration_turns: int = -1, damage_type_id: String = "") -> void:
 	if status_data == null:
 		return
+	# 0 或负数统一按常驻处理，避免“持续 0 回合却永不消失”的歧义
+	if duration_turns <= 0:
+		duration_turns = -1
 
-	var existing: Status = _find_status_by_source(status_data.id, source_id)
+	# 运行时伤害类型优先；否则使用状态模板的默认类型
+	var resolved_type := damage_type_id.strip_edges()
+	if resolved_type.is_empty():
+		resolved_type = str(status_data.damage_type_id).strip_edges()
+	if not resolved_type.is_empty():
+		resolved_type = DamageTypes.normalize(resolved_type)
+
+	var existing: Status = _find_status_by_source(status_data.id, source_id, resolved_type)
 
 	if existing != null:
+		# 通用叠加：MAX 系状态重复施加取较高数值，不叠加
+		if status_data.stack_behavior == StatusData.StackBehavior.REFRESH \
+				and status_data.stack_aggregation == StatusData.StackAggregation.MAX:
+			existing.current_stacks = maxi(existing.current_stacks, stacks)
 		# 已有该状态 → 按 StackBehavior 处理
 		if status_data.stack_behavior == StatusData.StackBehavior.STACK or force_stack:
 			var cap: int = 2147483647 if ignore_max_stacks else status_data.max_stacks
@@ -81,15 +95,22 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 			existing.caster_side = caster_side
 		# 衰减延迟取 max(旧, 新)，避免被覆盖丢失保护
 		existing.decay_delay = maxi(existing.decay_delay, decay_delay)
-		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, delay=%d" % [status_data.status_name, existing.current_stacks, existing.decay_delay])
+		# 持续时间单独计算：-1 = 永久；有限时间只延长不缩短
+		if existing.remaining_turns >= 0:
+			if duration_turns < 0:
+				existing.remaining_turns = -1
+			elif duration_turns > 0:
+				existing.remaining_turns = maxi(existing.remaining_turns, duration_turns)
+		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, delay=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.decay_delay, existing.remaining_turns])
 		statuses_changed.emit()
 		return
 
 	# 新状态
-	var status := status_data.create_instance(stacks)
+	var status := status_data.create_instance(stacks, duration_turns)
 	status.caster_side = caster_side
 	status.decay_delay = decay_delay
 	status.source_id = source_id
+	status.damage_type_id = resolved_type
 	_statuses.append(status)
 
 	# 注册触发器
@@ -121,12 +142,62 @@ func get_statuses() -> Array[Status]:
 
 
 func get_status_stacks(status_id: String) -> int:
-	# 同名状态可能因来源不同而存在多个条目（如持有效果 vs 技能施加）→ 求和
+	# 沿用原有语义：同名状态按各自的 stack_aggregation 汇总
+	return get_status_value(status_id)
+
+
+## 通用状态取值：按 StatusData.stack_aggregation 处理同名多实例。
+## damage_type_id 非空时，只统计该伤害类型的实例。
+func get_status_value(status_id: String, damage_type_id: String = "") -> int:
+	var want_type := ""
+	if not damage_type_id.strip_edges().is_empty():
+		want_type = DamageTypes.normalize(damage_type_id)
+
 	var total := 0
 	for status in _statuses:
-		if status.data.id == status_id:
-			total += status.current_stacks
+		if status.data == null or status.data.id != status_id:
+			continue
+		if not want_type.is_empty() and _status_damage_type(status) != want_type:
+			continue
+
+		match status.data.stack_aggregation:
+			StatusData.StackAggregation.SUM:
+				total += status.current_stacks
+			StatusData.StackAggregation.MAX:
+				total = maxi(total, status.current_stacks)
+			StatusData.StackAggregation.UNIQUE:
+				return 1
 	return total
+
+
+## 汇总某伤害类型上的弱点 / 抗力 / 免疫。
+## 具体叠加规则由各状态的 stack_aggregation 决定，伤害逻辑不单独处理多个抗力。
+func get_damage_interaction(damage_type: String) -> Dictionary:
+	var type_id := DamageTypes.normalize(damage_type)
+	return {
+		"weakness": get_status_value("weakness", type_id),
+		"resistance": get_status_value("resistance", type_id),
+		"immunity": get_status_value("immunity", type_id) > 0,
+	}
+
+
+## 状态的运行时伤害类型；优先运行时覆盖，其次模板默认值
+func _status_damage_type(status: Status) -> String:
+	var raw := status.damage_type_id
+	if raw.strip_edges().is_empty():
+		raw = str(status.data.damage_type_id)
+	if raw.strip_edges().is_empty():
+		return ""
+	return DamageTypes.normalize(raw)
+
+
+## 在进入易伤等乘区之前，对一次伤害应用弱点/抗力/免疫。
+## 免疫 → 0；否则 max(原值 + 弱点 - 抗力, 0)。
+func modify_incoming_damage(amount: int, damage_type: String) -> int:
+	var interaction := get_damage_interaction(damage_type)
+	if bool(interaction.immunity):
+		return 0
+	return maxi(amount + int(interaction.weakness) - int(interaction.resistance), 0)
 
 
 func remove_status(status: Status) -> void:
@@ -242,9 +313,11 @@ func _on_turn_started(side: int) -> void:
 	#       在玩家回合开始(PLAYER)时也要衰减（caster_side==side==PLAYER）
 	# _decay_caster_statuses 内部已用 caster_side 匹配过滤
 	_decay_caster_statuses(side)
-	# 2. PERIODIC trigger — 只在携带者自己回合开始时触发（中毒在携带者回合伤害携带者）
+	# 2. 携带者回合开始 → 独立持续时间 -1；到 0 移除
 	if side != owner_side:
 		return
+	_decay_status_durations()
+	# 3. PERIODIC trigger → 只在携带者自己回合开始时触发（中毒等伤害由携带者承担）
 	_on_periodic_event("turn_start")
 
 
@@ -282,6 +355,24 @@ func _decay_caster_statuses(side: int) -> void:
 		statuses_changed.emit()
 
 
+## 独立持续时间倒计时：只在携带者回合开始时 -1
+func _decay_status_durations() -> void:
+	var to_remove: Array[Status] = []
+	var any_changed := false
+	for st in _statuses:
+		if st.remaining_turns <= 0:
+			continue
+		st.remaining_turns -= 1
+		any_changed = true
+		if st.remaining_turns == 0:
+			to_remove.append(st)
+
+	for st in to_remove:
+		remove_status(st)
+	if any_changed and to_remove.is_empty():
+		statuses_changed.emit()
+
+
 func _on_phase_changed(phase: int) -> void:
 	# 只处理玩家自身阶段事件（draw_phase/play_phase/discard_phase/turn_end）
 	# turn_start 由 _on_turn_started 统一处理（含 owner_side 过滤），
@@ -299,10 +390,10 @@ func _on_phase_changed(phase: int) -> void:
 # 信号回调 — REACTIVE 驱动（预连接）
 # =========================================================
 
-func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String = "physical") -> void:
-	# 荆棘等"受击反弹"被动只响应攻击伤害，不响应 DoT（中毒/燃烧/流血）和力场伤害
-	# 这防止中毒触发的伤害反过来触发荆棘链式反弹
-	if damage_type != "physical":
+func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = DamageTypes.SLASH) -> void:
+	# 临时规则：荆棘等受击反弹对通用伤害触发（包括 DoT / 力场 / 元素）
+	# 0 伤害（被免疫/完全抵消）不触发，避免空反弹
+	if final_amount <= 0:
 		return
 	_dispatch_reactive("damage_dealt", {"source": source, "target": target, "amount": amount, "final_amount": final_amount})
 
@@ -319,9 +410,11 @@ func _on_cards_drawn(count: int) -> void:
 # 内部实现
 # =========================================================
 
-func _find_status_by_source(id: String, source_id: String) -> Status:
+func _find_status_by_source(id: String, source_id: String, damage_type_id: String = "") -> Status:
 	for status in _statuses:
-		if status.data.id == id and status.source_id == source_id:
+		if status.data.id != id or status.source_id != source_id:
+			continue
+		if damage_type_id.is_empty() or _status_damage_type(status) == damage_type_id:
 			return status
 	return null
 

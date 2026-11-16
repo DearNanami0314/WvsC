@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_q2tkc"]
 [ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="4_frdci"]
 
-[sub_resource type="Resource" id="Resource_q2uq7"]
+[sub_resource type="Resource" id="Resource_qwxks"]
 script = ExtResource("2_cor42")
 effect_script_path = "res://Core/Effects/transform_card_effect.gd"
 params = {
@@ -17,13 +17,13 @@ params = {
 "source": "hand"
 }
 
-[sub_resource type="Resource" id="Resource_kkq73"]
+[sub_resource type="Resource" id="Resource_cor42"]
 script = ExtResource("3_q2tkc")
-effects = Array[ExtResource("2_cor42")]([SubResource("Resource_q2uq7")])
+effects = Array[ExtResource("2_cor42")]([SubResource("Resource_qwxks")])
 
-[sub_resource type="Resource" id="Resource_iwk5j"]
+[sub_resource type="Resource" id="Resource_q2tkc"]
 script = ExtResource("4_frdci")
-active_sequence = SubResource("Resource_kkq73")
+active_sequence = SubResource("Resource_cor42")
 active_choice_title = "选择效果"
 active_label = "同化 (复制手牌第一张点数)"
 normal_label = "作为普通牌"
@@ -37,4 +37,4 @@ display_name = "同化"
 description = "主动型：选择 1 张手牌，将其点数变成手牌第一张牌的点数，直到战斗结束。"
 tags = PackedStringArray("jqk", "spade", "new")
 rarity = 2
-special = SubResource("Resource_iwk5j")
+special = SubResource("Resource_q2tkc")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnvironmentData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/environment_data.gd" id="1_hpkta"]
+[ext_resource type="Script" path="res://CustomResources/environment_trigger.gd" id="2_owsdf"]
+
+[resource]
+script = ExtResource("1_hpkta")
+id = "field_7"
+kind = 1
+display_name = "场地7"
+description = "占位场地，后续配置效果"

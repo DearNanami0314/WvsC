@@ -21,6 +21,12 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	close_button.pressed.connect(_on_close_pressed)
 
+	# 面板打开时保持实时刷新
+	Events.skill_slots_changed.connect(_refresh_if_visible)
+	Events.card_destroyed.connect(func(_card): _refresh_if_visible())
+	Events.card_transformed.connect(func(_card, _t): _refresh_if_visible())
+	Events.deck_count_changed.connect(func(_d, _c): _refresh_if_visible())
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed:
@@ -46,6 +52,11 @@ func _on_close_pressed() -> void:
 	_set_visible(false)
 
 
+func _refresh_if_visible() -> void:
+	if _is_visible:
+		_build_content()
+
+
 ## 拼接所有情况文案
 func _build_content() -> void:
 	var bbcode := ""
@@ -54,11 +65,32 @@ func _build_content() -> void:
 		return
 
 	var cs := RunManager.character_stats
+	var piles := _live_piles(cs)
 
 	bbcode += _build_skills(cs)
-	bbcode += _build_piles(cs)
-	bbcode += _build_hold_cards(cs)
+	bbcode += _build_piles(piles)
+	bbcode += _build_hold_cards(piles)
 	content.text = bbcode
+
+
+## 战斗中优先读 DeckManager 的实时牌堆；否则读 CharacterStats
+func _live_piles(cs: CharacterStats) -> Dictionary:
+	var battle = get_tree().root.get_node_or_null("Battle")
+	if battle != null:
+		var pc = battle.get_node_or_null("PlayerController")
+		if pc != null:
+			var dm = pc.get("deck_manager")
+			if dm != null:
+				return {
+					"draw": dm.draw_pile,
+					"discard": dm.discard_pile,
+					"destroyed": dm.destroyed_pile,
+				}
+	return {
+		"draw": cs.draw_pile,
+		"discard": cs.discard_pile,
+		"destroyed": cs.destroyed_pile,
+	}
 
 
 ## 装备的技能（专属技能，不含默认牌型技能）
@@ -81,34 +113,37 @@ func _build_skills(cs: CharacterStats) -> String:
 
 
 ## 抽牌堆 / 弃牌堆 / 销毁堆
-func _build_piles(cs: CharacterStats) -> String:
+func _build_piles(piles: Dictionary) -> String:
+	var draw: Array = piles.get("draw", [])
+	var discard: Array = piles.get("discard", [])
+	var destroyed: Array = piles.get("destroyed", [])
 	var s := "[b]【牌堆】[/b]\n\n"
 	# 抽牌堆
-	s += "[color=cyan]抽牌堆 (%d 张)[/color]\n" % cs.draw_pile.size()
-	s += _format_card_list(cs.draw_pile)
+	s += "[color=cyan]抽牌堆 (%d 张)[/color]\n" % draw.size()
+	s += _format_card_list(draw)
 	s += "\n"
 	# 弃牌堆
-	s += "[color=cyan]弃牌堆 (%d 张)[/color]\n" % cs.discard_pile.size()
-	s += _format_card_list(cs.discard_pile)
+	s += "[color=cyan]弃牌堆 (%d 张)[/color]\n" % discard.size()
+	s += _format_card_list(discard)
 	s += "\n"
 	# 销毁堆
-	if not cs.destroyed_pile.is_empty():
-		s += "[color=red]销毁堆 (%d 张)[/color]\n" % cs.destroyed_pile.size()
-		s += _format_card_list(cs.destroyed_pile)
+	if not destroyed.is_empty():
+		s += "[color=red]销毁堆 (%d 张)[/color]\n" % destroyed.size()
+		s += _format_card_list(destroyed)
 		s += "\n"
 	s += "\n"
 	return s
 
 
 ## 持有型卡牌效果（J牌在牌库中时生效的效果）
-func _build_hold_cards(cs: CharacterStats) -> String:
+func _build_hold_cards(piles: Dictionary) -> String:
 	var s := "[b]【生效中的持有型卡牌】[/b]\n\n"
 	var hold_cards: Array = []
 	# 扫描抽牌堆 + 弃牌堆中所有持有型牌
-	for card in cs.draw_pile:
+	for card in piles.get("draw", []):
 		if card is CardData and card.card_type == CardData.CardType.PASSIVE_HOLD:
 			hold_cards.append(card)
-	for card in cs.discard_pile:
+	for card in piles.get("discard", []):
 		if card is CardData and card.card_type == CardData.CardType.PASSIVE_HOLD:
 			hold_cards.append(card)
 	if hold_cards.is_empty():

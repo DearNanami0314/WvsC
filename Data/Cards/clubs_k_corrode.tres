@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="4_d838o"]
 [ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="5_5qron"]
 
-[sub_resource type="Resource" id="Resource_1kyrf"]
+[sub_resource type="Resource" id="Resource_gdh8m"]
 script = ExtResource("2_d5m8l")
 effect_script_path = "res://Core/Effects/transform_card_effect.gd"
 params = {
@@ -18,7 +18,7 @@ params = {
 "source": "enemy"
 }
 
-[sub_resource type="Resource" id="Resource_eiqea"]
+[sub_resource type="Resource" id="Resource_d5m8l"]
 script = ExtResource("2_d5m8l")
 effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
@@ -26,13 +26,13 @@ params = {
 "status_data": ExtResource("3_0jlgn")
 }
 
-[sub_resource type="Resource" id="Resource_6cnln"]
+[sub_resource type="Resource" id="Resource_0jlgn"]
 script = ExtResource("4_d838o")
-effects = Array[ExtResource("2_d5m8l")]([SubResource("Resource_1kyrf"), SubResource("Resource_eiqea")])
+effects = Array[ExtResource("2_d5m8l")]([SubResource("Resource_gdh8m"), SubResource("Resource_d5m8l")])
 
-[sub_resource type="Resource" id="Resource_h8u1o"]
+[sub_resource type="Resource" id="Resource_d838o"]
 script = ExtResource("5_5qron")
-active_sequence = SubResource("Resource_6cnln")
+active_sequence = SubResource("Resource_0jlgn")
 active_choice_title = "选择效果"
 active_label = "侵蚀 (敌方点数-1+易伤2)"
 normal_label = "作为普通牌"
@@ -47,4 +47,4 @@ display_name = "侵蚀"
 description = "主动型：选择 1 张敌方威势牌点数 -1，直到进入弃牌堆；对该敌人施加 2 层易伤。"
 tags = PackedStringArray("jqk", "club", "new")
 rarity = 2
-special = SubResource("Resource_h8u1o")
+special = SubResource("Resource_d838o")

@@ -20,4 +20,6 @@ func execute(context: Dictionary) -> void:
 	var char_stats = context.get("character_stats")
 	if char_stats and char_stats.bonus_heal > 0:
 		amount += char_stats.bonus_heal
+	amount += BattleQuery.environment_bonus(context, "heal_bonus")
+	amount = maxi(amount, 0)
 	BattleAPI.heal(amount, context)

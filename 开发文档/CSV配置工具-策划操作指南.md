@@ -517,6 +517,57 @@ CSV 落到 `.tres` 的位置：
 - 价格按 `CardData.rarity` / `Skill.rarity` 从 `ShopPricing` 取：Common 5±1 / Uncommon 8±2 / Rare 12±3 / Legendary 20±4。
 - 技能购买会直接顶替该技能 `slot` 对应的当前技能；玩家不能把技能移到别的槽位。
 
+### 5.12 天气 / 场地 `environments.csv` + 触发器
+
+> 同时只有 1 个天气 + 1 个场地；默认是 **宁静**（`serenity`）和 **虚空**（`void`）。其他环境自然结束后回到默认。
+
+**主表**
+
+| 列 | 含义 |
+|---|---|
+| `id` | 环境 id（也是 `.tres` 文件名） |
+| `kind` | `Weather` / `Field` |
+| `display_name` | 显示名 |
+| `description` | 描述 |
+| `icon` | 图标路径（可空） |
+| `default_duration` | 默认持续；-1 = 无限 |
+| `is_default` | 是否常态（宁静 / 虚空） |
+| `modifiers` | JSON 数值修正 |
+
+`modifiers` 支持：
+
+```json
+{
+  "damage_multiplier_by_type": {"poison": 1.5, "burn": 0.5},
+  "heal_bonus": 1,
+  "block_bonus": 2,
+  "draw_bonus": 1,
+  "status_stacks_bonus": 1
+}
+```
+
+**触发器子表**
+
+```text
+environments/environment_triggers.csv          # environment_id, order, event, condition
+environments/environment_trigger_effects.csv   # environment_id, trigger_order, parent, slot, effect...
+```
+
+`event` 可填：
+
+```text
+ROUND_START / ROUND_END
+CARD_PLAYED / SKILL_USED
+DAMAGE_DEALT / DAMAGE_TAKEN
+ENVIRONMENT_APPLIED / ENVIRONMENT_EXPIRED / ENVIRONMENT_REVERTED
+```
+
+计时：
+
+- 战斗内：完整一轮（玩家回合 + 敌方回合）-1。
+- 战斗外：每翻出 1 张塔罗牌 -1。
+- 默认环境不 tick。
+
 ---
 
 ## 六、效果参数
@@ -548,6 +599,7 @@ CSV 落到 `.tres` 的位置：
 | `conditional` | 条件分支 | 见 §6.4 |
 | `repeat_until` | 条件循环（while 语义，先判断后执行） | 见 §6.4 |
 | `passive_bonus` | 牌库被动加成（只放在 `hold` 槽位） | `extra_params`: `bonus_damage` / `bonus_heal` / `discard_retain` |
+| `set_environment` | 设置天气/场地 | `environment_id`、`duration`、`mode` |
 
 > `heal` / `block` / `draw` 加 `extra_params.battle_start_only = true` 后，只会在战斗开始阶段执行；之后因牌被销毁而重算 hold 时会跳过。
 

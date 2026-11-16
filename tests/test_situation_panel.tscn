@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1situationpanel01"]
+
+[ext_resource type="Script" path="res://tests/test_situation_panel.gd" id="1_sp"]
+
+[node name="TestSituationPanel" type="Node"]
+script = ExtResource("1_sp")

@@ -338,6 +338,9 @@ func reveal_next_tarot() -> TarotCard:
 		Log.s("塔罗牌堆已空, 无牌可翻", "TAROT")
 		return null
 	Log.s("翻开塔罗牌: %s (%s) - 进入节点 %s" % [card.display_name, card.card_id, card.entry_node_id], "TAROT")
+	# 每翻出 1 张塔罗牌：已有天气/场地 -1；先 tick，再应用这张牌可能带来的新环境
+	if run_state != null:
+		run_state.tick_environment("tarot")
 	if card.on_reveal_effect:
 		card.on_reveal_effect.apply(character_stats)
 		Log.d("[RunManager] 已应用 on_reveal_effect: %s" % card.card_id)

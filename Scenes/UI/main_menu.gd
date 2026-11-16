@@ -21,6 +21,7 @@ const _CAMPAIGN_REGISTRY := preload("res://Generated/campaign_registry.gd")
 @onready var bg_texture: TextureRect = $Background
 @onready var new_game_button: Button = $MenuPanel/NewGameButton
 @onready var load_game_button: Button = $MenuPanel/LoadGameButton
+@onready var window_mode_button: Button = $MenuPanel/WindowModeButton
 @onready var campaign_panel: VBoxContainer = $CampaignPanel
 @onready var campaign_list: VBoxContainer = $CampaignPanel/CampaignList
 @onready var back_button: Button = $CampaignPanel/BackButton
@@ -40,8 +41,12 @@ func _ready() -> void:
 	# 信号绑定
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	load_game_button.pressed.connect(_on_load_game_pressed)
+	window_mode_button.pressed.connect(_on_window_mode_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	random_seed_button.pressed.connect(_on_random_seed_pressed)
+
+	DisplayMode.window_mode_changed.connect(_on_window_mode_changed)
+	_update_window_mode_button()
 
 	# 构建剧本选择按钮
 	_build_campaign_buttons()
@@ -57,6 +62,19 @@ func _build_campaign_buttons() -> void:
 		btn.custom_minimum_size = Vector2(320, 56)
 		btn.pressed.connect(_on_campaign_selected.bind(campaign))
 		campaign_list.add_child(btn)
+
+
+## 全屏 / 窗口化
+func _on_window_mode_pressed() -> void:
+	DisplayMode.toggle_window_mode()
+
+
+func _on_window_mode_changed(_is_fullscreen: bool) -> void:
+	_update_window_mode_button()
+
+
+func _update_window_mode_button() -> void:
+	window_mode_button.text = "窗口化（F11）" if DisplayMode.is_fullscreen() else "全屏（F11）"
 
 
 ## 新游戏：显示剧本选择面板

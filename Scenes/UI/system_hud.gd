@@ -24,6 +24,7 @@ extends CanvasLayer
 @onready var reload_button: Button = %SaveNowButton      # 重新载入
 @onready var main_menu_button: Button = %LoadNowButton    # 回到主菜单
 @onready var quit_button: Button = %DeleteButton           # 退出游戏
+@onready var window_mode_button: Button = %WindowModeButton
 @onready var close_button: Button = %CloseButton
 @onready var info_label: Label = %InfoLabel
 @onready var seed_label: Label = %SeedLabel
@@ -42,8 +43,11 @@ func _ready() -> void:
 	reload_button.pressed.connect(_on_reload)
 	main_menu_button.pressed.connect(_on_main_menu)
 	quit_button.pressed.connect(_on_quit_game)
+	window_mode_button.pressed.connect(_on_window_mode_pressed)
 	close_button.pressed.connect(_toggle_save_panel)
 	copy_seed_button.pressed.connect(_on_copy_seed)
+	DisplayMode.window_mode_changed.connect(_on_window_mode_changed)
+	_update_window_mode_button()
 	save_panel.visible = false
 
 
@@ -71,6 +75,20 @@ func _toggle_save_panel() -> void:
 	save_panel.visible = _save_panel_open
 	if _save_panel_open:
 		_refresh_menu_panel()
+
+
+func _on_window_mode_pressed() -> void:
+	DisplayMode.toggle_window_mode()
+
+
+func _on_window_mode_changed(_is_fullscreen: bool) -> void:
+	_update_window_mode_button()
+
+
+func _update_window_mode_button() -> void:
+	if window_mode_button == null:
+		return
+	window_mode_button.text = "窗口化（F11）" if DisplayMode.is_fullscreen() else "全屏（F11）"
 
 
 func _on_menu_button() -> void:
@@ -102,6 +120,7 @@ func _on_settings_button() -> void:
 
 ## 刷新菜单信息（显示自动存档状态 + 种子）
 func _refresh_menu_panel() -> void:
+	_update_window_mode_button()
 	if SaveManager.has_save():
 		var save_data := SaveManager.load_game()
 		var ts: String = save_data.get("timestamp", "?")

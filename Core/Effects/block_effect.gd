@@ -11,6 +11,8 @@ func execute(context: Dictionary) -> void:
 	if _skip_if_not_battle_start(context):
 		return
 	var amount: int = _param_int(context, "amount", 0)
+	amount += BattleQuery.environment_bonus(context, "block_bonus")
+	amount = maxi(amount, 0)
 	var targets: Array = _resolve_targets(context)
 	var applied := 0
 

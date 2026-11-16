@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnvironmentData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/environment_data.gd" id="1_jn8np"]
+[ext_resource type="Script" path="res://CustomResources/environment_trigger.gd" id="2_wm0mx"]
+
+[resource]
+script = ExtResource("1_jn8np")
+id = "weather_4"
+display_name = "天气4"
+description = "占位天气，后续配置效果"

@@ -2,7 +2,7 @@
 
 > 基础：`Demo1.7.md`（卡牌/技能/商店）
 > 状态：**实现完成**
-> 验证：**29/29 测试通过**，CSV 全量往返 **0 差异**
+> 验证：**30/30 测试通过**，CSV 全量往返 **0 差异**
 > 当前规模：**66 卡牌 / 42 技能**
 
 ---
@@ -191,6 +191,7 @@ func get_base_id() -> String
 - `PileUI`：弃牌堆中被变的牌刷新对应卡面。
 - `CardUI`：被变过的牌显示“变”小字标记。
 - `BattleController`：生效牌库中的牌被变 → 重算持有效果（可能变成/不再是持有型）。
+- `SituationPanel`：战斗中优先读 `DeckManager` 实时牌堆；监听 `skill_slots_changed` / `card_destroyed` / `card_transformed` / `deck_count_changed`，面板打开时实时刷新技能与持有型卡牌。
 
 ---
 
@@ -209,7 +210,7 @@ func get_base_id() -> String
 - CardUI “变”标记
 - 示例内容结构（炼金 / 变形术 / 变色）
 
-全量测试：**29/29 通过**。
+全量测试：**30/30 通过**（含 `test_situation_panel`：购买技能/持有效果牌销毁后，情况面板实时刷新）。
 
 ---
 

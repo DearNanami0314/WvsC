@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_fjopd"]
 [ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="4_bqci6"]
 
-[sub_resource type="Resource" id="Resource_d1ju3"]
+[sub_resource type="Resource" id="Resource_w4imv"]
 script = ExtResource("2_m4i16")
 effect_script_path = "res://Core/Effects/transform_card_effect.gd"
 params = {
@@ -16,7 +16,7 @@ params = {
 "suit": "DIAMOND"
 }
 
-[sub_resource type="Resource" id="Resource_5cn33"]
+[sub_resource type="Resource" id="Resource_m4i16"]
 script = ExtResource("2_m4i16")
 effect_script_path = "res://Core/Effects/block_effect.gd"
 params = {
@@ -24,13 +24,13 @@ params = {
 "target": "self"
 }
 
-[sub_resource type="Resource" id="Resource_r057w"]
+[sub_resource type="Resource" id="Resource_fjopd"]
 script = ExtResource("3_fjopd")
-effects = Array[ExtResource("2_m4i16")]([SubResource("Resource_d1ju3"), SubResource("Resource_5cn33")])
+effects = Array[ExtResource("2_m4i16")]([SubResource("Resource_w4imv"), SubResource("Resource_m4i16")])
 
-[sub_resource type="Resource" id="Resource_dgihj"]
+[sub_resource type="Resource" id="Resource_bqci6"]
 script = ExtResource("4_bqci6")
-active_sequence = SubResource("Resource_r057w")
+active_sequence = SubResource("Resource_fjopd")
 active_choice_title = "选择效果"
 active_label = "坚垒 (全体手牌变方块+4护甲)"
 normal_label = "作为普通牌"
@@ -45,4 +45,4 @@ display_name = "坚垒"
 description = "主动型：全部手牌变成方块，直到进入弃牌堆；获得 4 点护甲。"
 tags = PackedStringArray("jqk", "diamond", "new")
 rarity = 2
-special = SubResource("Resource_dgihj")
+special = SubResource("Resource_bqci6")

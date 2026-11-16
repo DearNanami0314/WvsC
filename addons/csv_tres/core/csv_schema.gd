@@ -49,6 +49,9 @@ static func effect_alias_map() -> Dictionary:
 		"set_var": base + "set_var_effect.gd",
 		"passive_bonus": base + "passive_bonus_effect.gd",
 		"transform_card": base + "transform_card_effect.gd",
+		"set_environment": base + "set_environment_effect.gd",
+		"set_weather": base + "set_environment_effect.gd",
+		"set_field": base + "set_environment_effect.gd",
 	}
 
 
@@ -128,6 +131,8 @@ static func all() -> Dictionary:
 				"enemies": {"mode": "ref_list", "folder": "res://Data/Enemies/", "by": "id"},
 				"card_reward_pool": {"mode": "ref_list", "folder": "res://Data/Cards/", "by": "id"},
 				"background_texture": {"mode": "path"},
+				"initial_weather": {"mode": "ref", "folder": "res://Data/Environments/", "by": "id"},
+				"initial_field": {"mode": "ref", "folder": "res://Data/Environments/", "by": "id"},
 			},
 			"children": [],
 		},
@@ -226,6 +231,34 @@ static func all() -> Dictionary:
 			"refs": {},
 			"children": [],
 		},
+		"environments": {
+			"id": "environments",
+			"csv": "environments/environments.csv",
+			"script": "res://CustomResources/environment_data.gd",
+			"folder": "res://Data/Environments/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/environment_registry.gd",
+			"exclude": [],
+			"refs": {
+				"icon": {"mode": "path"},
+				"modifiers": {"mode": "json"},
+			},
+			"children": [
+				{
+					"csv": "environments/environment_triggers.csv", "link": "environment_id", "order": "order",
+					"field": "triggers",
+					"script": "res://CustomResources/environment_trigger.gd",
+					"refs": {},
+					"children": [
+						_effect_child(
+							"environments/environment_trigger_effects.csv",
+							"environment_id", "effects", "trigger_order", _effect_branches()
+						),
+					],
+				},
+			],
+		},
 		# 共享隐藏塔罗牌（各关之外，独立事件；由效果按需插入，可重复使用）
 		"tarot_hidden": {
 			"id": "tarot_hidden",
@@ -323,6 +356,8 @@ static func stage_schemas() -> Dictionary:
 								"add_cards": {"mode": "ref_list", "folder": "res://Data/Cards/", "by": "id"},
 								"add_modifiers": {"mode": "json"},
 								"add_pre_battle_statuses": {"mode": "json"},
+								"set_weather": {"mode": "ref", "folder": "res://Data/Environments/", "by": "id"},
+								"set_field": {"mode": "ref", "folder": "res://Data/Environments/", "by": "id"},
 							},
 							"children": [],
 						},
@@ -387,6 +422,7 @@ static func registry_specs() -> Array:
 		{"folder": "res://Data/Statuses/", "key": "id", "out": "res://Generated/status_registry.gd"},
 		{"folder": "res://Data/Cards/", "key": "id", "out": "res://Generated/card_registry.gd"},
 		{"folder": "res://Data/Shops/", "key": "id", "out": "res://Generated/shop_registry.gd"},
+		{"folder": "res://Data/Environments/", "key": "id", "out": "res://Generated/environment_registry.gd"},
 		{"folder": "res://Data/Campaigns/", "key": "campaign_id", "out": "res://Generated/campaign_registry.gd"},
 		# 共享隐藏塔罗牌（各关之外）
 		{"folder": "res://Data/Tarot/hidden/cards/", "key": "card_id", "out": "res://Generated/tarot_hidden_registry.gd"},

@@ -411,6 +411,7 @@ func set_skill_slot(slot: String, new_skill: Skill) -> bool:
 	var old_skill = skill_slots.get(key)
 	skill_slots[key] = new_skill
 	skills.assign(skill_slots.values())
+	Events.skill_slots_changed.emit()
 	Log.d("[CharacterStats] 技能槽位更新: %s: %s → %s" % [
 		key,
 		str(old_skill.skill_name) if old_skill != null else "空",
@@ -436,6 +437,7 @@ func remove_skill(skill: Skill) -> void:
 		if skill_slots[slot] == skill:
 			skill_slots.erase(slot)
 			skills.assign(skill_slots.values())
+			Events.skill_slots_changed.emit()
 			Log.d("[CharacterStats] 移除技能: %s（槽位 %s）" % [skill.skill_name, str(slot)])
 			return
 	push_warning("[CharacterStats] remove_skill: 未找到技能 %s" % skill.skill_name)

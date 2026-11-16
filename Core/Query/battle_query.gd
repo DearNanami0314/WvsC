@@ -24,6 +24,7 @@ const FACTS: Array[String] = [
 	"damage_dealt_this_turn", "damage_taken_this_turn",
 	"heal_this_turn", "block_gained_this_turn",
 	"draw_pile_size_last_turn_end", "draw_pile_gap_last_turn", "target_might_count",
+	"weather_id", "weather_remaining", "field_id", "field_remaining",
 ]
 
 ## 拍平成 target_<id> / caster_<id> 的状态（缺失一律 0）
@@ -75,6 +76,17 @@ static func snapshot(context: Dictionary) -> Dictionary:
 	var cur_draw := pile_size(context, "draw_pile")
 	var draw_gap := maxi(saved_draw - cur_draw, 0) if saved_draw >= 0 else 0
 
+	var env = environment_state(context)
+	var weather_id := ""
+	var weather_remaining := -1
+	var field_id := ""
+	var field_remaining := -1
+	if env != null:
+		weather_id = str(env.active_id(EnvironmentData.Kind.WEATHER))
+		weather_remaining = int(env.remaining(EnvironmentData.Kind.WEATHER))
+		field_id = str(env.active_id(EnvironmentData.Kind.FIELD))
+		field_remaining = int(env.remaining(EnvironmentData.Kind.FIELD))
+
 	var info := {
 		"target_hp": hp(target),
 		"target_max_hp": max_hp_of(target),
@@ -105,6 +117,10 @@ static func snapshot(context: Dictionary) -> Dictionary:
 		"draw_pile_size_last_turn_end": maxi(saved_draw, 0),
 		"draw_pile_gap_last_turn": draw_gap,
 		"target_might_count": target_might_count(context),
+		"weather_id": weather_id,
+		"weather_remaining": weather_remaining,
+		"field_id": field_id,
+		"field_remaining": field_remaining,
 	}
 
 	for sid in FLAT_STATUSES:
@@ -146,6 +162,37 @@ static func enemy_nodes(context: Dictionary) -> Array:
 		if c != null:
 			out.append(c)
 	return out
+
+
+## 当前天气/场地状态（战斗内优先 BattleEnvironment，否则 RunState）
+static func environment_state(context: Dictionary):
+	var bc = _battle(context)
+	if bc != null:
+		var be = bc.get("battle_environment")
+		if be != null:
+			var st = be.get("state")
+			if st != null:
+				return st
+	var root = Engine.get_main_loop().get("root") as Node
+	if root != null:
+		var rm = root.get_node_or_null("RunManager")
+		if rm != null and rm.get("run_state") != null:
+			return rm.run_state.environment_state
+	return null
+
+
+static func environment_damage_multiplier(context: Dictionary, damage_type: String) -> float:
+	var env = environment_state(context)
+	if env != null and env.has_method("get_damage_multiplier"):
+		return float(env.get_damage_multiplier(damage_type))
+	return 1.0
+
+
+static func environment_bonus(context: Dictionary, key: String) -> int:
+	var env = environment_state(context)
+	if env != null and env.has_method("get_bonus"):
+		return int(env.get_bonus(key))
+	return 0
 
 
 ## 取当前战斗的结构化记录器（没有则 null）

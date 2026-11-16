@@ -27,6 +27,7 @@ const PUBLIC_METHODS: Array[String] = [
 	"damage_dealt_by", "damage_taken_from",
 	"skill_used", "skill_named",
 	"damage_taken_from_previous_turn",
+	"weather_is", "field_is",
 ]
 
 const SUITS: Array[String] = ["spade", "heart", "club", "diamond"]
@@ -35,11 +36,13 @@ const DAMAGE_TYPES: Array[String] = ["physical", "poison", "burn", "bleed", "for
 var _log: BattleLog = null
 var _player_name: String = ""
 var _target_name: String = ""
+var _context: Dictionary = {}
 
 
-func _init(log: BattleLog = null, target_name: String = "") -> void:
+func _init(log: BattleLog = null, target_name: String = "", context: Dictionary = {}) -> void:
 	_log = log
 	_target_name = target_name
+	_context = context
 	if log != null:
 		_player_name = log.player_name
 
@@ -169,6 +172,24 @@ static func validate_call(method: String, arg: String) -> String:
 			if not DAMAGE_TYPES.has(_norm_type(arg)):
 				return "未知伤害类型 '%s'（可选: physical/poison/burn/bleed/force）" % arg
 	return ""
+
+
+# =========================================================
+# 天气 / 场地
+# =========================================================
+
+func weather_is(id: String) -> bool:
+	var env = BattleQuery.environment_state(_context)
+	if env == null:
+		return id == "serenity"
+	return str(env.active_id(EnvironmentData.Kind.WEATHER)) == id
+
+
+func field_is(id: String) -> bool:
+	var env = BattleQuery.environment_state(_context)
+	if env == null:
+		return id == "void"
+	return str(env.active_id(EnvironmentData.Kind.FIELD)) == id
 
 
 # =========================================================

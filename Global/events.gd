@@ -19,6 +19,8 @@ signal card_played(card)
 signal skill_resolve_started(cards: Array, pattern_type: int)
 signal skill_resolved(pattern_type: int, skill_name: String, total_damage: int, cards: Array)
 signal skill_resolve_finished(cards: Array, pattern_type: int, results: Array)
+# 技能槽位变化（商店学习/事件替换/移除技能）
+signal skill_slots_changed
 # 卡牌被选中
 signal card_selected(card)
 # 卡牌取消选中
@@ -90,6 +92,10 @@ signal destroy_count_changed(count: int)
 signal card_destroyed(card)
 # 一张牌发生变化（参数：卡牌, CardTransform；transform=null 表示变化过期）
 signal card_transformed(card, transform)
+# 天气/场地变化（参数：天气id, 天气剩余, 场地id, 场地剩余）
+signal environment_changed(weather_id: String, weather_remaining: int, field_id: String, field_remaining: int)
+# 天气/场地事件（event: applied/replaced/refreshed/expired/reverted；kind: 0天气/1场地）
+signal environment_event(event: String, kind: int, environment_id: String)
 # -------------------------
 # 敌人流程相关
 # -------------------------

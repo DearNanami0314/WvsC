@@ -63,6 +63,18 @@ const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
 ## 是否算作“休息区”：会清理所有 until_rest 的变牌
 @export var is_rest: bool = false
 
+# -------------------------
+# 天气 / 场地
+# -------------------------
+## 设置天气（写入 RunState，跨战斗保留）
+@export var set_weather: EnvironmentData = null
+## 设置场地（写入 RunState，跨战斗保留）
+@export var set_field: EnvironmentData = null
+## 持续时间；-2 = 使用 EnvironmentData.default_duration
+@export var environment_duration: int = -2
+## replace / refresh / extend
+@export var environment_mode: String = "replace"
+
 
 # =========================================================
 # 公开接口
@@ -115,6 +127,19 @@ func apply(stats: CharacterStats) -> void:
 	if is_rest:
 		stats.on_rest()
 
+	# 天气 / 场地：写入周目状态，跨战斗保留
+	if (set_weather != null or set_field != null) and RunManager.run_state != null:
+		if set_weather != null:
+			RunManager.run_state.set_environment(
+				EnvironmentData.Kind.WEATHER, set_weather.id,
+				environment_duration, environment_mode, "event"
+			)
+		if set_field != null:
+			RunManager.run_state.set_environment(
+				EnvironmentData.Kind.FIELD, set_field.id,
+				environment_duration, environment_mode, "event"
+			)
+
 
 ## 是否为空效果（无任何修改）
 func is_empty() -> bool:
@@ -127,7 +152,9 @@ func is_empty() -> bool:
 		and set_flags.is_empty() \
 		and add_modifiers.is_empty() \
 		and add_pre_battle_statuses.is_empty() \
-		and not is_rest
+		and not is_rest \
+		and set_weather == null \
+		and set_field == null
 
 
 # =========================================================

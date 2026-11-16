@@ -13,6 +13,8 @@ extends "res://Core/Effects/effect_base.gd"
 func execute(context: Dictionary) -> void:
 	var status_data: StatusData = params.get("status_data") as StatusData
 	var stacks: int = _param_int(context, "stacks", 1)
+	stacks += BattleQuery.environment_bonus(context, "status_stacks_bonus")
+	stacks = maxi(stacks, 0)
 
 	if status_data == null:
 		_append_log("施加状态跳过：status_data 为空")

@@ -175,4 +175,4 @@ static func _build_query(context: Dictionary, _text: String) -> BattleInfoQuery:
 	var target_name := ""
 	if t is Node:
 		target_name = str((t as Node).name)
-	return BattleInfoQuery.new(BattleQuery.battle_log_of(context), target_name)
+	return BattleInfoQuery.new(BattleQuery.battle_log_of(context), target_name, context)

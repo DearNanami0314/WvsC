@@ -23,6 +23,7 @@ ChoiceService="*res://Core/Choice/choice_service.gd"
 RunManager="*res://Global/run_manager.gd"
 SaveManager="*res://Global/save_manager.gd"
 Log="*res://Global/log_manager.gd"
+DisplayMode="*res://Global/display_mode.gd"
 
 [debug]
 

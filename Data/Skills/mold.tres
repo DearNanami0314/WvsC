@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_j8f75"]
 [ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_jh8y3"]
 
-[sub_resource type="Resource" id="Resource_6t5ox"]
+[sub_resource type="Resource" id="Resource_j8f75"]
 script = ExtResource("1_j8f75")
 effect_script_path = "res://Core/Effects/transform_card_effect.gd"
 params = {
@@ -15,7 +15,7 @@ params = {
 "suit": "choose"
 }
 
-[sub_resource type="Resource" id="Resource_3qm1a"]
+[sub_resource type="Resource" id="Resource_jh8y3"]
 script = ExtResource("1_j8f75")
 effect_script_path = "res://Core/Effects/block_effect.gd"
 params = {
@@ -31,4 +31,4 @@ pattern_type = 4
 target_type = 1
 rarity = 1
 slot = "STRAIGHT"
-effects = Array[ExtResource("1_j8f75")]([SubResource("Resource_6t5ox"), SubResource("Resource_3qm1a")])
+effects = Array[ExtResource("1_j8f75")]([SubResource("Resource_j8f75"), SubResource("Resource_jh8y3")])

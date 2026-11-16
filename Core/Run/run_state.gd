@@ -1,6 +1,8 @@
 class_name RunState
 extends RefCounted
 
+const _EnvironmentState := preload("res://Core/Environment/environment_state.gd")
+
 # =========================================================
 # 周目运行时状态 (Demo 1.0 / Demo 1.1 v2 重写)
 # 职责：跟踪当前周目的流程进度 - phase / 节点 / 塔罗 / 已访问
@@ -50,6 +52,11 @@ var tarot_state: TarotState = null
 # -------------------------
 var shop_state: Dictionary = {}
 
+# -------------------------
+# 天气 / 场地（跨战斗持久）
+# -------------------------
+var environment_state: EnvironmentState = _EnvironmentState.new()
+
 
 # =========================================================
 # 初始化
@@ -63,6 +70,7 @@ func init(config: RunConfig) -> void:
 	run_config = config
 	visited_node_ids.clear()
 	shop_state.clear()
+	environment_state.reset_to_defaults()
 	# 新周目：默认随机种子（每局不同）；config.run_seed 非 0 时用固定种子（调试/复现）
 	run_seed = config.run_seed if config.run_seed != 0 else _roll_seed()
 	run_seed_text = config.run_seed_text if not config.run_seed_text.is_empty() else str(run_seed)
@@ -110,6 +118,8 @@ func load_from_save(save_data: Dictionary) -> void:
 	rng.seed = run_seed
 	# 商店状态（没有则为空字典）
 	shop_state = save_data.get("shop_state", {})
+	# 天气/场地（旧存档没有 → 回到常态）
+	environment_state = _EnvironmentState.from_dict(save_data.get("environment", {}))
 	# v2: 恢复塔罗状态
 	var tarot_data: Dictionary = save_data.get("tarot_state", {})
 	if not tarot_data.is_empty() and run_config != null:
@@ -142,7 +152,22 @@ func export_save() -> Dictionary:
 		data["tarot_state"] = tarot_state.export_save()
 	if not shop_state.is_empty():
 		data["shop_state"] = shop_state
+	data["environment"] = environment_state.to_dict()
 	return data
+
+
+# =========================================================
+# 天气 / 场地
+# =========================================================
+
+func set_environment(kind: int, id: String, duration: int = -2,
+		mode: String = "replace", source: String = "") -> bool:
+	return environment_state.set_environment(kind, id, duration, mode, source)
+
+
+## 完整战斗轮 / 塔罗翻牌时调用；默认环境不 tick
+func tick_environment(reason: String = "") -> void:
+	environment_state.tick_all(reason)
 
 
 # =========================================================

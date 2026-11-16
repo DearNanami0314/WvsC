@@ -12,6 +12,7 @@ const UI_CHOICE_PROVIDER_SCRIPT := preload("res://Core/Choice/providers/ui_choic
 const ENEMY_SCENE := preload("res://Battle/enemy.tscn")
 const VICTORY_SCREEN_SCENE := preload("res://Scenes/Battle/victory_screen.tscn")
 const CHARACTER_STATS_SCRIPT := preload("res://Core/Character/character_stats.gd")
+const BATTLE_ENVIRONMENT_SCRIPT := preload("res://Core/Environment/battle_environment.gd")
 const MERLIN_DATA := preload("res://Data/merlin.tres")
 const DEFAULT_BATTLE_CONFIG := preload("res://Data/Battles/boss_tentacle.tres")
 
@@ -41,6 +42,9 @@ var _monster_deck: MonsterDeck = null
 ## Demo 0.95: 自动从 merlin.tres 创建
 ## Demo 1.0: 由 RunManager / 存档系统注入
 var character_stats: CharacterStats = null
+
+## 战斗天气 / 场地管理器
+var battle_environment: BattleEnvironment = null
 
 ## 战斗配置（敌人/战场/规则/奖励）
 ## Demo 0.95: 自动从默认 .tres 加载
@@ -127,6 +131,9 @@ func start_battle() -> void:
 			character_stats.init_from_data(MERLIN_DATA)
 			Log.d("[BattleController] 独立模式：新建 CharacterStats")
 	player_controller.set_character_stats(character_stats)
+
+	# 0b2. 天气 / 场地
+	_init_battle_environment()
 
 	# 0c. 初始化大小王面板
 	var player_hud := get_node_or_null("PlayerHUD")
@@ -216,6 +223,25 @@ func _spawn_enemies(enemy_datas: Array[EnemyData]) -> void:
 		var hp = lc.current_hp if lc else "?"
 		var mhp = lc.max_hp if lc else "?"
 		Log.d("[BattleController] 敌人[%d]: %s HP=%s/%s" % [i, ec._data.enemy_name if ec and ec._data else "?", hp, mhp])
+
+
+## 创建天气/场地管理器，并应用战斗配置的初始环境
+func _init_battle_environment() -> void:
+	battle_environment = BATTLE_ENVIRONMENT_SCRIPT.new()
+	battle_environment.name = "BattleEnvironment"
+	add_child(battle_environment)
+	battle_environment.setup(self)
+
+	if battle_config == null:
+		return
+	if battle_config.initial_weather != null:
+		battle_environment.set_weather(
+			battle_config.initial_weather.id, -2, "replace", "battle_config"
+		)
+	if battle_config.initial_field != null:
+		battle_environment.set_field(
+			battle_config.initial_field.id, -2, "replace", "battle_config"
+		)
 
 
 func _init_player_components() -> void:

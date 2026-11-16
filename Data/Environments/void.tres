@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnvironmentData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/environment_data.gd" id="1_xcauy"]
+[ext_resource type="Script" path="res://CustomResources/environment_trigger.gd" id="2_ljir6"]
+
+[resource]
+script = ExtResource("1_xcauy")
+id = "void"
+kind = 1
+display_name = "虚空"
+description = "常态场地，无额外效果"
+default_duration = -1
+is_default = true

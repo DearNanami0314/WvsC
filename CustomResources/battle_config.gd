@@ -56,6 +56,14 @@ enum LayoutMode { AUTO, CUSTOM }
 @export var special_rules: PackedStringArray = PackedStringArray()
 
 # -------------------------
+# 初始天气 / 场地
+# -------------------------
+## 战斗开始时设置的天气（空 = 保留当前周目环境）
+@export var initial_weather: EnvironmentData = null
+## 战斗开始时设置的场地（空 = 保留当前周目环境）
+@export var initial_field: EnvironmentData = null
+
+# -------------------------
 # 奖励配置（Demo 1.0 经济系统用，0.95 预留）
 # -------------------------
 ## 金币奖励范围

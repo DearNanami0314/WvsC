@@ -33,7 +33,7 @@ func execute(context: Dictionary) -> void:
 		if not (target is Node):
 			continue
 
-		var final_dmg := _calc_final_damage(amount, source_node, target as Node)
+		var final_dmg := _calc_final_damage(amount, source_node, target as Node, damage_type, context)
 		if ignore_block:
 			BattleAPI.deal_damage_ignore_block(source, target as Node, final_dmg, damage_type)
 		else:
@@ -46,7 +46,8 @@ func execute(context: Dictionary) -> void:
 	_append_log("伤害效果：amount=%d, applied=%d, source=%s, ignore_block=%s" % [amount, applied, source, str(ignore_block)])
 
 
-func _calc_final_damage(base: int, source_node: Node, target_node: Node) -> int:
+func _calc_final_damage(base: int, source_node: Node, target_node: Node,
+		damage_type: String, context: Dictionary) -> int:
 	var dmg := base
 
 	# 施法者修正（Strength: 每层 +1 伤害）
@@ -70,6 +71,11 @@ func _calc_final_damage(base: int, source_node: Node, target_node: Node) -> int:
 				var reduction: int = status.data.flat_damage_reduction
 				if reduction > 0:
 					dmg -= reduction * status.current_stacks
+
+	# 天气/场地伤害倍率
+	var env_mult := BattleQuery.environment_damage_multiplier(context, damage_type)
+	if not is_equal_approx(env_mult, 1.0):
+		dmg = ceili(float(dmg) * env_mult)
 
 	return maxi(dmg, 0)
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnvironmentData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/environment_data.gd" id="1_cvcwb"]
+[ext_resource type="Script" path="res://CustomResources/environment_trigger.gd" id="2_6k415"]
+
+[resource]
+script = ExtResource("1_cvcwb")
+id = "serenity"
+display_name = "宁静"
+description = "常态天气，无额外效果"
+default_duration = -1
+is_default = true

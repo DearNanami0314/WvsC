@@ -28,6 +28,7 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 | 剧本 | `campaigns/campaigns.csv` + `campaign_stages.csv` | 剧本 + 关卡顺序 |
 | 角色 | `characters/characters.csv` + `character_skills.csv` | 初始属性 + `starting_deck` + 技能槽位 |
 | 商店 | `shops/shops.csv` | 随机货架/稀有度权重/价格/刷新/删卡 |
+| 天气/场地 | `environments/environments.csv` + 触发器子表 | 1 天气 + 1 场地，默认宁静/虚空 |
 | 塔罗关卡 | `tarot/<关卡>/cards.csv` + `card_effect.csv` + `deck.csv` + `deck_constraints.csv` + `deck_effect.csv` | 一幕一套 |
 | 共享隐藏牌 | `tarot/hidden/cards.csv` + `card_effect.csv` | 各关之外，可重复使用 |
 
@@ -57,7 +58,7 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 
 ## 四、效果别名（`effect` 列）
 
-`damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card`
+`damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card` `set_environment`
 
 通用列：`amount`（数值）、`stacks`（层数）、`damage_type`、`status`（状态 id）、`extra_params`（JSON 兜底）。
 
@@ -104,7 +105,13 @@ culling_blade,3,1,if_false,damage,5,
 `shops.csv` 每行一个商店：`card_offer_count` / `skill_offer_count` / `card_rarity_weights` / `skill_rarity_weights` / `sale_chance` / `reroll_*` / `remove_*`。
 技能购买只会顶替 `skills.csv` 里 `slot` 对应的槽位，不能移动槽位；每个商店只能删 1 张牌。
 
-## 九、报错对照
+## 九、天气 / 场地
+
+同时 1 个天气 + 1 个场地；默认 `serenity`（宁静）/ `void`（虚空）。其他环境自然结束后回到默认，被替换时不回默认。
+计时：战斗完整一轮 -1；每翻 1 张塔罗牌 -1；默认环境不 tick。
+`set_environment` 参数：`environment_id`、`duration`、`mode`（`replace`/`refresh`/`extend`）。
+
+## 十、报错对照
 
 | 报错 | 处理 |
 |---|---|

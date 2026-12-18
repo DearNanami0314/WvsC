@@ -45,6 +45,13 @@ func execute(context: Dictionary) -> void:
 		var statuses: Array = sc.get_statuses()
 
 		for status in statuses:
+			# 词条来源的状态不可驱散（如怪物词条「弱点 5 灼烧」）
+			if str(status.source_id).begins_with("trait:"):
+				continue
+			# 卡牌「持有时」提供的状态由重算管理，不在这里驱散
+			# （打出时提供的 cardstatus:play: 状态可以正常驱散）
+			if str(status.source_id).begins_with("cardstatus:hand:"):
+				continue
 			# 只驱散可驱散的
 			if not status.data.dispellable:
 				continue
@@ -72,6 +79,8 @@ func _resolve_cleanse_targets(scope: String, context: Dictionary) -> Array:
 		"self":
 			var pc = context.get("player_controller")
 			return [pc] if pc != null else []
+		"targets", "skill":
+			return context.get("targets", [])
 		"all_enemies":
 			# 从 BattleController 获取所有敌人
 			var bc = _get_battle_controller()

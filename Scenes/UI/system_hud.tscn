@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcl3koir5gf43"]
 
-[ext_resource type="Script" path="res://Scenes/UI/system_hud.gd" id="1_shud"]
+[ext_resource type="Script" uid="uid://ccvdg3vwf2ycv" path="res://Scenes/UI/system_hud.gd" id="1_shud"]
 
-[node name="SystemHUD" type="CanvasLayer"]
+[node name="SystemHUD" type="CanvasLayer" unique_id=207833687]
 layer = 10
 script = ExtResource("1_shud")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1835202566]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ButtonBar" type="HBoxContainer" parent="Root"]
+[node name="ButtonBar" type="HBoxContainer" parent="Root" unique_id=519040204]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -28,118 +28,123 @@ grow_horizontal = 0
 theme_override_constants/separation = 6
 alignment = 2
 
-[node name="SaveButton" type="Button" parent="Root/ButtonBar"]
+[node name="SaveButton" type="Button" parent="Root/ButtonBar" unique_id=929517442]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
 text = "菜单"
 
-[node name="LogButton" type="Button" parent="Root/ButtonBar"]
+[node name="LogButton" type="Button" parent="Root/ButtonBar" unique_id=2083536740]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
 text = "日志"
 
-[node name="HelpButton" type="Button" parent="Root/ButtonBar"]
+[node name="HelpButton" type="Button" parent="Root/ButtonBar" unique_id=1011704276]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
 text = "帮助"
 
-[node name="SituationButton" type="Button" parent="Root/ButtonBar"]
+[node name="SituationButton" type="Button" parent="Root/ButtonBar" unique_id=256399201]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
 text = "情况"
 
-[node name="SettingsButton" type="Button" parent="Root/ButtonBar"]
+[node name="SettingsButton" type="Button" parent="Root/ButtonBar" unique_id=71223618]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
 text = "设置"
 
-[node name="SavePanel" type="Control" parent="Root"]
+[node name="SavePanel" type="Control" parent="Root" unique_id=896201372]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="BG" type="ColorRect" parent="Root/SavePanel"]
+[node name="BG" type="ColorRect" parent="Root/SavePanel" unique_id=928462673]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 0.8)
-mouse_filter = 0
 
-[node name="Center" type="CenterContainer" parent="Root/SavePanel"]
+[node name="Center" type="CenterContainer" parent="Root/SavePanel" unique_id=9043624]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="Panel" parent="Root/SavePanel/Center"]
+[node name="Panel" type="Panel" parent="Root/SavePanel/Center" unique_id=115142063]
 custom_minimum_size = Vector2(440, 460)
-
-[node name="VBox" type="VBoxContainer" parent="Root/SavePanel/Center/Panel"]
 layout_mode = 2
-anchors_preset = 15
+
+[node name="VBox" type="VBoxContainer" parent="Root/SavePanel/Center/Panel" unique_id=1016893326]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/SavePanel/Center/Panel/VBox" unique_id=1037166603]
 layout_mode = 2
 text = "菜单"
 horizontal_alignment = 1
 
-[node name="InfoLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="InfoLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox" unique_id=397034295]
 unique_name_in_owner = true
 layout_mode = 2
 text = "自动存档：无"
 horizontal_alignment = 1
 
-[node name="SeedLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="SeedLabel" type="Label" parent="Root/SavePanel/Center/Panel/VBox" unique_id=2114958138]
 unique_name_in_owner = true
 layout_mode = 2
 text = "种子：-"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CopySeedButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="CopySeedButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=199710402]
 unique_name_in_owner = true
 layout_mode = 2
 text = "复制种子"
 
-[node name="Spacer" type="Control" parent="Root/SavePanel/Center/Panel/VBox"]
-layout_mode = 2
+[node name="Spacer" type="Control" parent="Root/SavePanel/Center/Panel/VBox" unique_id=1517090113]
 custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
 
-[node name="SaveNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="SaveNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=208961996]
 unique_name_in_owner = true
 layout_mode = 2
 text = "重新载入（读取自动存档）"
 
-[node name="LoadNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="LoadNowButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=1642506042]
 unique_name_in_owner = true
 layout_mode = 2
 text = "回到主菜单"
 
-[node name="DeleteButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="DeleteButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=2012801125]
 unique_name_in_owner = true
 layout_mode = 2
 text = "退出游戏"
 
-[node name="WindowModeButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="WindowModeButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=2101351617]
 unique_name_in_owner = true
 layout_mode = 2
 text = "全屏（F11）"
 
-[node name="CloseButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox"]
+[node name="CloseButton" type="Button" parent="Root/SavePanel/Center/Panel/VBox" unique_id=1472708559]
 unique_name_in_owner = true
 layout_mode = 2
 text = "关闭"

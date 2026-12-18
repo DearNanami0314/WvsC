@@ -53,7 +53,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	Log.d("[test_damage_interactions] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _test_type_definitions() -> void:

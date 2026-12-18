@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ql4d236pkx2y"]
 
-[ext_resource type="Script" path="res://Scenes/UI/situation_panel.gd" id="1_sp"]
+[ext_resource type="Script" uid="uid://c1ur2vh830jix" path="res://Scenes/UI/situation_panel.gd" id="1_sp"]
 
-[node name="SituationPanel" type="CanvasLayer"]
+[node name="SituationPanel" type="CanvasLayer" unique_id=441404712]
 layer = 100
 script = ExtResource("1_sp")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1757277726]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,53 +14,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BG" type="ColorRect" parent="Root"]
+[node name="BG" type="ColorRect" parent="Root" unique_id=1574987978]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 0.85)
-mouse_filter = 0
 
-[node name="CenterContainer" type="CenterContainer" parent="Root"]
+[node name="CenterContainer" type="CenterContainer" parent="Root" unique_id=376334056]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="Panel" parent="Root/CenterContainer"]
+[node name="Panel" type="Panel" parent="Root/CenterContainer" unique_id=1663380934]
 custom_minimum_size = Vector2(1100, 880)
+layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/CenterContainer/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Root/CenterContainer/Panel" unique_id=294307044]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Root/CenterContainer/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/CenterContainer/Panel/VBox" unique_id=673397207]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "当前情况"
 horizontal_alignment = 1
 
-[node name="Content" type="RichTextLabel" parent="Root/CenterContainer/Panel/VBox"]
+[node name="ContentScroll" type="ScrollContainer" parent="Root/CenterContainer/Panel/VBox" unique_id=1895993921]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-bbcode_enabled = true
-fit_content = false
-scroll_active = true
-text = "加载中..."
+horizontal_scroll_mode = 0
 
-[node name="ButtonRow" type="HBoxContainer" parent="Root/CenterContainer/Panel/VBox"]
+[node name="Content" type="VBoxContainer" parent="Root/CenterContainer/Panel/VBox/ContentScroll" unique_id=250256307]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ButtonRow" type="HBoxContainer" parent="Root/CenterContainer/Panel/VBox" unique_id=1034591901]
 layout_mode = 2
 alignment = 1
 
-[node name="CloseButton" type="Button" parent="Root/CenterContainer/Panel/VBox/ButtonRow"]
+[node name="CloseButton" type="Button" parent="Root/CenterContainer/Panel/VBox/ButtonRow" unique_id=1300447546]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
 text = "关闭（ESC）"

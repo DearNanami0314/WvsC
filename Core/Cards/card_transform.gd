@@ -24,6 +24,7 @@ enum Duration {
 	END_OF_BATTLE,   # 战斗结束
 	UNTIL_REST,      # 抵达高塔/节制休息区
 	PERMANENT,       # 永久（随存档保存）
+	UNTIL_TURN_END,  # 玩家回合结束（卡牌状态：污染等临时状态）
 }
 
 const CARD_REGISTRY := preload("res://Generated/card_registry.gd")
@@ -137,6 +138,7 @@ static func duration_to_string(d: int) -> String:
 		Duration.END_OF_BATTLE: return "end_of_battle"
 		Duration.UNTIL_REST: return "until_rest"
 		Duration.PERMANENT: return "permanent"
+		Duration.UNTIL_TURN_END: return "until_turn_end"
 		_: return "until_discard"
 
 
@@ -146,4 +148,5 @@ static func duration_from_string(s: String) -> int:
 		"end_of_battle", "battle", "until_battle": return Duration.END_OF_BATTLE
 		"until_rest", "rest": return Duration.UNTIL_REST
 		"permanent": return Duration.PERMANENT
+		"until_turn_end", "turn_end": return Duration.UNTIL_TURN_END
 		_: return Duration.UNTIL_DISCARD

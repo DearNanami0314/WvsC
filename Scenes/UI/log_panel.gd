@@ -4,7 +4,7 @@ extends CanvasLayer
 # =========================================================
 # 日志面板 UI
 # 职责：全屏半透明覆盖层，显示日志 + 输入指令
-# 按键：F2 或点击「日志」按钮显隐 | Tab 切换简略/详细 | 滚轮滚动
+# 按键：Enter/F2 或点击「日志」按钮显隐 | Tab 切换简略/详细 | 滚轮滚动
 # =========================================================
 
 @onready var root: Control = $Root
@@ -69,6 +69,10 @@ func _set_visible(v: bool) -> void:
 	_is_visible = v
 	# 直接控制 Root 的 visible，隐藏所有子节点（含容器）
 	root.visible = v
+
+
+func is_open() -> bool:
+	return _is_visible
 
 
 ## 外部快捷键调用（F2 / 系统HUD日志按钮）

@@ -1,18 +1,17 @@
 [gd_resource type="Resource" script_class="TarotCard" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_8l52o"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/13_Death.png" id="2_art"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_gc3c0"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/death_elite.tres" id="node_1"]
+[ext_resource type="Resource" path="res://Data/Rewards/Profiles/death_battle.tres" id="5_gc3c0"]
 
 [resource]
 script = ExtResource("1_script")
 card_id = "stage1_death"
 display_name = "死神"
 major_arcana_index = 13
-description = "深潜者仆从的拦路 — 精英战"
+description = "裂喉与针背兽的拦路 — 精英战"
 art_texture = ExtResource("2_art")
 entry_node_id = "death_elite"
 tags = PackedStringArray("battle", "elite")
-node_pool = Array[ExtResource("2_8l52o")]([ExtResource("node_1")])
+reward_profile = ExtResource("5_gc3c0")

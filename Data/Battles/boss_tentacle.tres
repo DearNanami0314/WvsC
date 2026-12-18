@@ -17,5 +17,3 @@ special_rules = PackedStringArray()
 gold_reward_min = 30
 gold_reward_max = 50
 drops_relic = true
-required_flags = PackedStringArray()
-victory_flags = PackedStringArray()

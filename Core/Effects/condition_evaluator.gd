@@ -28,7 +28,7 @@ extends RefCounted
 const INPUT_NAMES: Array[String] = [
 	"caster", "target", "context", "info", "q", "vars",
 	"target_hp", "target_dead", "target_block",
-	"caster_hp", "caster_dead", "repeat_count",
+	"caster_hp", "caster_dead", "repeat_count", "status_stacks",
 ]
 
 
@@ -44,17 +44,45 @@ static func evaluate(text: String, context: Dictionary) -> Dictionary:
 
 
 ## 求值并返回原始值（数值/布尔），供效果参数动态取值（amount_expr / stacks_expr）
+static var _expr_cache: Dictionary = {}
+static var _regex_cache: Dictionary = {}
+
+
+static func _get_regex(pattern: String) -> RegEx:
+	if _regex_cache.has(pattern):
+		return _regex_cache[pattern]
+	var re := RegEx.new()
+	re.compile(pattern)
+	_regex_cache[pattern] = re
+	return re
+
+
+static func _get_parsed_expr(t: String) -> Dictionary:
+	if _expr_cache.has(t):
+		return _expr_cache[t]
+	var expr := Expression.new()
+	var err := expr.parse(t, PackedStringArray(INPUT_NAMES))
+	var entry := {
+		"ok": err == OK,
+		"expr": expr,
+		"error": expr.get_error_text() if err != OK else "",
+	}
+	if _expr_cache.size() >= 512:
+		_expr_cache.clear()
+	_expr_cache[t] = entry
+	return entry
+
+
 static func evaluate_value(text: String, context: Dictionary) -> Dictionary:
 	var t := text.strip_edges()
 	if t.is_empty():
 		return {"ok": false, "value": null, "error": "表达式为空"}
 
 	var names := PackedStringArray(INPUT_NAMES)
-	var expr := Expression.new()
-	var err := expr.parse(t, names)
-	if err != OK:
-		return {"ok": false, "value": null, "error": expr.get_error_text()}
-
+	var parsed := _get_parsed_expr(t)
+	if not bool(parsed.ok):
+		return {"ok": false, "value": null, "error": str(parsed.error)}
+	var expr: Expression = parsed.expr
 	var inputs := _build_inputs(context, names, t)
 	var value = expr.execute(inputs, null, false)
 	if expr.has_execute_failed():
@@ -70,38 +98,34 @@ static func validate(text: String) -> Dictionary:
 	if t.is_empty():
 		return {"ok": true, "error": ""}
 
-	var expr := Expression.new()
-	var err := expr.parse(t, PackedStringArray(INPUT_NAMES))
-	if err != OK:
-		return {"ok": false, "error": expr.get_error_text()}
+	var parsed := _get_parsed_expr(t)
+	if not bool(parsed.ok):
+		return {"ok": false, "error": str(parsed.error)}
 
 	# Expression.parse 不校验未知标识符（targethp 也能通过），这里补白名单
 	var unknown := _unknown_identifiers(t)
 	if not unknown.is_empty():
 		return {"ok": false, "error": "未知变量: %s" % ", ".join(unknown)}
 
-	var re := RegEx.new()
-	if re.compile("\\binfo\\.([A-Za-z_][A-Za-z0-9_]*)") == OK:
-		for m in re.search_all(t):
-			var key := m.get_string(1)
-			if not BattleQuery.is_valid_fact(key):
-				return {"ok": false, "error": "未知的 info 字段 '%s'（见策划指南 §6.3）" % key}
+	var re := _get_regex("\\binfo\\.([A-Za-z_][A-Za-z0-9_]*)")
+	for m in re.search_all(t):
+		var key := m.get_string(1)
+		if not BattleQuery.is_valid_fact(key):
+			return {"ok": false, "error": "未知的 info 字段 '%s'（见策划指南 §6.3）" % key}
 
 	# q.<方法>("字面量参数") 校验
-	var re_q := RegEx.new()
-	if re_q.compile("\\bq\\.([A-Za-z_][A-Za-z0-9_]*)\\s*\\(\\s*\"([^\"]*)\"\\s*\\)") == OK:
-		for m in re_q.search_all(t):
-			var qerr := BattleInfoQuery.validate_call(m.get_string(1), m.get_string(2))
-			if not qerr.is_empty():
-				return {"ok": false, "error": qerr}
+	var re_q := _get_regex("\\bq\\.([A-Za-z_][A-Za-z0-9_]*)\\s*\\(\\s*\"([^\"]*)\"\\s*\\)")
+	for m in re_q.search_all(t):
+		var qerr := BattleInfoQuery.validate_call(m.get_string(1), m.get_string(2))
+		if not qerr.is_empty():
+			return {"ok": false, "error": qerr}
 
 	# 方法名白名单（覆盖数字参数/无参数调用）
-	var re_qm := RegEx.new()
-	if re_qm.compile("\\bq\\.([A-Za-z_][A-Za-z0-9_]*)") == OK:
-		for m in re_qm.search_all(t):
-			var meth := m.get_string(1)
-			if not BattleInfoQuery.PUBLIC_METHODS.has(meth):
-				return {"ok": false, "error": "未知的查询方法 '%s'" % meth}
+	var re_qm := _get_regex("\\bq\\.([A-Za-z_][A-Za-z0-9_]*)")
+	for m in re_qm.search_all(t):
+		var meth := m.get_string(1)
+		if not BattleInfoQuery.PUBLIC_METHODS.has(meth):
+			return {"ok": false, "error": "未知的查询方法 '%s'" % meth}
 
 	return {"ok": true, "error": ""}
 
@@ -109,12 +133,8 @@ static func validate(text: String) -> Dictionary:
 ## 提取未被登记的裸标识符（忽略字符串、成员访问、关键字与函数名）
 static func _unknown_identifiers(t: String) -> Array[String]:
 	var src := t
-	var re_str := RegEx.new()
-	if re_str.compile("\"[^\"]*\"|'[^']*'") == OK:
-		src = re_str.sub(src, "", true)
-	var re_member := RegEx.new()
-	if re_member.compile("\\.[A-Za-z_][A-Za-z0-9_]*") == OK:
-		src = re_member.sub(src, "", true)
+	src = _get_regex("\"[^\"]*\"|'[^']*'").sub(src, "", true)
+	src = _get_regex("\\.[A-Za-z_][A-Za-z0-9_]*").sub(src, "", true)
 
 	var allowed := {
 		"true": true, "false": true, "null": true,
@@ -122,10 +142,7 @@ static func _unknown_identifiers(t: String) -> Array[String]:
 		"PI": true, "TAU": true, "INF": true, "NAN": true,
 	}
 	var out: Array[String] = []
-	var re_id := RegEx.new()
-	if re_id.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b") != OK:
-		return out
-	for m in re_id.search_all(src):
+	for m in _get_regex("\\b[A-Za-z_][A-Za-z0-9_]*\\b").search_all(src):
 		var id := m.get_string()
 		if allowed.has(id) or INPUT_NAMES.has(id):
 			continue
@@ -162,6 +179,7 @@ static func _build_inputs(context: Dictionary, names: PackedStringArray, text: S
 		"caster_hp": BattleQuery.hp(caster),
 		"caster_dead": BattleQuery.is_dead(caster),
 		"repeat_count": int(context.get("repeat_count", 0)),
+		"status_stacks": int(context.get("status_stacks", 0)),
 	}
 
 	var inputs: Array = []

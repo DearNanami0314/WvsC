@@ -1,3 +1,3 @@
-﻿card_id,card_type,display_name,major_arcana_index,description,art_texture,back_texture,entry_node_id,is_stage_start,is_stage_end,is_story,tags,node_pool
-stage1_death_1,Node,死神（变异）,13,熟悉的服饰 — 变异村民的拦路,res://Art/Tarot/13_Death.png,,death_1_battle,FALSE,FALSE,FALSE,battle|elite|hidden,death_1_battle
-stage1_priestess_1,Node,女祭司（启示）,2,深夜的防范 — 闪避祝福,res://Art/Tarot/2_high_priestess.png,,priestess_1_event,FALSE,FALSE,FALSE,narrative|hidden,priestess_1_event
+﻿card_id,card_type,display_name,major_arcana_index,description,art_texture,back_texture,entry_node_id,is_stage_start,is_stage_end,is_story,tags,reward_profile
+stage1_death_1,Node,死神（变异）,13,熟悉的服饰 — 变异村民的拦路,res://Art/Tarot/13_Death.png,,death_1_battle,FALSE,FALSE,FALSE,battle|elite|hidden,death_battle
+stage1_priestess_1,Node,女祭司（启示）,2,深夜的防范 — 闪避祝福,res://Art/Tarot/2_high_priestess.png,,priestess_1_event,FALSE,FALSE,FALSE,narrative|hidden,

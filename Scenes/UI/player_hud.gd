@@ -15,6 +15,7 @@ extends CanvasLayer
 @onready var discard_selected_button: Button = %DiscardSelectedButton
 @onready var confirm_selection_button: Button = %ConfirmSelectionButton
 @onready var subtitle_label: Label = %SubtitleLabel
+@onready var buff_bar = %BuffBar
 @onready var joker_panel = $Root/JokerPanel
 
 var current_phase: int = Phase.PlayerPhase.TURN_START
@@ -28,6 +29,7 @@ const PHASE_FLOAT_DISTANCE := 10.0
 func _ready() -> void:
 	draw_pile_ui.setup(hand_ui)
 	discard_pile_ui.setup(hand_ui)
+	buff_bar.refresh()
 
 	play_cards_button.pressed.connect(_on_play_cards_button_pressed)
 	end_play_phase_button.pressed.connect(_on_end_play_phase_button_pressed)
@@ -104,6 +106,7 @@ func _on_discard_selected_button_pressed() -> void:
 func _on_turn_started(side) -> void:
 	if is_battle_over:
 		return
+	buff_bar.refresh()
 
 	var is_player_turn: bool = side == Phase.Side.PLAYER
 	if not is_player_turn:

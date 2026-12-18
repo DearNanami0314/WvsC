@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_swl0y"]
+
+[resource]
+script = ExtResource("1_swl0y")
+id = "card_status"
+title = "卡牌状态"
+summary = "挂在单张牌上的状态。"
+body = "可能让牌无法打出、打出时触发效果，或持有时提供效果。"
+keywords = PackedStringArray("卡牌状态", "封印", "脆弱")

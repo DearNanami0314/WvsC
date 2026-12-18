@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # 特殊牌三钩子集成测试 (Demo 0.7)
@@ -14,6 +14,7 @@ const SkillResolverScript := preload("res://Core/Resolver/skill_resolver.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
 const EffectStackScript := preload("res://Core/Resolver/effect_stack.gd")
 const DeckManagerScript := preload("res://Deck/deck_manager.gd")
+const MERLIN := preload("res://Data/merlin.tres")
 
 var _draw_called := 0
 
@@ -52,11 +53,12 @@ func _ready() -> void:
 	c5b.special = sp
 
 	var resolver = SkillResolverScript.new()
+	# 当前技能表来自角色槽位；不注入时对子主技能为空，被动抽牌断言会失真
+	resolver.configure(MERLIN.get_skill_slot_map())
 	var ctx := {"source": "test", "player_controller": self, "deck_manager": deck}
 	await resolver.resolve_played_cards([c5a, c5b], PatternTypesScript.Type.PAIR, ctx)
-	# 注：测试场景中 Skill.tres 加载为 Resource(class_name 未注册) 但 effects 仍含 heal(6)+draw(1) 主技能效果
-	# 加上被动牌的 trigger draw(1) 共 2 次 draw_cards 调用
-	# 本测试验证钩子2: 被动牌的额外抽牌效果被压入同栈并执行 → 期望 draw_cards 共 2 次 (1 主技能 + 1 被动)
+	# 主技能来自梅林 PAIR 槽位：heal(6)+draw(1)；
+	# 被动牌的 trigger draw(1) 压入同栈并执行 → 期望 draw_cards 共 2 次
 	failures += _assert("被动抽牌触发(draw_cards 共 2 次 = 主 1 + 被动 1)", _draw_called == 2)
 
 	# === 钩子2 否定: 单张不触发被动 ===
@@ -92,7 +94,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[integration_special_card] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # 被 BattleAPI.draw_cards 调用（player_controller 桩）

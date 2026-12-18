@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_jwgdn"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_hdb4k"]
+
+[sub_resource type="Resource" id="Resource_jwgdn"]
+script = ExtResource("1_jwgdn")
+effect_script_path = "res://Core/Effects/extra_enemy_action_effect.gd"
+params = {
+"enemy_id": "silk_knot_mite"
+}
+
+[resource]
+script = ExtResource("2_hdb4k")
+priority = 10
+allowed_suits = PackedStringArray("HEART", "DIAMOND")
+id = "thread_pull"
+skill_name = "牵绳"
+description = "用丝线控制目标行动"
+pattern_type = 1
+target_type = 2
+effects = Array[ExtResource("1_jwgdn")]([SubResource("Resource_jwgdn")])

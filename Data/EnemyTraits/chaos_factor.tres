@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_tpadc"]
+
+[resource]
+script = ExtResource("1_tpadc")
+id = "chaos_factor"
+trait_name = "混沌因子"
+description = "时间乱流中的混沌因子；敌方非单张行动推动时间轴，抵达终点时行动。"
+rarity = 1
+handler = "time_axis"

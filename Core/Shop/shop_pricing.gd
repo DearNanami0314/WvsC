@@ -39,7 +39,7 @@ static func roll_price(rarity: int, rng: RandomNumberGenerator = null) -> int:
 	if rng != null:
 		offset = rng.randi_range(-spread, spread)
 	else:
-		offset = randi_range(-spread, spread)
+		offset = RunManager.rand_range_int(-spread, spread)
 	return maxi(1, base + offset)
 
 

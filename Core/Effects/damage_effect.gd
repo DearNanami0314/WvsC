@@ -59,10 +59,17 @@ func _calc_final_damage(base: int, source_node: Node, target_node: Node,
 		var src_sc := _find_component(source_node, "StatusComponent")
 		if src_sc and src_sc.has_method("get_status_stacks"):
 			dmg += src_sc.get_status_stacks("strength")
+		var src_traits = source_node.get_node_or_null("EnemyTraitComponent")
+		if src_traits != null and src_traits.has_method("modify_outgoing_damage"):
+			dmg = src_traits.modify_outgoing_damage(dmg, damage_type)
 
 	# 目标弱点/抗力/免疫：在易伤等乘区之前结算
 	if tgt_sc and tgt_sc.has_method("modify_incoming_damage"):
 		dmg = tgt_sc.modify_incoming_damage(dmg, damage_type)
+	if target_node:
+		var tgt_traits := _find_component(target_node, "EnemyTraitComponent")
+		if tgt_traits != null and tgt_traits.has_method("modify_damage_interaction"):
+			dmg = tgt_traits.modify_damage_interaction(dmg, damage_type)
 
 	# 目标固定减伤（如阿瓦隆庇护: 每层 -1 伤害）
 	if tgt_sc and tgt_sc.has_method("get_statuses"):

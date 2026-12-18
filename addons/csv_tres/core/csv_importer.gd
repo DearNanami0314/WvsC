@@ -10,8 +10,49 @@ extends RefCounted
 
 const CONFIGURED_EFFECT_SCRIPT := "res://CustomResources/configured_effect.gd"
 
+# 单次导入期间的缓存（每次 import_schema 入口清空）
+static var _res_cache: Dictionary = {}
+static var _dir_key_index: Dictionary = {}
+
+
+static func _reset_cache() -> void:
+	_res_cache.clear()
+	_dir_key_index.clear()
+
+
+static func _load_res(path: String) -> Resource:
+	if _res_cache.has(path):
+		return _res_cache[path]
+	var r: Resource = load(path) if ResourceLoader.exists(path) else null
+	_res_cache[path] = r
+	return r
+
+
+static func _get_folder_index(folder: String, key: String) -> Dictionary:
+	var ck := folder + "|" + key
+	if _dir_key_index.has(ck):
+		return _dir_key_index[ck]
+	var idx := {}
+	for f in CsvExporter.list_tres(folder):
+		var r := _load_res(folder + f)
+		if r != null:
+			idx[str(r.get(key))] = folder + f
+	_dir_key_index[ck] = idx
+	return idx
+
+
+## 严格解析 JSON 文本，返回 {ok, value, error}
+static func _parse_json_strict(js: String) -> Dictionary:
+	var parser := JSON.new()
+	var err := parser.parse(js)
+	if err != OK:
+		return {"ok": false, "value": null,
+			"error": "JSON 解析错误(行 %d): %s" % [parser.get_error_line(), parser.get_error_message()]}
+	return {"ok": true, "value": parser.data, "error": ""}
+
 
 static func import_schema(schema: Dictionary, tables_dir: String, dry_run: bool = false) -> Dictionary:
+	_reset_cache()
 	var report := {
 		"ok": false, "errors": [], "changes": [],
 		"preview": {"new": [], "changed": [], "unchanged": [], "orphans": []},
@@ -64,6 +105,7 @@ static func import_schema(schema: Dictionary, tables_dir: String, dry_run: bool 
 
 	var script: Script = load(script_path)
 	var existing := _existing_by_key(folder, key)
+	var save_failed := false
 	for r in main.rows:
 		var kv := str(r.get(key, "")).strip_edges()
 		# ★ 已存在的 key 必须复用其真实文件路径（文件名可能 ≠ {key}.tres，
@@ -77,7 +119,7 @@ static func import_schema(schema: Dictionary, tables_dir: String, dry_run: bool 
 		else:
 			path = _join(folder, str(schema.get("filename", "{key}.tres")).replace("{key}", kv))
 			is_new = true
-		var res: Resource = (script.new() if is_new else load(path))
+		var res: Resource = (script.new() if is_new else _load_res(path))
 		var before := _snapshot(res, main_cols)
 		_apply_main_row(res, r, key, main_cols, info_map, refs)
 		_apply_children(res, kv, schema.get("children", []), child_data)
@@ -93,6 +135,7 @@ static func import_schema(schema: Dictionary, tables_dir: String, dry_run: bool 
 		if not dry_run:
 			var err := ResourceSaver.save(res, path)
 			if err != OK:
+				save_failed = true
 				report.errors.append("写入失败 %s (err=%d)" % [path, err])
 			else:
 				report.written += 1
@@ -100,11 +143,11 @@ static func import_schema(schema: Dictionary, tables_dir: String, dry_run: bool 
 
 	for kv in existing.keys():
 		report.preview.orphans.append(kv)
-		if not dry_run:
+		if not dry_run and not save_failed:
 			DirAccess.remove_absolute(existing[kv])
 			report.deleted += 1
 
-	report.ok = report.errors.is_empty()
+	report.ok = report.errors.is_empty() and not save_failed
 	return report
 
 
@@ -124,6 +167,14 @@ static func _validate_row(r: Dictionary, cols: Array, info_map: Dictionary, refs
 					report.errors.append("%s:%d 资源路径不存在: %s" % [csv, line, p])
 				continue
 			if str(spec.get("mode", "ref")) == "json":
+				var js := cell.strip_edges()
+				if js.is_empty():
+					continue
+				var jp := _parse_json_strict(js)
+				if not jp.ok:
+					report.errors.append("%s:%d 字段 %s JSON 无效: %s" % [csv, line, c, jp.error])
+				elif not (jp.value is Dictionary or jp.value is Array):
+					report.errors.append("%s:%d 字段 %s JSON 顶层必须是对象或数组" % [csv, line, c])
 				continue
 			var by: String = str(spec.get("by", "id"))
 			for idv in CsvValueCodec.split_multi(cell):
@@ -180,8 +231,13 @@ static func _validate_children(parent_keys: Dictionary, children: Array, child_d
 			if not jc.is_empty():
 				var js := str(r.get(jc, "")).strip_edges()
 				if not js.is_empty():
-					var parsed = JSON.parse_string(js)
-					if parsed is Dictionary:
+					var jp := _parse_json_strict(js)
+					if not jp.ok:
+						report.errors.append("%s:%d 字段 %s JSON 无效: %s" % [cf, line, jc, jp.error])
+					elif not (jp.value is Dictionary):
+						report.errors.append("%s:%d 字段 %s JSON 顶层必须是对象" % [cf, line, jc])
+					else:
+						var parsed: Dictionary = jp.value
 						for pk in parsed.keys():
 							var perr := CsvSchema.validate_param(str(pk), str(parsed[pk]))
 							if not perr.is_empty():
@@ -208,7 +264,12 @@ static func _apply_main_row(res: Resource, r: Dictionary, key: String, cols: Arr
 			res.set(c, cell.strip_edges())
 			continue
 		if refs.has(c):
-			_assign(res, c, _resolve_refs(cell, refs[c]))
+			var resolved = _resolve_refs(cell, refs[c])
+			# JSON 字段为空时 _resolve_refs 返回 {}；若目标属性是数组，改用 []
+			if resolved is Dictionary and (resolved as Dictionary).is_empty():
+				if res.get(c) is Array:
+					resolved = []
+			_assign(res, c, resolved)
 		elif info_map.has(c):
 			var d := CsvValueCodec.decode(cell, info_map[c])
 			if d.ok:
@@ -392,8 +453,11 @@ static func _build_effect(r: Dictionary, ch: Dictionary) -> Resource:
 	if not jc.is_empty():
 		var js := str(r.get(jc, "")).strip_edges()
 		if not js.is_empty():
-			var parsed = JSON.parse_string(js)
-			if parsed is Dictionary:
+			var jp := _parse_json_strict(js)
+			if not jp.ok:
+				push_error("[CsvImporter] 无效 JSON (%s): %s" % [jc, jp.error])
+			elif jp.value is Dictionary:
+				var parsed: Dictionary = jp.value
 				for k in parsed.keys():
 					params[k] = _normalize_json(parsed[k])
 	ce.set("params", params)
@@ -447,13 +511,16 @@ static func _resolve_refs(cell: String, spec: Dictionary) -> Variant:
 	var mode: String = str(spec.get("mode", "ref"))
 	if mode == "path":
 		var p := cell.strip_edges()
-		return load(p) if not p.is_empty() else null
+		return _load_res(p) if not p.is_empty() else null
 	if mode == "json":
 		var js := cell.strip_edges()
 		if js.is_empty():
 			return {}
-		var parsed = JSON.parse_string(js)
-		return _normalize_json(parsed) if parsed != null else {}
+		var jp := _parse_json_strict(js)
+		if not jp.ok:
+			push_error("[CsvImporter] 无效 JSON: %s" % jp.error)
+			return {}
+		return _normalize_json(jp.value)
 	var by: String = str(spec.get("by", "id"))
 	if mode == "ref_list":
 		var out: Array = []
@@ -473,11 +540,7 @@ static func _find_path(folder: String, key: String, idv: String) -> String:
 	var direct := _join(folder, idv + ".tres")
 	if ResourceLoader.exists(direct):
 		return direct
-	for f in CsvExporter.list_tres(folder):
-		var r: Resource = load(folder + f)
-		if r != null and str(r.get(key)) == idv:
-			return folder + f
-	return ""
+	return str(_get_folder_index(folder, key).get(idv, ""))
 
 
 static func _typed_param(cell: String) -> Variant:
@@ -505,12 +568,7 @@ static func _walk_children(children: Array, out: Array) -> void:
 
 
 static func _existing_by_key(folder: String, key: String) -> Dictionary:
-	var out := {}
-	for f in CsvExporter.list_tres(folder):
-		var res: Resource = load(folder + f)
-		if res != null:
-			out[str(res.get(key))] = folder + f
-	return out
+	return _get_folder_index(folder, key).duplicate()
 
 
 static func _snapshot(res: Resource, cols: Array) -> Dictionary:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_kot5p"]
+
+[resource]
+script = ExtResource("1_kot5p")
+id = "skill_slot"
+title = "技能槽位"
+summary = "技能与牌型/花色的绑定位置。"
+body = "一个槽位只能挂一个技能；获得新技能会替换该槽位。"
+keywords = PackedStringArray("槽位", "技能")

@@ -55,11 +55,10 @@ var autostart_draw := true
 # =========================================================
 
 func _ready() -> void:
-	layer = 20
+	layer = 8
 	_build_ui()
 	_build_state_machine()
 	visible = false
-	Events.tarot_path_updated.connect(_on_path_updated)
 
 
 func _build_state_machine() -> void:
@@ -277,6 +276,7 @@ func apply_selection_to_path(handle: String) -> void:
 	if ts == null:
 		return
 	ts.select_card(handle, true)
+	ts.begin_resolve(handle)
 	Events.tarot_choice_selected.emit(TarotState.card_id_of(handle))
 	_refresh_path()
 
@@ -288,6 +288,7 @@ func resolve_effect(card: TarotCard, handle: String) -> void:
 		return
 	var add_to_path: bool = card.tarot_effect.adds_to_path
 	ts.select_card(handle, add_to_path)
+	ts.begin_resolve(handle)
 	Events.tarot_choice_selected.emit(card.card_id)
 	_refresh_path()
 	# 立即移除已选中的效果牌，只保留候选池里的牌
@@ -300,6 +301,9 @@ func resolve_effect(card: TarotCard, handle: String) -> void:
 	var skipped: Array = result.get("skipped", [])
 	if not skipped.is_empty():
 		await _animate_skip(skipped)
+	# 效果牌没有后续节点，结算后立即消耗为已翻开（delay_card 等效果若已清掉 current 则跳过）
+	if ts.current_card_id == handle:
+		ts.consume_current()
 	# 效果可能改动路径（如重洗已走过的牌）
 	_refresh_path()
 	# 展示卡面描述（承载原剧情文本）
@@ -457,8 +461,9 @@ func _on_candidate_clicked(handle: String) -> void:
 		_sm.current_state.on_candidate_clicked(handle)
 
 
-func _on_path_updated(_path_ids: Array) -> void:
-	pass
+## 当前状态机是否仍停留在指定状态（异步回调返回后用于防止旧协程覆盖新状态）
+func is_state_current(state) -> bool:
+	return _sm != null and _sm.current_state == state
 
 
 ## 跳过动画：从牌堆抽出若干张，向下飞出并淡出（表示丢弃）

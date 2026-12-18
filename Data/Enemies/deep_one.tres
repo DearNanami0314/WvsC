@@ -12,3 +12,4 @@ enemy_name = "深潜者仆从"
 max_hp = 12
 skills = [ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3")]
 description = "来自深海的低语者，以腐蚀与凝视瓦解敌人。"
+type = "deep_one"

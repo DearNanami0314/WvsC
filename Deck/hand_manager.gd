@@ -59,6 +59,36 @@ func remove_card(card) -> void:
 
 
 # 弃置所有手牌（回合结束时）
+## 随机弃 1 张手牌（束缚等状态用）；空手返回 false
+func discard_one_random(reason: String = "status") -> bool:
+	if cards.is_empty():
+		return false
+	var idx := RunManager.rand_int(cards.size())
+	var card = cards.pop_at(idx)
+	if deck_manager != null:
+		deck_manager.discard_card(card, reason)
+	Events.hand_changed.emit(cards.duplicate())
+	Log.d("[HandManager] 随机弃 1 张手牌 (reason=%s)，当前: %d" % [reason, cards.size()])
+	return true
+
+
+## 随机弃 1 张手牌，排除指定牌（如本次打出的牌）；无候选返回 false
+func discard_one_random_excluding(exclude_cards: Array, reason: String = "status") -> bool:
+	var candidates: Array = []
+	for i in range(cards.size()):
+		if not exclude_cards.has(cards[i]):
+			candidates.append(i)
+	if candidates.is_empty():
+		return false
+	var idx: int = candidates[RunManager.rand_int(candidates.size())]
+	var card = cards.pop_at(idx)
+	if deck_manager != null:
+		deck_manager.discard_card(card, reason)
+	Events.hand_changed.emit(cards.duplicate())
+	Log.d("[HandManager] 随机弃 1 张手牌 (reason=%s)，当前: %d" % [reason, cards.size()])
+	return true
+
+
 func discard_all() -> void:
 	if cards.is_empty():
 		Log.d("[HandManager] 回合结束时无手牌可弃")

@@ -14,6 +14,12 @@ enemy_name = "狂信者祭司"
 max_hp = 30
 might = 4
 skills = [ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_trig")]
+traits = [{
+"id": "chaos_factor",
+"skill_id": "priest_time_blast",
+"start": 10
+}]
 description = "古神的狂热信徒，拥有时间之力。"
 time_bar_start = 10
 time_bar_skill_id = "priest_time_blast"
+type = "cultist"

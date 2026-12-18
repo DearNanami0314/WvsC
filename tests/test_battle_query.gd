@@ -40,6 +40,13 @@ class FakeStats extends Node:
 		return 12
 
 
+class FakeEnemyCtrl extends Node:
+	var data: EnemyData
+
+	func get_enemy_data() -> EnemyData:
+		return data
+
+
 func _ready() -> void:
 	var enemy1 := _make_entity(30, 30, 4, {"poison": 3})
 	var enemy2 := _make_entity(12, 20, 0, {})
@@ -148,6 +155,25 @@ func _ready() -> void:
 	_check("fallback 找到 battle", BattleQuery.enemy_nodes(ctx2).size() == 3)
 	_check("fallback turn_number", int(BattleQuery.turn_number(ctx2)) == 3)
 
+	# --- 同类型存活怪物数量 ---
+	var same1 := _make_ctrl("beast", 5)
+	var same2 := _make_ctrl("beast", 5)
+	var same_dead := _make_ctrl("beast", 0)
+	var other := _make_ctrl("humanoid", 5)
+	var same_battle := FakeBattle.new()
+	same_battle.list = [same1, same2, same_dead, other]
+	var same_ctx := {
+		"enemy_controller": same1,
+		"source_node": same1,
+		"battle_controller": same_battle,
+	}
+	_check("same_type_enemy_count 含自身且排除死亡/异类",
+		BattleQuery.same_type_enemy_count(same_ctx) == 2)
+	_check("same_type_enemy_count 表达式",
+		int(ConditionEvaluator.evaluate_value("info.same_type_enemy_count", same_ctx)["value"]) == 2)
+	_check("same_type_enemy_count 无自身类型=0",
+		BattleQuery.same_type_enemy_count({"battle_controller": same_battle}) == 0)
+
 	# --- 导入期校验 ---
 	_check("validate 旧条件", bool(ConditionEvaluator.validate("target_hp <= 10")["ok"]) == true)
 	_check("validate info 条件", bool(ConditionEvaluator.validate("info.enemy_count >= 2")["ok"]) == true)
@@ -176,12 +202,24 @@ func _ready() -> void:
 		return
 
 	Log.d("[test_battle_query] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # =========================================================
 # 辅助
 # =========================================================
+
+func _make_ctrl(enemy_type: String, hp_value: int) -> Node:
+	var ctrl := FakeEnemyCtrl.new()
+	ctrl.data = EnemyData.new()
+	ctrl.data.type = enemy_type
+	var life = ENEMY_LIFE_SCRIPT.new()
+	life.name = "LifeComponent"
+	life.max_hp = 10
+	life.current_hp = hp_value
+	ctrl.add_child(life)
+	return ctrl
+
 
 func _make_entity(hp_value: int, max_value: int, block_value: int, statuses: Dictionary) -> Node:
 	var root := Node.new()

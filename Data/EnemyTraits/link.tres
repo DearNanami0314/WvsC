@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_q8k77"]
+
+[resource]
+script = ExtResource("1_q8k77")
+id = "link"
+trait_name = "连结"
+description = "其召唤物获得「伴生」词条。"
+rarity = 1
+handler = "link"

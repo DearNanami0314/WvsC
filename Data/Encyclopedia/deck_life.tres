@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_dpqq0"]
+
+[resource]
+script = ExtResource("1_dpqq0")
+id = "deck_life"
+title = "牌堆即生命"
+summary = "本作的受伤与治疗主要作用于牌堆。"
+body = "受伤会弃牌；治疗会把弃牌堆的牌回收至抽牌堆。"
+keywords = PackedStringArray("牌堆", "弃牌", "治疗")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dbnbong8man16"]
 
-[ext_resource type="Script" path="res://tools/csv_cli.gd" id="1_cli"]
+[ext_resource type="Script" uid="uid://day58ipk572fc" path="res://tools/csv_cli.gd" id="1_cli"]
 
-[node name="CsvCli" type="Node"]
+[node name="CsvCli" type="Node" unique_id=357045730]
 script = ExtResource("1_cli")

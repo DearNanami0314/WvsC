@@ -1,15 +1,22 @@
 [gd_scene format=3 uid="uid://cogorou454qr6"]
 
 [ext_resource type="Texture2D" uid="uid://cltv1dugeryv4" path="res://Art/Characters/meilin.png" id="1_char"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/status_bar_ui.tscn" id="2_status"]
+[ext_resource type="PackedScene" uid="uid://byb3cpp54mtgj" path="res://Scenes/UI/status_bar_ui.tscn" id="2_status"]
+[ext_resource type="Script" uid="uid://dvp1ar23o2arx" path="res://Battle/companion_view.gd" id="3_companion"]
 
-[node name="PlayerCharacter" type="Node2D"]
+[node name="PlayerCharacter" type="Node2D" unique_id=337577686]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1287083486]
 scale = Vector2(0.1, 0.1)
 texture = ExtResource("1_char")
 
-[node name="StatusBarUI" parent="." instance=ExtResource("2_status")]
+[node name="CompanionView" type="Node2D" parent="." unique_id=505923215]
+position = Vector2(110, 20)
+script = ExtResource("3_companion")
+
+[node name="Sprite" type="Sprite2D" parent="CompanionView" unique_id=628721554]
+
+[node name="StatusBarUI" parent="." unique_id=767623675 instance=ExtResource("2_status")]
 unique_name_in_owner = true
 offset_left = -80.0
 offset_top = 80.0

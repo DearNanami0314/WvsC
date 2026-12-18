@@ -106,7 +106,7 @@ func _ready() -> void:
 		return
 
 	Log.d("[test_battle_log] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_card(id: String, suit: int, rank: int) -> CardData:

@@ -22,6 +22,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 60
+allowed_suits = PackedStringArray()
 id = "boss_thousand_whispers"
 skill_name = "千面低语"
 description = "葫芦：使玩家易伤 +2，并造成 8 点伤害。"

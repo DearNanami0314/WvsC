@@ -5,7 +5,7 @@ extends Resource
 # 塔罗牌数据 (Demo 1.1)
 # 职责：定义一张塔罗牌——关内流程单元,绑定一个入口节点 + 一组节点链
 #   - 一副 TarotDeck 含若干 TarotCard; 每关首张 is_stage_start, 末张 is_stage_end
-#   - 翻开后进入 entry_node_id 对应的节点; node_pool 持有本牌背后的全部节点实例
+#   - 翻开后进入 entry_node_id 对应的节点；节点由全局节点索引解析
 #   - 节点链组末用 next_node_id = "$tarot_reveal"/"$stage_end"/"$run_end" 串联回塔罗流程
 #   - on_reveal_effect 在进入入口节点前对 CharacterStats 应用
 #   - on_reveal_manipulations 在进入入口节点前压入 EffectStack 异步执行
@@ -58,7 +58,7 @@ enum CardType { NODE, EFFECT }
 # -------------------------
 # 流程
 # -------------------------
-## 翻牌后跳转的第一个节点 id（必须在 node_pool 内）
+## 翻牌后跳转的第一个节点 id（全局节点索引中必须存在）
 @export var entry_node_id: String = ""
 
 ## 是否本关起始牌（进关自动翻第一张,每副 TarotDeck 仅 1 张）
@@ -98,27 +98,15 @@ enum CardType { NODE, EFFECT }
 
 
 # -------------------------
-# 节点池（本牌对应的节点链所有节点实例）
+# 奖励档案（Demo 1.8-P4）
 # -------------------------
-## 本牌的所有节点实例, entry_node_id 必须在本池内
-## 节点间按 next_node_id 串联, 组末用 $tarot_reveal/$stage_end/$run_end 串回塔罗流程
-## 让节点池自包含在 TarotCard 中, 便于 .tres 编辑器中编辑
-@export var node_pool: Array[ExploreNodeBase] = []
+## 战斗胜利后的奖励档案；恶魔/死神/世界等塔罗牌在这里指定必出类别
+@export var reward_profile: RewardProfileData = null
 
 
 # =========================================================
 # 公开接口
 # =========================================================
-
-## 按 id 在本牌节点池中查找节点
-func get_node_by_id(node_id: String) -> ExploreNodeBase:
-	if node_id.is_empty():
-		return null
-	for n in node_pool:
-		if n != null and n.id == node_id:
-			return n
-	return null
-
 
 ## 是否含某标签
 func has_tag(tag: String) -> bool:

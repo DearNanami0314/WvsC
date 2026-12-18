@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_skchj"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_t0glt"]
+
+[sub_resource type="Resource" id="Resource_skchj"]
+script = ExtResource("1_skchj")
+effect_script_path = "res://Core/Effects/maintained_link_effect.gd"
+params = {
+"self_status_id": "absorption",
+"stacks": 1,
+"target_status_id": "separation"
+}
+
+[resource]
+script = ExtResource("2_t0glt")
+priority = 30
+allowed_suits = PackedStringArray()
+id = "fate_drain"
+skill_name = "命运汲取"
+description = "与对方的命运线勾连，汲取对方命运。"
+pattern_type = 3
+target_type = 2
+effects = Array[ExtResource("1_skchj")]([SubResource("Resource_skchj")])

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_yvyi3"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_afomg"]
+[ext_resource type="Resource" path="res://Data/Enemies/silk_knot_mite.tres" id="3_ofbfw"]
+[ext_resource type="Resource" path="res://Data/Enemies/spindle_larva.tres" id="4_vbo7a"]
+[ext_resource type="Resource" path="res://Data/Enemies/spindle_body.tres" id="5_qtj1v"]
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="6_yr6ww"]
+
+[resource]
+script = ExtResource("6_yr6ww")
+battle_id = "world_battle"
+battle_type = 2
+display_name = "千面之魔的试炼"
+description = "纺锤体与它的织者眷属盘踞在终章之前。"
+enemies = Array[ExtResource("2_afomg")]([ExtResource("3_ofbfw"), ExtResource("4_vbo7a"), ExtResource("5_qtj1v")])
+enemy_overrides = [{
+"add_traits": [{
+"id": "symbiosis",
+"leader": 2
+}],
+"index": 0
+}, {
+"add_traits": [{
+"id": "symbiosis",
+"leader": 2
+}],
+"index": 1
+}]
+can_flee = false
+special_rules = PackedStringArray()
+gold_reward_min = 30
+gold_reward_max = 50
+drops_relic = true

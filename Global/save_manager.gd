@@ -6,22 +6,22 @@ extends Node
 #   存档时机：每进入一个探索/战斗节点时自动存档
 #   读档时机：游戏启动时有存档则自动恢复
 #
-# 存档结构 (v2 Demo 1.1):
+# 存档结构 (v3 Demo 1.10):
 #   {
-#     "save_version": 2,
+#     "save_version": 3,
 #     "timestamp": "2026-07-10T12:30:00",
-#     "run_config_id": "demo_run",
+#     "run_config_id": "gate_of_boundary",
 #     "run_state": { run_phase, current_node_id, visited_node_ids, run_seed, tarot_state },
 #     "character_stats": { id, hp, draw_pile, ... }
 #   }
 #
-# D8 (Demo 1.1 v2): save_version 字段（版本不兼容即删档, 不做向后数据迁移）
-#   v1 字段名 "version" 改 "save_version" 以更明确语义
-# 详见 设计文档 §9.2
+# 版本策略：v2 及以下旧档迁移到 v3（缺字段由各 load_from_save 默认值补齐）；
+#   不支持版本 / 损坏存档保留原文件并返回空，不静默删档。
 # =========================================================
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 2
+const SAVE_TMP_PATH := "user://save.json.tmp"
+const SAVE_VERSION := 3
 
 
 ## 存档（从 RunManager 当前状态生成）
@@ -52,15 +52,20 @@ func save_game() -> bool:
 	var json_string := JSON.stringify(save_data, "  ")
 	Log.d("[SaveManager] JSON.stringify 完成, 长度=%d 字符" % json_string.length())
 
-	Log.d("[SaveManager] FileAccess.open(WRITE)...")
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	# 先写临时文件再替换，避免写到一半崩溃损坏旧存档
+	var file := FileAccess.open(SAVE_TMP_PATH, FileAccess.WRITE)
 	if file == null:
-		Log.d("[SaveManager] 存档失败：无法写入文件 (%s)" % SAVE_PATH)
+		Log.d("[SaveManager] 存档失败：无法写入临时文件 (%s)" % SAVE_TMP_PATH)
 		return false
 
-	Log.d("[SaveManager] store_string...")
 	file.store_string(json_string)
 	file.close()
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	var rename_err := DirAccess.rename_absolute(SAVE_TMP_PATH, SAVE_PATH)
+	if rename_err != OK:
+		Log.d("[SaveManager] 存档失败：无法替换存档文件 (err=%d)" % rename_err)
+		return false
 	Log.d("[SaveManager] 存档成功: 节点=%s, 时间=%s" % [
 		RunManager.run_state.current_node_id, save_data.timestamp
 	])
@@ -87,21 +92,26 @@ func load_game() -> Dictionary:
 		var err_msg: String = str(json.get_error_message()) if json.has_method("get_error_message") else "unknown"
 		var err_line: int = int(json.get_error_line()) if json.has_method("get_error_line") else -1
 		Log.d("[SaveManager] 读档失败：JSON 解析错误: %s (行 %d)" % [err_msg, err_line])
-		Log.s("存档损坏 (JSON 解析失败), 删除旧存档", "SYSTEM")
-		delete_save()
+		Log.s("存档损坏 (JSON 解析失败), 保留原文件不加载", "SYSTEM")
 		return {}
 
 	var data = json.data
 	if data == null or not (data is Dictionary):
 		Log.d("[SaveManager] 读档失败：数据不是 Dictionary")
-		delete_save()
 		return {}
 
-	# D8: 版本检查 (优先 save_version, 兼容旧版 "version" 字段)
+	# 版本检查 (优先 save_version, 兼容旧版 "version" 字段)
 	var ver: int = int(data.get("save_version", data.get("version", 0)))
-	if ver != SAVE_VERSION:
-		Log.s("存档版本不兼容 (expected=%d, got=%d), 删除旧存档" % [SAVE_VERSION, ver], "SYSTEM")
-		delete_save()
+	if ver < 2 or ver > SAVE_VERSION:
+		Log.s("存档版本不兼容 (expected<=%d, got=%d), 保留原文件不加载" % [SAVE_VERSION, ver], "SYSTEM")
+		return {}
+	if ver < SAVE_VERSION:
+		data = _migrate_save(data, ver)
+		if data.is_empty():
+			return {}
+
+	if not (data.get("run_state", null) is Dictionary) or not (data.get("character_stats", null) is Dictionary):
+		Log.d("[SaveManager] 读档失败：缺少 run_state 或 character_stats")
 		return {}
 
 	Log.d("[SaveManager] 读档成功: phase=%d 节点=%s" % [
@@ -109,6 +119,17 @@ func load_game() -> Dictionary:
 		data.get("run_state", {}).get("current_node_id", "?")
 	])
 	return data
+
+
+## 旧版存档迁移：v2 -> v3。缺字段由 RunState/CharacterStats.load_from_save 默认值补齐。
+func _migrate_save(data: Dictionary, from_version: int) -> Dictionary:
+	if from_version == 2:
+		var migrated := data.duplicate(true)
+		migrated["save_version"] = SAVE_VERSION
+		Log.s("存档已从 v2 迁移到 v%d" % SAVE_VERSION, "SYSTEM")
+		return migrated
+	Log.s("存档版本过旧 (got=%d)，保留原文件不加载" % from_version, "SYSTEM")
+	return {}
 
 
 ## 是否有存档
@@ -124,56 +145,11 @@ func delete_save() -> void:
 		Log.s("存档已删除", "SYSTEM")
 
 
-## 从存档恢复周目（RunManager._ready 调用）
-func restore_from_save() -> bool:
-	if not has_save():
-		return false
-
-	var save_data := load_game()
-	if save_data.is_empty():
-		return false
-
-	# 用 run_config_id 重建配置（当前只有 test_run，所以直接用 _start_test_run 的配置）
-	var config := _build_run_config(save_data.get("run_config_id", ""))
-	if config == null:
-		Log.d("[SaveManager] 读档失败：无法重建 run_config")
-		return false
-
-	# 恢复 run_state
-	RunManager.run_state = RunState.new()
-	RunManager.run_state.run_config = config
-	RunManager.run_state.load_from_save(save_data["run_state"])
-
-	# 恢复 character_stats
-	RunManager.character_stats = CharacterStats.new()
-	RunManager.character_stats.init_from_data(config.character_data)
-	_load_character_save(save_data["character_stats"])
-
-	Log.d("[SaveManager] 周目已从存档恢复: 节点=%s" % RunManager.run_state.current_node_id)
-	Log.s("存档已加载: 节点=%s" % RunManager.run_state.current_node_id, "SYSTEM")
-	return true
-
-
 # =========================================================
 # 内部实现
 # =========================================================
 
 ## CharacterStats 的牌堆含 CardInstance（RefCounted），JSON 序列化需要特殊处理
 ## 直接用 CharacterStats.export_save()/load_from_save() 处理基础数据
-## 牌堆数据在战斗结束时已同步，但存档保存的是节点入口状态
 func _export_character_save() -> Dictionary:
 	return RunManager.character_stats.export_save()
-
-
-func _load_character_save(data: Dictionary) -> void:
-	RunManager.character_stats.load_from_save(data)
-
-
-## 重建 RunConfig（当前只有 Demo 周目，未来可从 .tres 加载）
-func _build_run_config(run_id: String) -> RunConfig:
-	# 复用 RunManager._start_test_run 的配置逻辑
-	# 通过调用 RunManager 内部方法获取
-	# 但 _start_test_run 是私有的，且会创建新的 run_state
-	# 所以这里直接调用 RunManager 的公开方法
-	# 当前简化：让 RunManager 负责重建配置，SaveManager 只负责数据读写
-	return null  # 交给 RunManager 处理

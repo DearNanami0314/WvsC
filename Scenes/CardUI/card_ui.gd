@@ -3,6 +3,10 @@ extends Control
 
 signal clicked(card_data: CardData)
 
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const CARD_DETAIL := preload("res://Core/Details/builders/card_detail_builder.gd")
+const CARD_STATUS_DETAIL := preload("res://Core/Details/builders/card_status_detail_builder.gd")
+
 # =========================================================
 # 卡牌可视化控件（对标教程 card_ui.gd 的数据注入写法）
 # 当前先实现展示，不做拖拽状态机
@@ -16,6 +20,50 @@ signal clicked(card_data: CardData)
 
 var selected := false : set = set_selected
 var corrupted := false : set = set_corrupted
+
+var _status_label: Label = null
+
+
+func _ready() -> void:
+	# P1 详情：悬停卡牌 2 秒显示完整信息；不拦截点击
+	DETAIL_HOVER.attach(self, func(): return CARD_DETAIL.build(card_data))
+
+
+## 显示卡牌状态徽标（【封印】/ 状态名），并挂详情
+func set_card_statuses(labels: Array, blocked: bool, _tooltip: String = "") -> void:
+	_ensure_status_label()
+	var parts: Array = []
+	if blocked:
+		parts.append("【封印】")
+	for l in labels:
+		parts.append(str(l))
+	var text := " · ".join(parts)
+	_status_label.text = text
+	_status_label.visible = not text.is_empty()
+	_status_label.modulate = Color(1.0, 0.35, 0.35, 1.0) if blocked else Color(0.95, 0.85, 0.55, 1.0)
+	# 不再使用原生 tooltip，避免和详情面板重复
+	panel.tooltip_text = ""
+
+
+func _ensure_status_label() -> void:
+	if _status_label != null:
+		return
+	_status_label = Label.new()
+	_status_label.name = "CardStatusLabel"
+	_status_label.add_theme_font_size_override("font_size", 10)
+	_status_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_status_label.add_theme_constant_override("outline_size", 2)
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_status_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_status_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_status_label.offset_top = -24.0
+	_status_label.offset_bottom = -2.0
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(_status_label)
+	# 卡牌状态徽标单独悬停时显示"卡牌状态"详情
+	if not Engine.is_editor_hint():
+		DETAIL_HOVER.attach(_status_label, func(): return CARD_STATUS_DETAIL.build(card_data))
 
 
 func _set_card_data(value: CardData) -> void:

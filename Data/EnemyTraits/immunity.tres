@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_y67qy"]
+
+[resource]
+script = ExtResource("1_y67qy")
+id = "immunity"
+trait_name = "免疫"
+description = "被动：免疫指定类型伤害。"
+handler = "damage_interaction"

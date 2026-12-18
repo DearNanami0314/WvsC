@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b40qvlf4bq1kt"]
+
+[ext_resource type="Script" uid="uid://cdninupos0db0" path="res://tests/test_node_csv.gd" id="1_csv"]
+
+[node name="TestNodeCsv" type="Node" unique_id=1547871966]
+script = ExtResource("1_csv")

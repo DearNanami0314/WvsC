@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_mep5l"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/vivisect.tres" id="2_c0eho"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/thread_pull.tres" id="3_gwco8"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/drive_mite.tres" id="4_6w430"]
+
+[resource]
+script = ExtResource("1_mep5l")
+id = "skin_stitcher"
+enemy_name = "缝皮人"
+max_hp = 30
+might = 4
+skills = [ExtResource("2_c0eho"), ExtResource("3_gwco8"), ExtResource("4_6w430")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, {
+"amount": 2,
+"id": "tear"
+}, "fate_convergence"]
+art_path = "res://Art/Enemies/fengpiren.png"
+description = "以丝线与缝针操纵造物的血肉裁缝。"
+danger = 3
+type = "eldritch"

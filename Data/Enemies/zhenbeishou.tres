@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_241o0"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/bone_spike.tres" id="2_nqtj4"]
+
+[resource]
+script = ExtResource("1_241o0")
+id = "zhenbeishou"
+enemy_name = "针背兽"
+max_hp = 17
+might = 4
+skills = [ExtResource("2_nqtj4")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, {
+"amount": 2,
+"id": "nimble"
+}, "fate_convergence"]
+art_path = "res://Art/Enemies/zhenbeishou.png"
+description = "背覆骨针的怪物，借灵巧闪避攻击并以弹刺反击。"
+danger = 2
+type = "eldritch"

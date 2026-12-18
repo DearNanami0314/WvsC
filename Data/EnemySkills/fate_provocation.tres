@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_wwgfg"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_3pffp"]
+
+[sub_resource type="Resource" id="Resource_wwgfg"]
+script = ExtResource("1_wwgfg")
+effect_script_path = "res://Core/Effects/fate_provocation_effect.gd"
+params = {
+"exclude_self": true,
+"kin_trait": "fate_convergence",
+"might_bonus": 2
+}
+
+[resource]
+script = ExtResource("2_3pffp")
+priority = 30
+allowed_suits = PackedStringArray()
+id = "fate_provocation"
+skill_name = "命运线的挑拨"
+description = "将所有附近织者眷属的相同花色牌改为对子，并使其威势加2（纺锤体不增加威势）。"
+pattern_type = 2
+target_type = 1
+effects = Array[ExtResource("1_wwgfg")]([SubResource("Resource_wwgfg")])

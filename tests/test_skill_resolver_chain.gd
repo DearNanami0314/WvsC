@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 const SkillResolverScript := preload("res://Core/Resolver/skill_resolver.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
@@ -93,7 +93,7 @@ func _ready() -> void:
 		return
 
 	Log.d("[test_skill_resolver_chain] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_card(rank: int, suit: int) -> CardData:

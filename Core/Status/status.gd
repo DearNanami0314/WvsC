@@ -30,3 +30,8 @@ var remaining_turns: int = -1
 ## 本次施加绑定的伤害类型；空 = 使用 StatusData.damage_type_id 默认值
 ## 弱点 / 抗力 / 免疫 通过它区分“灼烧弱点”和“挥砍弱点”等实例
 var damage_type_id: String = ""
+
+## 运行时关联/维持信息
+var owner_component: Node = null
+var maintainer_node: Node = null
+var link_peer = null

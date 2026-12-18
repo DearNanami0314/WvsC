@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RewardPoolData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/reward_pool_data.gd" id="1_8xxku"]
+
+[resource]
+script = ExtResource("1_8xxku")
+id = "humanoid_cards"
+include_tags = PackedStringArray()
+exclude_tags = PackedStringArray()
+rarity_weights = "Common:50|Uncommon:35|Rare:13|Legendary:2"
+explicit_ids = PackedStringArray("hearts_j_renew", "diamonds_j_bulwark", "diamonds_q_focus")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3 uid="uid://ck3oe3xhpxb4j"]
+
+[ext_resource type="Resource" uid="uid://mrwqp2i0tp5f" path="res://Data/Battles/elite_priest_battle.tres" id="1_8a02i"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_flv2y"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_xyyld"]
+[ext_resource type="Script" uid="uid://y357050ma73h" path="res://CustomResources/battle_node.gd" id="4_xulmq"]
+
+[resource]
+script = ExtResource("4_xulmq")
+battle_config = ExtResource("1_8a02i")
+victory_next_node = "$tarot_reveal"
+rewards_gold = 15
+id = "death_1_battle"
+display_name = "变异的村民"
+branch1_target = "$tarot_reveal"

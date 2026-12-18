@@ -1,8 +1,9 @@
-﻿extends SceneTree
+extends SceneTree
 
 const DamageEffectScript := preload("res://Core/Effects/damage_effect.gd")
 const BlockEffectScript := preload("res://Core/Effects/block_effect.gd")
 const StripBlockEffectScript := preload("res://Core/Effects/strip_block_effect.gd")
+const ReduceBlockEffectScript := preload("res://Core/Effects/reduce_block_effect.gd")
 const HealEffectScript := preload("res://Core/Effects/heal_effect.gd")
 const DrawEffectScript := preload("res://Core/Effects/draw_effect.gd")
 const BuffDrawEffectScript := preload("res://Core/Effects/buff_draw_effect.gd")
@@ -17,6 +18,7 @@ func _init() -> void:
 		DamageEffectScript.new(),
 		BlockEffectScript.new(),
 		StripBlockEffectScript.new(),
+		ReduceBlockEffectScript.new(),
 		HealEffectScript.new(),
 		DrawEffectScript.new(),
 		BuffDrawEffectScript.new(),
@@ -31,4 +33,4 @@ func _init() -> void:
 		effect.execute({})
 
 	Log.d("[test_effect_loading] ALL PASS")
-	quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()

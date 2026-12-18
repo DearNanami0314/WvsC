@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3 uid="uid://cwtl0eh2lt3ri"]
+
+[ext_resource type="Texture2D" uid="uid://cjl80taakpftw" path="res://Art/UI/background.png" id="1_owbkq"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_se0af"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_4tus7"]
+[ext_resource type="Script" uid="uid://qla2jx3cqdxf" path="res://CustomResources/stat_effect.gd" id="4_a5dne"]
+[ext_resource type="Script" uid="uid://07kgvuvpsvkc" path="res://CustomResources/narrative_node.gd" id="5_cd6dj"]
+
+[sub_resource type="Resource" id="Resource_hko6p"]
+script = ExtResource("4_a5dne")
+set_flags = PackedStringArray()
+add_modifiers = {
+"cards_per_turn": 1.0
+}
+
+[resource]
+script = ExtResource("5_cd6dj")
+narrative_text = "你触摸了一尊奇异神像，感受到某种力量流入身体。这种感觉是永久的，不会随战斗消散。
+
+（永久提升每回合抽牌数 +1）"
+speaker = "旁白"
+id = "strength_buff"
+display_name = "奇异神像"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_owbkq")
+on_enter_effect = SubResource("Resource_hko6p")
+branch1_target = "$tarot_reveal"

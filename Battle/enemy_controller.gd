@@ -4,16 +4,17 @@ extends Node
 # =========================================================
 # 敌方战斗控制器 (Demo 1.4 怪物牌型机制)
 # 职责：
-#   - 每回合从共享怪物牌堆抽 "威势" 张牌
+#   - 每回合从自己的怪物牌堆抽 "威势" 张牌
 #   - 按技能优先级把牌拆成牌型，依次结算技能效果
 #   - 管理时间条（到 0 触发触发型技能）与 Boss 二阶段
-# 多敌人实例各自独立运行，但共享同一副 MonsterDeck
+# 多敌人实例各自独立运行，每个敌人持有自己的 MonsterDeck
 # =========================================================
 
 @export var action_delay_seconds: float = 0.3
 
 const ENEMY_TURN_PLANNER := preload("res://Core/Combat/enemy_turn_planner.gd")
 const EFFECT_STACK_SCRIPT := preload("res://Core/Resolver/effect_stack.gd")
+const ENEMY_SKILL_REGISTRY := preload("res://Generated/enemy_skill_registry.gd")
 
 var _is_acting := false
 var _enemy_turn_index := 0
@@ -21,16 +22,24 @@ var _enemy_index: int = 0
 var _data: EnemyData
 var _monster_deck: MonsterDeck = null
 var _player_controller: Node = null
+var _battle_controller: Node = null
 var _effect_stack: EffectStack = null
+var _might_bonus := 0
 
-# 时间条
+# 时间轴 token（P3：共享轴，token 由 BattleController 注册）
 var time_bar_active: bool = false
 var time_bar_position: int = -1
 var time_bar_start: int = -1
-var time_bar_tick: int = 1
+var time_bar_tick: int = 1               # legacy；共享轴按轮末固定推进
 var time_bar_skill_id: String = ""
-## 本回合待执行的时间条触发技能（在 _on_turn_started 标记，execute_action 串行执行）
-var _pending_time_bar_skill: String = ""
+## 二阶段额外推进（原 phase_two_time_bar_growth）
+var time_bar_extra_tick: int = 0
+## 待执行的时间轴技能队列（效果栈为空时 flush）
+var _pending_time_axis_skills: Array[String] = []
+
+## 技能伤害窗口：只统计该技能造成的实际伤害，用于时间轴推进
+var _tracking_time_axis_damage := false
+var _time_axis_skill_damage := 0
 
 ## 已规划（玩家回合开始时抽牌并规划）但尚未执行的出招
 var _planned_plan: Array = []
@@ -43,14 +52,15 @@ var _planning := false
 var _phase_two_activated := false
 
 
-func setup(data: EnemyData, enemy_index: int, monster_deck: MonsterDeck = null, player_controller: Node = null) -> void:
+func setup(data: EnemyData, enemy_index: int, monster_deck: MonsterDeck = null, player_controller: Node = null, battle_controller: Node = null) -> void:
 	if data == null:
 		push_error("[EnemyController] setup: enemy_data 为空")
 		return
 	_data = data
 	_enemy_index = enemy_index
-	_monster_deck = monster_deck
+	_monster_deck = monster_deck if monster_deck != null else MonsterDeck.new()
 	_player_controller = player_controller
+	_battle_controller = battle_controller
 	# 全战斗共用同一个 EffectStack（重入守卫保证只有最外层驱动 pop）
 	if player_controller != null and player_controller.has_method("get_effect_stack"):
 		_effect_stack = player_controller.get_effect_stack()
@@ -66,15 +76,8 @@ func setup(data: EnemyData, enemy_index: int, monster_deck: MonsterDeck = null, 
 		data.enemy_name, enemy_index, data.might, data.skills.size()
 	])
 
-	# 时间条初始化
-	time_bar_start = data.time_bar_start
-	time_bar_active = data.time_bar_start >= 0
-	if time_bar_active:
-		time_bar_position = data.time_bar_start
-		time_bar_tick = data.time_bar_tick
-		time_bar_skill_id = data.time_bar_skill_id
-		Log.d("[EnemyController] 时间条初始化: start=%d, tick=%d, skill=%s" % [time_bar_start, time_bar_tick, time_bar_skill_id])
-		Events.enemy_time_bar_changed.emit(_enemy_index, time_bar_position)
+	# 时间轴 token 由 BattleController 在词条 setup 后注册（ChaosFactor）
+	# 这里不再根据 data.time_bar_start 自动启用
 
 	# 监听 HP 变化（二阶段触发）
 	var life_comp = get_parent().get_node_or_null("LifeComponent")
@@ -83,6 +86,8 @@ func setup(data: EnemyData, enemy_index: int, monster_deck: MonsterDeck = null, 
 
 	Events.turn_started.connect(_on_turn_started)
 	Events.enemy_died.connect(_on_enemy_died)
+	if not Events.damage_dealt.is_connected(_on_damage_dealt):
+		Events.damage_dealt.connect(_on_damage_dealt)
 	call_deferred("_broadcast_initial_intent")
 
 
@@ -90,7 +95,104 @@ func is_acting() -> bool:
 	return _is_acting
 
 
-## 敌人死亡：隐藏头顶威势格牌条，并丢弃其已抽出的手牌（避免牌从共享牌堆流失）
+func get_enemy_index() -> int:
+	return _enemy_index
+
+
+func get_battle_controller():
+	return _battle_controller
+
+
+## 当前威势（基础值 + 战斗内加成）
+func get_might() -> int:
+	return int(_data.might) + _might_bonus if _data != null else 0
+
+
+func add_might_bonus(amount: int) -> void:
+	if amount == 0:
+		return
+	_might_bonus += amount
+	_broadcast_intent()
+
+
+## 词条组件（BattleController / UI 查询用）
+func get_trait_component():
+	return get_parent().get_node_or_null("EnemyTraitComponent")
+
+
+## 原地进化：替换数据、回满 HP、刷新词条/立绘，并结束当前回合剩余旧计划
+func apply_evolution(new_data: EnemyData) -> void:
+	if new_data == null:
+		return
+	_data = new_data
+	_might_bonus = 0
+	_planned_plan = []
+	_planned_hand = []
+	_has_plan = false
+	var owner_node := get_parent()
+	var life := owner_node.get_node_or_null("LifeComponent") as EnemyLifeComponent
+	if life != null:
+		life.max_hp = new_data.max_hp
+		life.current_hp = new_data.max_hp
+	var trait_comp = owner_node.get_node_or_null("EnemyTraitComponent")
+	if trait_comp != null:
+		trait_comp.setup(new_data, self, _player_controller, _enemy_index)
+		var trait_bar = owner_node.get_node_or_null("EnemyTraitBar")
+		if trait_bar != null:
+			trait_bar.setup(trait_comp, _enemy_index)
+	var enemy_ui = owner_node.get_node_or_null("EnemyUI")
+	if enemy_ui != null and enemy_ui.has_method("apply_enemy_data"):
+		enemy_ui.apply_enemy_data(new_data)
+	_broadcast_intent()
+
+
+## 强制打出威势中的一张随机牌：尝试匹配单张技能，否则只消耗该牌
+func force_play_random_might_card() -> bool:
+	if _data == null or _planned_hand.is_empty() or _monster_deck == null:
+		return false
+	var idx := RunManager.rand_int(_planned_hand.size())
+	var card = _planned_hand[idx]
+	_planned_hand.remove_at(idx)
+	if card == null:
+		return false
+	var skill = _find_single_skill_for_card(card)
+	if skill != null:
+		await _execute_skill(skill, [card])
+	_monster_deck.discard([card])
+	if _has_plan:
+		await replan()
+	elif not _planned_hand.is_empty():
+		_has_plan = true
+		await replan()
+	return true
+
+
+func _find_single_skill_for_card(card):
+	if card == null or not (card is CardData) or _data == null:
+		return null
+	var suits := CardData.Suit.keys()
+	var suit_int := int((card as CardData).suit)
+	var suit_name := str(suits[suit_int]).to_upper() if suit_int >= 0 and suit_int < suits.size() else ""
+	for s in _data.skills:
+		if s == null or int(s.pattern_type) != PatternTypes.Type.SINGLE:
+			continue
+		if s.allowed_suits.is_empty():
+			return s
+		for raw in s.allowed_suits:
+			if str(raw).strip_edges().to_upper() == suit_name:
+				return s
+	return null
+
+
+## 技能伤害窗口：累计该敌人当前技能造成的实际伤害
+func _on_damage_dealt(source: String, _target: String, _amount: int, final_amount: int, _damage_type: String) -> void:
+	if not _tracking_time_axis_damage or final_amount <= 0:
+		return
+	if source == "enemy_%d" % _enemy_index:
+		_time_axis_skill_damage += final_amount
+
+
+## 敌人死亡：隐藏头顶威势格牌条，并丢弃其已抽出的手牌（避免牌从自己的牌堆流失）
 func _on_enemy_died(index: int) -> void:
 	if index != _enemy_index:
 		return
@@ -123,6 +225,10 @@ func get_planned_hand() -> Array:
 	return _planned_hand.duplicate()
 
 
+func get_enemy_data() -> EnemyData:
+	return _data
+
+
 ## 弃掉威势手牌（默认从最前面；random=true 随机）；成功后重算计划
 func discard_planned(count: int, random: bool = false) -> int:
 	if not _has_plan or count <= 0:
@@ -131,7 +237,7 @@ func discard_planned(count: int, random: bool = false) -> int:
 	if n <= 0:
 		return 0
 	if random:
-		_planned_hand.shuffle()
+		RunManager.shuffle_array(_planned_hand)
 	var picked: Array = []
 	for _i in range(n):
 		picked.append(_planned_hand.pop_front())
@@ -139,6 +245,11 @@ func discard_planned(count: int, random: bool = false) -> int:
 		_monster_deck.discard(picked)
 	await replan()
 	return n
+
+
+## 怪物没有手牌；敌方所有“弃手牌”统一弃威势（planned might）里的牌
+func discard_might(count: int, random: bool = false) -> int:
+	return await discard_planned(count, random)
 
 
 ## 从怪物牌堆给威势补牌；成功后重算计划
@@ -192,38 +303,59 @@ func replan() -> void:
 
 
 # =========================================================
-# 时间条
+# 时间轴 token（共享轴）
 # =========================================================
 
-## 推进时间条（每回合末自动 -tick）
-## 返回是否已触发（position ≤ 0）
-func advance_time_bar() -> bool:
-	if not time_bar_active:
-		return false
-
-	time_bar_position -= time_bar_tick
+func setup_time_axis(start: int, skill_id: String) -> void:
+	time_bar_active = true
+	time_bar_start = clampi(start, 1, 12)
+	time_bar_position = time_bar_start
+	time_bar_skill_id = skill_id
 	Events.enemy_time_bar_changed.emit(_enemy_index, time_bar_position)
-
-	if time_bar_position <= 0:
-		time_bar_position = time_bar_start
-		Events.enemy_time_bar_changed.emit(_enemy_index, time_bar_position)
-		Events.enemy_time_bar_triggered.emit(_enemy_index, time_bar_skill_id)
-		Log.d("[EnemyController] 时间条触发! index=%d, skill=%s" % [_enemy_index, time_bar_skill_id])
-		return true
-
-	return false
+	Log.d("[EnemyController] %s 时间轴 token: start=%d, skill=%s" % [
+		_data.enemy_name if _data else "?", time_bar_start, skill_id
+	])
 
 
-## 外部效果调整时间条（正数=推进，负数=回退）
-func adjust_time_bar(amount: int) -> void:
+func set_axis_position(position: int) -> void:
 	if not time_bar_active:
 		return
-	time_bar_position = clampi(time_bar_position - amount, 0, time_bar_start)
+	time_bar_position = clampi(position, 0, maxi(time_bar_start, 0))
 	Events.enemy_time_bar_changed.emit(_enemy_index, time_bar_position)
-	if time_bar_position <= 0:
-		time_bar_position = time_bar_start
-		Events.enemy_time_bar_changed.emit(_enemy_index, time_bar_position)
-		Events.enemy_time_bar_triggered.emit(_enemy_index, time_bar_skill_id)
+
+
+func queue_time_axis_skill(skill_id: String) -> void:
+	if skill_id.strip_edges().is_empty():
+		return
+	_pending_time_axis_skills.append(skill_id)
+	Events.enemy_time_bar_triggered.emit(_enemy_index, skill_id)
+	Log.d("[EnemyController] %s 时间轴到点: %s" % [_data.enemy_name if _data else "?", skill_id])
+
+
+## 执行排队的时间轴技能（由 BattleController 在效果栈为空时调用）
+func execute_time_axis_triggers() -> void:
+	while not _pending_time_axis_skills.is_empty():
+		if is_time_axis_dead():
+			_pending_time_axis_skills.clear()
+			return
+		var skill_id: String = _pending_time_axis_skills.pop_front()
+		await _execute_trigger_skill(skill_id)
+
+
+func is_time_axis_dead() -> bool:
+	var life := get_parent().get_node_or_null("LifeComponent")
+	return life != null and life.is_dead()
+
+
+func get_time_bar_extra_tick() -> int:
+	return time_bar_extra_tick
+
+
+func get_time_axis_skill_name() -> String:
+	var s = _find_skill_by_id(time_bar_skill_id)
+	if s != null and s.get("skill_name") != null:
+		return str(s.skill_name)
+	return time_bar_skill_id
 
 
 # =========================================================
@@ -246,10 +378,10 @@ func _activate_phase_two() -> void:
 	Events.append_battle_log("⚠ %s 进入了第二阶段！" % _data.enemy_name, "TURN")
 	Log.d("[EnemyController] 二阶段触发: %s" % _data.enemy_name)
 
-	# 加速时间条
+	# 二阶段额外推进（共享轴：只有该 token 额外前进）
 	if _data.phase_two_time_bar_growth > 0 and time_bar_active:
-		time_bar_tick += int(_data.phase_two_time_bar_growth)
-		Log.d("[EnemyController] 二阶段时间条加速: tick=%d" % time_bar_tick)
+		time_bar_extra_tick += int(_data.phase_two_time_bar_growth)
+		Log.d("[EnemyController] 二阶段时间轴额外推进: +%d" % time_bar_extra_tick)
 
 
 # =========================================================
@@ -264,17 +396,13 @@ func _broadcast_initial_intent() -> void:
 func _broadcast_intent() -> void:
 	if _data == null:
 		return
-	Events.enemy_intent_changed.emit(_enemy_index, "might", _data.might)
+	Events.enemy_intent_changed.emit(_enemy_index, "might", get_might())
 
 
 func _on_turn_started(side) -> void:
 	if side != Phase.Side.ENEMY:
 		return
-	# 时间条推进（仅标记待触发技能，实际执行放到 execute_action 串行进行，
-	# 避免与敌方行动序列并发抢占玩家的受伤选择流程）
-	if time_bar_active:
-		if advance_time_bar():
-			_pending_time_bar_skill = time_bar_skill_id
+	# 时间轴推进改到「一轮结束」由 BattleController 统一处理
 	# 具体行动由 BattleController 按顺序调用 execute_action()
 
 
@@ -298,10 +426,11 @@ func plan_turn() -> void:
 	var bar = _get_card_bar()
 
 	# 1. 抽 "威势" 张（可视化：生成威势格并逐张填入）
+	var might := get_might()
 	if bar != null:
-		bar.begin_turn(_data.might)
-	var hand: Array = _monster_deck.draw(_data.might)
-	Log.d("[EnemyController] %s 抽牌 %d 张 (威势=%d)" % [_data.enemy_name, hand.size(), _data.might])
+		bar.begin_turn(might)
+	var hand: Array = _monster_deck.draw(might)
+	Log.d("[EnemyController] %s 抽牌 %d 张 (威势=%d)" % [_data.enemy_name, hand.size(), might])
 	for c in hand:
 		if bar != null:
 			await bar.add_card(c)
@@ -363,10 +492,8 @@ func execute_action() -> void:
 	var bar = _get_card_bar()
 
 	# 时间条触发技能（串行，先于计划出招）
-	if not _pending_time_bar_skill.is_empty():
-		var trigger_id := _pending_time_bar_skill
-		_pending_time_bar_skill = ""
-		await _execute_trigger_skill(trigger_id)
+	# 时间轴触发由 BattleController 在效果栈为空时统一 flush
+
 
 	# 依次结算（可视化：把牌型移到最前高亮 → 显示技能名 → 结算 → 移除）
 	var played: Array = []
@@ -379,6 +506,10 @@ func execute_action() -> void:
 				bar.show_skill_name(str(skill.skill_name))
 		await get_tree().create_timer(0.45).timeout
 		await _execute_skill(skill, cards)
+		if _battle_controller != null and _battle_controller.has_method("flush_time_axis_triggers"):
+			await _battle_controller.flush_time_axis_triggers()
+		if _battle_controller != null and bool(_battle_controller.get("is_battle_over")):
+			break
 		if bar != null:
 			await bar.consume_pattern(cards)
 		for c in cards:
@@ -415,13 +546,22 @@ func _get_card_bar():
 func _execute_skill(skill, cards: Array) -> void:
 	if skill == null:
 		return
+	var qualifies: bool = skill.pattern_type != PatternTypes.Type.SINGLE \
+		and skill.pattern_type != PatternTypes.Type.INVALID
 	var effects: Array = []
 	if skill.has_method("create_effects"):
 		effects = skill.create_effects()
 	if effects.is_empty():
 		return
 
+	_tracking_time_axis_damage = qualifies
+	_time_axis_skill_damage = 0
+
 	var ctx := _build_context(skill, cards)
+	var status_comp = get_parent().get_node_or_null("StatusComponent")
+	var bound_on_skill: bool = status_comp != null \
+		and status_comp.has_method("has_extra_discard_on_skill") \
+		and status_comp.has_extra_discard_on_skill()
 	# LIFO 压栈
 	for i in range(effects.size() - 1, -1, -1):
 		_effect_stack.push(effects[i], ctx)
@@ -430,8 +570,17 @@ func _execute_skill(skill, cards: Array) -> void:
 	for c in cards:
 		if c is CardData:
 			cards_text += (c as CardData).get_short_text()
-	Events.append_battle_log("%s 打出【%s】%s" % [_data.enemy_name, skill.skill_name, cards_text], "TURN")
+	Events.append_battle_log("%s 打出了%s：%s" % [_data.enemy_name, skill.skill_name, cards_text], "TURN")
 	await _effect_stack.resolve_all()
+
+	if bound_on_skill:
+		status_comp.discard_for_skill(true)
+
+	_tracking_time_axis_damage = false
+	if qualifies and _time_axis_skill_damage > 0 and _battle_controller != null:
+		var axis = _battle_controller.get("time_axis")
+		if axis != null and axis.is_active():
+			axis.advance(1, "enemy_skill")
 
 
 ## 时间条触发的"触发型技能"（无牌型）
@@ -449,7 +598,8 @@ func _find_skill_by_id(skill_id: String):
 	for s in _data.skills:
 		if s != null and str(s.id) == skill_id:
 			return s
-	return null
+	var registry_skill = ENEMY_SKILL_REGISTRY.get_entry(skill_id)
+	return registry_skill if registry_skill is EnemySkill else null
 
 
 # =========================================================
@@ -474,6 +624,7 @@ func _build_context(skill, _cards: Array) -> Dictionary:
 		"hand_manager": hand_manager,
 		"effect_stack": _effect_stack,
 		"enemy_controller": self,
+		"battle_controller": _battle_controller,
 	}
 
 

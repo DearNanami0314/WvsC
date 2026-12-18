@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # 受伤三选一 + 二级选牌集成测试 (Demo 0.7)
@@ -67,13 +67,27 @@ func _ready() -> void:
 	failures += _assert("触发死亡", _died)
 	failures += _assert("牌堆未动", c4.hm.get_card_count() == 2 and c4.dm.draw_pile.size() == 2)
 
+	# 测试5: EffectStack 正在 resolve 期间连续受伤（如扑击多段），
+	# 每次弃手牌都必须立即生效，不能延后到外层栈结束
+	Log.d("--- 测试5: resolve 期间多段受伤逐次生效 ---")
+	var p5 := AutoProviderScript.new(); add_child(p5)
+	p5.strategy = "by_id"
+	p5.forced_ids = [["discard_hand"], ["card_0"], ["discard_hand"], ["card_0"]]
+	ChoiceService.install_provider(p5)
+	var c5 = _make_ctx(4, 2, 2)
+	c5.stack._resolving = true
+	await c5.hand_card.absorb_damage_async("hit_1", 1)
+	await c5.hand_card.absorb_damage_async("hit_2", 1)
+	c5.stack._resolving = false
+	failures += _assert("多段受伤：两次弃手牌均立即生效", c5.hm.get_card_count() == 2 and c5.dm.discard_pile.size() == 4)
+
 	Log.d("[integration_damage_choice] ====== END ======")
 	if failures > 0:
 		Log.d("[integration_damage_choice] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	else:
 		Log.d("[integration_damage_choice] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_ctx(hand_n: int, draw_n: int, discard_n: int) -> Dictionary:

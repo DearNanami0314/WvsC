@@ -12,3 +12,4 @@ max_hp = 8
 might = 2
 skills = [ExtResource("2_s1"), ExtResource("3_s2")]
 description = "曾经是普通村民，被古神低语侵蚀后变得疯狂。"
+type = "humanoid"

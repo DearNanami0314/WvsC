@@ -151,7 +151,7 @@ CSV 落到 `.tres` 的位置：
 | `characters.starting_deck` | 卡牌 id 列表（这个角色开局的全部牌，含普通牌与特殊牌） |
 | `character_skills.skill` | 技能 id |
 | `skills.effects` 子表里的 `status` | 状态 id |
-| 塔罗 `node_pool` | 节点 id 列表 |
+| 塔罗 `entry_node_id` / 节点分支目标 | 全局节点 id（`tarot/<关卡>/<type>_nodes.csv`） |
 
 工具会按目录去找对应 `.tres`；**找不到会直接报校验错误**，不会静默跳过。
 
@@ -239,6 +239,7 @@ CSV 落到 `.tres` 的位置：
 | `pattern_type` | 要凑的牌型；`Invalid` = 触发型（不靠牌型，如时间条技能） |
 | `target_type` | 目标：通常是 `Player`（打玩家）或 `Self` |
 | `rarity` | 稀有度（展示用） |
+| `allowed_suits` | 仅单张技能生效：允许花色，如 `SPADE\|CLUB`；留空 = 任意 |
 
 **子表 `enemy_skill_effects.csv`**（一行一个效果，按 `order` 依次执行）
 
@@ -295,6 +296,8 @@ CSV 落到 `.tres` 的位置：
 | `damage_type_id` | 默认交互伤害类型；实际施加时可由 `apply_status` 的 `damage_type` 覆盖 |
 | `tick_decay` | 每次周期触发后层数衰减量（中毒 = 1） |
 | `decays_caster_turn` | 是否在释放者回合开始时 -1 层 |
+| `extra_discard_on_skill` | 持有者打出技能时额外随机弃 1 张手牌；层数不增加次数 |
+| `extra_discard_on_attacked` | 持有者受到攻击时额外随机弃 1 张手牌；层数不增加次数 |
 
 弱点 / 抗力 / 免疫只保留 3 个通用状态，伤害类型在施加时绑定：
 
@@ -466,7 +469,7 @@ CSV 落到 `.tres` 的位置：
 | `entry_node_id` | `Node` 类牌选中后进入的起始节点 id |
 | `is_stage_start` / `is_stage_end` / `is_story` | 是否关卡起点 / 终点 / 剧情牌 |
 | `tags` | 标签（竖线分隔，如 `battle\|elite`） |
-| `node_pool` | 该牌拥有的节点 id 列表 |
+| 节点 | 不再写在卡牌表；在 `tarot/<关卡>/<type>_nodes.csv`，用 `entry_node_id` 指向入口 |
 
 **子表 `<关>/card_effect.csv`**（`Effect` 类牌的结算效果）
 

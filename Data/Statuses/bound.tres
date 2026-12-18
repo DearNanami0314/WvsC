@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_uyd8p"]
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="2_d0tif"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_vdxcn"]
+
+[resource]
+script = ExtResource("2_d0tif")
+id = "bound"
+status_name = "束缚"
+description = "被束缚时打出技能或受到攻击时额外弃一张手牌。层数增加持续时间，不增加效果。"
+max_stacks = 99
+disposition = 1
+decays_caster_turn = true
+extra_discard_on_skill = true
+extra_discard_on_attacked = true
+is_strong_control = true

@@ -74,6 +74,24 @@ enum StackAggregation {
 @export var on_apply_effects: Array[ConfiguredEffect] = []
 @export var on_remove_effects: Array[ConfiguredEffect] = []
 
+@export_group("Extra Discard")
+## 持有者打出技能时，额外随机弃 1 张手牌（层数不增加次数）
+@export var extra_discard_on_skill: bool = false
+## 持有者受到攻击时，额外随机弃 1 张手牌（层数不增加次数）
+@export var extra_discard_on_attacked: bool = false
+
+@export_group("Pattern Skill Penalty")
+## 打出非单张牌型技能时，每层额外减少的护盾值（0=无效果）
+@export var extra_block_loss_on_pattern_skill: int = 0
+
+@export_group("Maintained / Linked")
+## 是否为「维持」状态：施加者受到强力控制或单次大伤害（最大生命 1/10，向上取整）时结束
+@export var is_maintained: bool = false
+## 关联状态 id：本状态结束时，关联状态也一并结束
+@export var linked_status_id: String = ""
+## 是否属于「强力控制」：施加到拥有维持状态的单位时，打断其维持状态
+@export var is_strong_control: bool = false
+
 
 ## 创建运行时 Status 实例
 ## initial_stacks: 首次施加的层数（默认1）

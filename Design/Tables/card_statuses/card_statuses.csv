@@ -1,0 +1,10 @@
+﻿id,status_name,description,icon_path,disposition,duration_default,play_blocked,while_held_scope,stack_behavior,max_stacks,extra_discard_on_play
+corrupted,污染,被污染的牌：参与牌型时伤害/回收减半，抽到时额外弃 1 张；玩家回合结束时净化。,,Negative,until_turn_end,FALSE,Hand,Refresh,1,FALSE
+cursed_lock,封印,这张牌无法打出；辨识牌型时视为不存在。,,Negative,until_discard,TRUE,Hand,Refresh,1,FALSE
+painful,刺痛,打出时对自己造成 1 点伤害（可被护甲/闪避抵挡）。,,Negative,until_discard,FALSE,Hand,Refresh,1,FALSE
+brittle,脆弱,在手牌中时，你获得 1 层易伤。,,Negative,until_discard,FALSE,Hand,Refresh,1,FALSE
+blessed,祝福,打出时获得 1 点护甲。,,Positive,until_discard,FALSE,Hand,Refresh,1,FALSE
+nourishing,滋养,打出时回收 1 张牌。,,Positive,until_discard,FALSE,Hand,Refresh,1,FALSE
+insight,洞见,打出时摸 1 张牌。,,Positive,until_discard,FALSE,Hand,Refresh,1,FALSE
+blockade,封锁,打出时须额外弃一张牌。,,Negative,until_discard,FALSE,Hand,Refresh,1,TRUE
+stitched,缝合,手牌中缝合的牌打出时需和其他缝合牌一起凑成牌型打出。,,Negative,until_discard,FALSE,Hand,Refresh,1,FALSE

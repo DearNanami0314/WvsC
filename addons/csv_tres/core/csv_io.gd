@@ -101,12 +101,18 @@ static func write_file(path: String, rows: Array) -> bool:
 	var dir := path.get_base_dir()
 	if not dir.is_empty() and not DirAccess.dir_exists_absolute(dir):
 		DirAccess.make_dir_recursive_absolute(dir)
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_error("[CsvIO] 无法写入: %s" % path)
 		return false
 	f.store_string(stringify(rows))
 	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		push_error("[CsvIO] 无法替换文件: %s" % path)
+		return false
 	return true
 
 

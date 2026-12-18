@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_s7c7w"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/break_cocoon.tres" id="2_x2kf0"]
+
+[resource]
+script = ExtResource("1_s7c7w")
+id = "strangler_cocoon"
+enemy_name = "缢茧"
+max_hp = 8
+might = 4
+skills = [ExtResource("2_x2kf0")]
+art_path = "res://Art/Enemies/strangler_cocoon.webp"
+description = "悬挂网下的茧囊，成熟后会破茧化为缢偶。"
+type = "eldritch"

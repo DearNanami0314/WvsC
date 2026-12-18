@@ -1,10 +1,8 @@
 [gd_resource type="Resource" script_class="TarotCard" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_551yh"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/2_high_priestess.png" id="2_art"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_1nf2q"]
-[ext_resource type="Resource" path="res://Data/Tarot/hidden/nodes/priestess_1_event.tres" id="node_1"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,4 +13,3 @@ description = "深夜的防范 — 闪避祝福"
 art_texture = ExtResource("2_art")
 entry_node_id = "priestess_1_event"
 tags = PackedStringArray("narrative", "hidden")
-node_pool = Array[ExtResource("2_551yh")]([ExtResource("node_1")])

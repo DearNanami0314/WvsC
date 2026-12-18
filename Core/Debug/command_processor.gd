@@ -2,6 +2,7 @@ class_name CommandProcessor
 extends RefCounted
 
 const PhaseScript := preload("res://Core/Turn/phase.gd")
+const COMPANION_SERVICE := preload("res://Core/Companions/companion_service.gd")
 
 # 状态 preload 列表（替代 DirAccess 扫描，确保 exe 中也能工作）
 const STATUS_PRELOAD_LIST: Array = [
@@ -25,6 +26,7 @@ const STATUS_PRELOAD_LIST: Array = [
 #   Kill <目标id>                          — 击杀目标
 #   Skill <技能名或id> [目标id]            — 发动技能（单体对敌技能必须给目标id）
 #   LearnSkill <槽位> <技能id>              — 把技能装到指定槽位（PAIR/FLUSH/SPADE/...）
+#   Companion <随从id>                     — 获得随从（受上限限制）
 #   Effect <效果名> <参数...> [目标id]      — 施加效果
 #   Status_on <状态名> <目标id> [层数]      — 施加状态
 #   Status_off <状态名> <目标id>            — 解除状态
@@ -58,6 +60,8 @@ static func execute(text: String, context: Node) -> String:
 			return _cmd_skill(parts, context)
 		"learnskill", "learn_skill":
 			return _cmd_learn_skill(parts, context)
+		"companion", "give_companion":
+			return _cmd_companion(parts, context)
 		"effect":
 			return _cmd_effect(parts, context)
 		"status_on":
@@ -69,7 +73,7 @@ static func execute(text: String, context: Node) -> String:
 		"victory":
 			return _cmd_victory(context)
 		_:
-			return "[Cmd] 未知指令: %s（支持: Kill/Skill/LearnSkill/Effect/Status_on/Status_off/Status_trigger/Victory）" % cmd
+			return "[Cmd] 未知指令: %s（支持: Kill/Skill/LearnSkill/Companion/Effect/Status_on/Status_off/Status_trigger/Victory）" % cmd
 
 
 # =========================================================
@@ -123,6 +127,15 @@ static func _cmd_learn_skill(parts: PackedStringArray, context: Node) -> String:
 	# 立即刷新本场战斗的技能表
 	resolver.call("configure", stats.skill_slots)
 	return "[Cmd] 已学习: %s → %s" % [skill_id, slot.to_upper()]
+
+
+## Companion <随从id>
+static func _cmd_companion(parts: PackedStringArray, context: Node) -> String:
+	if parts.size() < 2:
+		return "[Cmd] 用法: Companion <随从id>（如 village_guard）"
+	var stats = context.get("character_stats")
+	var result: Dictionary = COMPANION_SERVICE.grant(stats, parts[1])
+	return "[Cmd] %s" % str(result.get("message", ""))
 
 
 ## Skill <技能名> [目标id]

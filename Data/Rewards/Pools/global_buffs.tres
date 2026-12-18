@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RewardPoolData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/reward_pool_data.gd" id="1_ppjc7"]
+
+[resource]
+script = ExtResource("1_ppjc7")
+id = "global_buffs"
+kind = 2
+include_tags = PackedStringArray()
+exclude_tags = PackedStringArray()
+explicit_ids = PackedStringArray("flame_blessing", "iron_oath", "quick_study")

@@ -116,6 +116,10 @@ func load_from_save(save_data: Dictionary) -> void:
 		run_seed_text = str(run_seed)
 	rng = RandomNumberGenerator.new()
 	rng.seed = run_seed
+	# 恢复 RNG 状态（用字符串存避免 JSON 浮点精度丢失）
+	var saved_rng_state := str(save_data.get("rng_state", ""))
+	if not saved_rng_state.is_empty():
+		rng.state = saved_rng_state.to_int()
 	# 商店状态（没有则为空字典）
 	shop_state = save_data.get("shop_state", {})
 	# 天气/场地（旧存档没有 → 回到常态）
@@ -124,7 +128,7 @@ func load_from_save(save_data: Dictionary) -> void:
 	var tarot_data: Dictionary = save_data.get("tarot_state", {})
 	if not tarot_data.is_empty() and run_config != null:
 		tarot_state = TarotState.new()
-		tarot_state.load_from_save(tarot_data, run_config)
+		tarot_state.load_from_save(tarot_data, run_config, run_seed)
 	# v2: 恢复 run_phase
 	var saved_phase: int = int(save_data.get("run_phase", -1))
 	if saved_phase >= 0 and saved_phase <= 3:
@@ -147,6 +151,7 @@ func export_save() -> Dictionary:
 		"run_seed": run_seed,
 		"run_seed_text": run_seed_text,
 		"run_config_id": run_config.run_id if run_config else "",
+		"rng_state": str(rng.state) if rng != null else "",
 	}
 	if tarot_state != null:
 		data["tarot_state"] = tarot_state.export_save()

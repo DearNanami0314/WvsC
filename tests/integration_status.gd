@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # 状态系统集成测试 (Demo 0.7)
@@ -96,7 +96,7 @@ func _ready() ->	void:
 		Log.d("[integration_status] FAIL: %d case(s)" % failures)
 		get_tree().quit(1)
 	Log.d("[integration_status] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_poison_data() -> StatusData:

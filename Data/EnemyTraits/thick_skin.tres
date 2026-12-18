@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_5xih4"]
+
+[resource]
+script = ExtResource("1_5xih4")
+id = "thick_skin"
+trait_name = "厚皮"
+description = "受到伤害时减少 N 点伤害（默认 1）。"
+handler = "thick_skin"

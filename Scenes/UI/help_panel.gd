@@ -2,68 +2,22 @@ class_name HelpPanel
 extends CanvasLayer
 
 # =========================================================
-# 帮助面板 UI
-# 职责：全屏可滚动显示游戏说明 — 基本操作/技能/状态/卡牌
-# 按键：F3 或点击「帮助」按钮显隐 | ESC 关闭
+# 帮助面板 UI (Demo 1.9-P4)
+# 三页：基本概念 / 操作指南 / 百科
+# 术语用 [b][url=encyclopedia://...] 链接；点击跳到百科文章
 # =========================================================
-# 注意：用 preload 硬编码资源引用，不依赖 DirAccess 扫描目录。
-# 原因：DirAccess.open("res://...") 在导出的 exe 中可能无法列举
-# PCK 内的 .tres 文件，导致帮助内容为空。
 
-const SKILL_RESOURCES: Array = [
-	preload("res://Data/Skills/single_slash.tres"),
-	preload("res://Data/Skills/single_spade.tres"),
-	preload("res://Data/Skills/single_heart.tres"),
-	preload("res://Data/Skills/single_club.tres"),
-	preload("res://Data/Skills/single_diamond.tres"),
-	preload("res://Data/Skills/pair_double_strike.tres"),
-	preload("res://Data/Skills/three_great_bash.tres"),
-	preload("res://Data/Skills/straight_storm_blade.tres"),
-	preload("res://Data/Skills/flush_element_burst.tres"),
-	preload("res://Data/Skills/full_house_iron_assault.tres"),
-	preload("res://Data/Skills/four_kind_ruin_fist.tres"),
-	preload("res://Data/Skills/merlin_pair_heal.tres"),
-	preload("res://Data/Skills/merlin_straight_dmg.tres"),
-	preload("res://Data/Skills/merlin_flush_shield.tres"),
-]
-
-const STATUS_RESOURCES: Array = [
-	preload("res://Data/Statuses/thorns.tres"),
-	preload("res://Data/Statuses/poison.tres"),
-	preload("res://Data/Statuses/berserk.tres"),
-	preload("res://Data/Statuses/avalon_protection.tres"),
-	preload("res://Data/Statuses/pressure.tres"),
-	preload("res://Data/Statuses/suppress.tres"),
-	preload("res://Data/Statuses/fraying.tres"),
-	preload("res://Data/Statuses/strength.tres"),
-	preload("res://Data/Statuses/vigor.tres"),
-	preload("res://Data/Statuses/vulnerable.tres"),
-	preload("res://Data/Statuses/divine_shield.tres"),
-]
-
-const CARD_RESOURCES: Array = [
-	preload("res://Data/Cards/spades_j.tres"),
-	preload("res://Data/Cards/hearts_j.tres"),
-	preload("res://Data/Cards/clubs_j.tres"),
-	preload("res://Data/Cards/diamonds_j.tres"),
-	preload("res://Data/Cards/spades_q.tres"),
-	preload("res://Data/Cards/hearts_q.tres"),
-	preload("res://Data/Cards/clubs_q.tres"),
-	preload("res://Data/Cards/diamonds_q.tres"),
-	preload("res://Data/Cards/spades_k.tres"),
-	preload("res://Data/Cards/hearts_k.tres"),
-	preload("res://Data/Cards/clubs_k.tres"),
-	preload("res://Data/Cards/diamonds_k.tres"),
-	preload("res://Data/Cards/joker_big.tres"),
-	preload("res://Data/Cards/joker_small.tres"),
-]
+const ENCYCLOPEDIA := preload("res://Core/Details/encyclopedia_service.gd")
 
 @onready var root: Control = $Root
 @onready var bg: ColorRect = %BG
+@onready var tabs: TabBar = %Tabs
 @onready var content: RichTextLabel = %Content
 @onready var close_button: Button = %CloseButton
 
 var _is_visible: bool = false
+var _tab_index: int = 0
+var _current_uri: String = ""
 
 
 func _ready() -> void:
@@ -71,11 +25,18 @@ func _ready() -> void:
 	root.visible = false
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	close_button.pressed.connect(_on_close_pressed)
-	_build_content()
+	if tabs.tab_count == 0:
+		tabs.add_tab("基本概念")
+		tabs.add_tab("操作指南")
+		tabs.add_tab("百科")
+	tabs.tab_changed.connect(_on_tab_changed)
+	content.meta_clicked.connect(_on_meta_clicked)
+	content.meta_underlined = true
+	_build_current()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ESCAPE and _is_visible:
 		_set_visible(false)
@@ -90,159 +51,133 @@ func toggle() -> void:
 func _set_visible(v: bool) -> void:
 	_is_visible = v
 	root.visible = v
+	if v:
+		_build_current()
 
 
 func _on_close_pressed() -> void:
 	_set_visible(false)
 
 
-## 拼接所有帮助文案
-func _build_content() -> void:
-	var bbcode := ""
-	bbcode += _build_basic_controls()
-	bbcode += _build_skill_list()
-	bbcode += _build_status_list()
-	bbcode += _build_card_list()
-	content.text = bbcode
+func _on_tab_changed(tab: int) -> void:
+	_tab_index = tab
+	_current_uri = ""
+	_build_current()
+
+
+func _on_meta_clicked(meta: String) -> void:
+	if meta.begins_with("encyclopedia://"):
+		show_encyclopedia(meta)
+
+
+## 由详情面板固定态点击术语后调用；也可被其他系统直接打开百科
+func show_encyclopedia(uri: String) -> void:
+	_current_uri = uri
+	_tab_index = 2
+	_set_visible(true)
+	tabs.current_tab = 2
+	content.text = ENCYCLOPEDIA.article_bbcode(uri)
+
+
+func _build_current() -> void:
+	match _tab_index:
+		1:
+			content.text = _build_operation_guide()
+		2:
+			if _current_uri.is_empty():
+				content.text = ENCYCLOPEDIA.index_bbcode()
+			else:
+				content.text = ENCYCLOPEDIA.article_bbcode(_current_uri)
+		_:
+			content.text = _build_basic_concepts()
 
 
 # =========================================================
-# 文案构建
+# 基本概念
 # =========================================================
 
-## 基本操作
-func _build_basic_controls() -> String:
-	var s := "[b]【基本操作】[/b]\n"
-	s += "\n"
-	s += "[color=cyan]战斗阶段：[/color]\n"
-	s += "• 玩家回合：摸牌 → 出牌 → 弃牌 → 结束\n"
-	s += "• 敌方回合：所有敌人依次行动\n"
-	s += "\n"
-	s += "[color=cyan]出牌规则：[/color]\n"
-	s += "• 单张：任意一张牌（每回合不限次数）\n"
-	s += "• 非单张牌型：对子/顺子/同花/三条/葫芦/四条（每回合各 1 次）\n"
-	s += "• K 牌：单独打出时可右键切换「特殊技能 / 通用花色单张」\n"
-	s += "\n"
-	s += "[color=cyan]快捷键：[/color]\n"
-	s += "• F1：打开/关闭存档面板\n"
-	s += "• F2：打开/关闭日志面板（日志内 Tab 切换简略/详细）\n"
-	s += "• F3：打开/关闭本帮助面板\n"
-	s += "• S：理牌（按点数+花色排序手牌）\n"
-	s += "• ESC：关闭当前打开的覆盖层\n"
-	s += "• 右键 SkillToken：K 牌单独打出时切换特殊/通用技能\n"
-	s += "\n"
-	s += "[color=cyan]战斗指令（日志面板输入框）：[/color]\n"
-	s += "• Kill <目标id>                    — 击杀目标（Player/Enemy_0/0）\n"
-	s += "• Skill <技能名> [目标id]          — 发动技能\n"
-	s += "• Effect <效果名> <参数...> [目标] — 施加效果（damage/draw/discard/scry）\n"
-	s += "• Status_on <状态名> <目标id> [层数] — 施加状态\n"
-	s += "• Status_off <状态名> <目标id>     — 解除状态\n"
-	s += "• Status_trigger <状态名> <目标id> — 触发状态的 PERIODIC\n"
-	s += "\n\n"
-	return s
+func _build_basic_concepts() -> String:
+	var L := ENCYCLOPEDIA
+	var s := "[b][font_size=26]基本概念[/font_size][/b]\n\n"
 
-
-## 技能说明 — 从 preload 列表加载
-func _build_skill_list() -> String:
-	var s := "[b]【技能说明】[/b]\n\n"
-	for res in SKILL_RESOURCES:
-		if res and res is Skill:
-			var sk := res as Skill
-			var id: String = sk.id if sk.id else "?"
-			var display: String = sk.skill_name if sk.skill_name else "?"
-			var desc: String = sk.description if sk.description else ""
-			var pattern: String = _pattern_text(sk.pattern_type)
-			var target: String = sk.get_target_type_key() if sk.has_method("get_target_type_key") else "?"
-			s += "[color=yellow]%s[/color]（%s / 目标:%s）\n" % [display, pattern, target]
-			s += "  ID: %s\n" % id
-			if not desc.is_empty():
-				s += "  %s\n" % desc
-			s += "\n"
+	s += "[b]牌与牌型[/b]\n"
+	s += "· %s：由打出的牌组成的组合，决定触发哪个技能槽位。\n" % L.link("concept", "pattern", "牌型")
+	s += "· %s：一张牌单独打出，不限制次数。\n" % L.link("concept", "single", "单张")
+	s += "· %s：对子及以上，每回合默认只能打出一次。\n" % L.link("concept", "pattern_limit", "非单张牌型")
+	s += "· %s：技能与牌型/花色的绑定位置，获得新技能会替换该槽位。\n" % L.link("concept", "skill_slot", "技能槽位")
 	s += "\n"
-	return s
 
-
-## 状态说明 — 从 preload 列表加载
-func _build_status_list() -> String:
-	var s := "[b]【状态说明】[/b]\n\n"
-	for res in STATUS_RESOURCES:
-		if res and res is StatusData:
-			var sd := res as StatusData
-			var id: String = sd.id if sd.id else "?"
-			var display: String = sd.status_name if sd.status_name else "?"
-			var desc: String = sd.description if sd.description else ""
-			var stacks: String = "max=%d" % sd.max_stacks
-			var disposition: String = _disposition_text(sd.disposition)
-			var decay: String = "随释放者回合-1" if sd.decays_caster_turn else ("PERIODIC+tick_decay=%d" % sd.tick_decay)
-			s += "[color=magenta]%s[/color]（%s / %s / %s）\n" % [display, disposition, stacks, decay]
-			s += "  ID: %s\n" % id
-			if not desc.is_empty():
-				s += "  %s\n" % desc
-			s += "\n"
+	s += "[b]战斗资源[/b]\n"
+	s += "· %s：本作的受伤/治疗主要作用于牌堆，而不是传统 HP。\n" % L.link("concept", "deck_life", "牌堆即生命")
+	s += "· %s：优先吸收伤害的战斗资源。\n" % L.link("concept", "armor", "护甲")
+	s += "· %s：每层使造成的伤害 +1。\n" % L.link("status", "strength", "力量")
+	s += "· %s：受到伤害提高 50%%。\n" % L.link("status", "vulnerable", "易伤")
 	s += "\n"
-	return s
 
-
-## 卡牌说明 — 从 preload 列表加载
-func _build_card_list() -> String:
-	var s := "[b]【卡牌说明】[/b]\n\n"
-	for res in CARD_RESOURCES:
-		if res and res is CardData:
-			var cd := res as CardData
-			var id: String = cd.id if cd.id else "?"
-			var display: String = cd.display_name if cd.display_name else "?"
-			var desc: String = cd.description if cd.description else ""
-			var suit: String = _suit_text(cd.suit)
-			var rank: String = str(cd.rank)
-			var ctype: String = _card_type_text(cd.card_type)
-			s += "[color=green]%s[/color]（%s / 花色:%s / 点数:%s）\n" % [display, ctype, suit, rank]
-			s += "  ID: %s\n" % id
-			if not desc.is_empty():
-				s += "  %s\n" % desc
-			s += "\n"
+	s += "[b]怪物与时间[/b]\n"
+	s += "· %s：怪物每回合从自己的怪物牌堆抽牌的数量。\n" % L.link("concept", "might", "威势")
+	s += "· %s：带混沌因子的怪物共享的 12 格进度轴。\n" % L.link("concept", "time_axis", "时间轴")
+	s += "· %s：时间轴上的怪物会按自己的起点推进。\n" % L.link("trait", "chaos_factor", "混沌因子")
 	s += "\n"
+
+	s += "[b]伤害交互[/b]\n"
+	s += "· %s：按伤害类型生效的三种通用交互。\n" % L.link("concept", "damage_interaction", "弱点/抗力/免疫")
+	s += "· %s：受到指定类型伤害时额外增加伤害。\n" % L.link("status", "weakness", "弱点")
+	s += "· %s：受到指定类型伤害时减少伤害。\n" % L.link("status", "resistance", "抗力")
+	s += "· %s：完全免疫指定类型伤害。\n" % L.link("status", "immunity", "免疫")
+	s += "\n"
+
+	s += "[b]卡牌与单位[/b]\n"
+	s += "· %s：挂在单张牌上的状态，例如封印、刺痛、脆弱。\n" % L.link("concept", "card_status", "卡牌状态")
+	s += "· %s：受伤/回收减半，抽到时额外弃牌。\n" % L.link("concept", "corruption", "污染")
+	s += "· %s：玩家侧静态单位，回合末执行固定效果。\n" % L.link("concept", "companion", "随从")
+	s += "· %s：驱动探索流程的牌。\n" % L.link("concept", "tarot", "塔罗")
+	s += "\n"
+	s += "[color=#7f94a8]点击带下划线的术语可打开百科条目。[/color]\n"
 	return s
 
 
 # =========================================================
-# 文本辅助
+# 操作指南
 # =========================================================
 
-func _pattern_text(p: int) -> String:
-	match p:
-		1: return "单张"
-		2: return "对子"
-		3: return "三条"
-		4: return "顺子"
-		5: return "同花"
-		6: return "葫芦"
-		7: return "四条"
-		_: return "未知(%d)" % p
+func _build_operation_guide() -> String:
+	var L := ENCYCLOPEDIA
+	var s := "[b][font_size=26]操作指南[/font_size][/b]\n\n"
 
+	s += "[b]战斗阶段[/b]\n"
+	s += "· 玩家回合：摸牌 → 出牌 → 弃牌 → 结束\n"
+	s += "· 敌方回合：所有敌人依次行动\n"
+	s += "\n"
 
-func _disposition_text(d: int) -> String:
-	match d:
-		StatusData.Disposition.POSITIVE: return "正面"
-		StatusData.Disposition.NEGATIVE: return "负面"
-		StatusData.Disposition.NEUTRAL: return "中性"
-		_: return "未知(%d)" % d
+	s += "[b]出牌规则[/b]\n"
+	s += "· %s：任意一张牌，每回合不限次数。\n" % L.link("concept", "single", "单张")
+	s += "· %s：对子/顺子/同花/三条/葫芦/四条，每回合各 1 次。\n" % L.link("concept", "pattern_limit", "非单张牌型")
+	s += "· K 牌：单独打出时可右键切换「特殊技能 / 通用花色单张」。\n"
+	s += "· 技能会替换%s中对应的技能。\n" % L.link("concept", "skill_slot", "技能槽位")
+	s += "\n"
 
+	s += "[b]快捷键[/b]\n"
+	s += "· Enter / F2：打开/关闭日志面板（日志内 Tab 切换简略/详细）\n"
+	s += "· F3：打开/关闭本帮助面板\n"
+	s += "· S：理牌（按点数+花色排序手牌）\n"
+	s += "· ESC：关闭当前打开的覆盖层\n"
+	s += "· 右键 SkillToken：K 牌单独打出时切换特殊/通用技能\n"
+	s += "\n"
 
-func _suit_text(s: int) -> String:
-	match s:
-		0: return "♠"
-		1: return "♥"
-		2: return "♣"
-		3: return "♦"
-		_: return "?"
+	s += "[b]详情面板[/b]\n"
+	s += "· 悬停卡牌/状态/技能/怪物/词条等图标：0.5 秒简版，2 秒完整版。\n"
+	s += "· Tab：固定详情；Esc：取消固定并关闭。\n"
+	s += "· 固定后，点击详情里的高亮术语可跳转到百科。\n"
+	s += "\n"
 
-
-func _card_type_text(c: int) -> String:
-	match c:
-		0: return "普通牌"
-		1: return "持有型(J)"
-		2: return "被动型(Q)"
-		3: return "主动型(K)"
-		4: return "大王"
-		5: return "小王"
-		_: return "未知(%d)" % c
+	s += "[b]日志指令[/b]\n"
+	s += "· Kill <目标id>                    — 击杀目标（Player/Enemy_0/0）\n"
+	s += "· Skill <技能名> [目标id]          — 发动技能\n"
+	s += "· Effect <效果名> <参数...> [目标] — 施加效果\n"
+	s += "· Status_on <状态名> <目标id> [层数] — 施加状态\n"
+	s += "· Status_off <状态名> <目标id>     — 解除状态\n"
+	s += "· Status_trigger <状态名> <目标id> — 触发 PERIODIC\n"
+	s += "\n"
+	s += "[color=#7f94a8]点击带下划线的术语可打开百科条目。[/color]\n"
+	return s

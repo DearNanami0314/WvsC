@@ -1,11 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://tx160e547der"]
 
-[ext_resource type="Script" path="res://Scenes/UI/skill_token_ui.gd" id="1_skill_token"]
-[ext_resource type="Script" path="res://Scenes/UI/skill_token_state_machine.gd" id="2_state_machine"]
-[ext_resource type="Script" path="res://Scenes/UI/skill_token_idle_state.gd" id="3_idle_state"]
-[ext_resource type="Script" path="res://Scenes/UI/skill_token_targeting_state.gd" id="4_targeting_state"]
+[ext_resource type="Script" uid="uid://l40osjh7svc5" path="res://Scenes/UI/skill_token_ui.gd" id="1_skill_token"]
+[ext_resource type="Script" uid="uid://cb25moaegfsp4" path="res://Scenes/UI/skill_token_state_machine.gd" id="2_state_machine"]
+[ext_resource type="Script" uid="uid://cv6lypb2lhvbv" path="res://Scenes/UI/skill_token_idle_state.gd" id="3_idle_state"]
+[ext_resource type="Script" uid="uid://cw30x3l1s8aws" path="res://Scenes/UI/skill_token_targeting_state.gd" id="4_targeting_state"]
 
-[node name="SkillTokenUI" type="Control"]
+[node name="SkillTokenUI" type="Control" unique_id=434226699]
 custom_minimum_size = Vector2(44, 28)
 layout_mode = 3
 anchors_preset = 0
@@ -19,16 +19,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "点击施放\n无"
+text = "点击施放
+无"
 
 [node name="StateMachine" type="Node" parent="." unique_id=361428216]
 unique_name_in_owner = true
 script = ExtResource("2_state_machine")
 
-[node name="IdleState" type="Node" parent="StateMachine"]
+[node name="IdleState" type="Node" parent="StateMachine" unique_id=791163494]
 script = ExtResource("3_idle_state")
 
-[node name="TargetingState" type="Node" parent="StateMachine"]
+[node name="TargetingState" type="Node" parent="StateMachine" unique_id=829870123]
 script = ExtResource("4_targeting_state")
-
-[editable path="StateMachine"]

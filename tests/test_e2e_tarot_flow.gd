@@ -107,8 +107,6 @@ func _walk_current_chain() -> void:
 			Log.d("[test_e2e_tarot_flow] WARN: 节点未找到 %s" % cur_id)
 			return
 		_passed_nodes.append(cur_id)
-		for flag in node.completion_flags:
-			RunManager.character_stats.add_flag(flag)
 		if node is BattleNode:
 			cur_id = (node as BattleNode).victory_next_node
 		else:
@@ -124,7 +122,7 @@ func _finish() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_e2e_tarot_flow] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # =========================================================

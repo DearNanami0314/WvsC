@@ -1,15 +1,20 @@
-﻿id,status_name,description,max_stacks,stack_behavior,disposition,dispellable,flat_damage_reduction,tick_decay,decays_caster_turn,damage_interaction,damage_type_id,stack_aggregation
-avalon_protection,阿瓦隆庇护,每层使受到的伤害 -1。,99,Stack,Positive,FALSE,1,0,FALSE,None,,Sum
-berserk,狂暴,每回合开始时，每层造成 3 点伤害（自动触发，不衰减）。,5,Stack,Negative,TRUE,0,0,FALSE,None,,Sum
-divine_shield,闪避,免疫下一次伤害（优先于护甲结算）。释放者回合开始时 -1 层。,1,Refresh,Positive,TRUE,0,0,TRUE,None,,Sum
-fraying,虚损,摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
-poison,中毒,每回合开始时，每层造成 1 点伤害，然后层数-1。,999,Stack,Negative,TRUE,0,1,FALSE,None,,Sum
-pressure,压力,弃牌阶段手牌上限减少 X（每层 1）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
-strength,力量,每层使造成的伤害 +1。释放者回合开始时 -1 层。,99,Stack,Positive,TRUE,0,0,TRUE,None,,Sum
-suppress,抑制,无法打出非单张牌型。释放者回合开始时 -1 层。,1,Refresh,Negative,TRUE,0,0,TRUE,None,,Sum
-thorns,荆棘,受到伤害时，每层对伤害来源反弹 1 点伤害。释放者回合开始时 -1 层。,5,Refresh,Positive,TRUE,0,0,TRUE,None,,Sum
-vigor,活力,每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。,3,Stack,Positive,TRUE,0,0,TRUE,None,,Sum
-vulnerable,易伤,受到伤害提高 50%。释放者回合开始时 -1 层。,99,Stack,Negative,TRUE,0,0,TRUE,None,,Sum
-weakness,弱点,受到指定类型伤害时额外 +X 点（X=层数），在易伤倍率之前结算；多个同类弱点取最高值。,999,Refresh,Negative,TRUE,0,0,FALSE,Weakness,,Max
-resistance,抗力,受到指定类型伤害时减少 X 点（X=层数），最低 0；多个同类抗力取最高值。,999,Refresh,Positive,FALSE,0,0,FALSE,Resistance,,Max
-immunity,免疫,免疫指定类型伤害；重复施加只刷新持续时间，不叠加。,1,Refresh,Positive,FALSE,0,0,FALSE,Immunity,,Unique
+﻿id,status_name,description,max_stacks,stack_behavior,disposition,dispellable,flat_damage_reduction,tick_decay,decays_caster_turn,damage_interaction,damage_type_id,stack_aggregation,extra_discard_on_skill,extra_discard_on_attacked,extra_block_loss_on_pattern_skill,is_maintained,linked_status_id,is_strong_control
+avalon_protection,阿瓦隆庇护,每层使受到的伤害 -1。,99,Stack,Positive,FALSE,1,0,FALSE,None,,Sum,,,0,FALSE,,FALSE
+berserk,狂暴,每回合开始时，每层造成 3 点伤害（自动触发，不衰减）。,5,Stack,Negative,TRUE,0,0,FALSE,None,,Sum,,,0,FALSE,,FALSE
+divine_shield,闪避,免疫下一次伤害（优先于护甲结算）。释放者回合开始时 -1 层。,99,Stack,Positive,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+fraying,虚损,摸牌阶段少摸 X 张牌（至少摸 0 张）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+poison,中毒,每回合开始时，每层造成 1 点伤害，然后层数-1。,999,Stack,Negative,TRUE,0,1,FALSE,None,,Sum,,,0,FALSE,,FALSE
+pressure,压力,弃牌阶段手牌上限减少 X（每层 1）。释放者回合开始时 -1 层。,5,Stack,Negative,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+strength,力量,每层使造成的伤害 +1。释放者回合开始时 -1 层。,99,Stack,Positive,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+suppress,抑制,无法打出非单张牌型。释放者回合开始时 -1 层。,1,Refresh,Negative,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,TRUE
+thorns,荆棘,受到伤害时，每层对伤害来源反弹 1 点伤害。释放者回合开始时 -1 层。,5,Refresh,Positive,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+vigor,活力,每层使每回合额外摸 1 张牌。释放者回合开始时 -1 层。,3,Stack,Positive,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+vulnerable,易伤,受到伤害提高 50%。释放者回合开始时 -1 层。,99,Stack,Negative,TRUE,0,0,TRUE,None,,Sum,,,0,FALSE,,FALSE
+weakness,弱点,受到指定类型伤害时额外 +X 点（X=层数），在易伤倍率之前结算；多个同类弱点取最高值。,999,Refresh,Negative,TRUE,0,0,FALSE,Weakness,,Max,,,0,FALSE,,FALSE
+resistance,抗力,受到指定类型伤害时减少 X 点（X=层数），最低 0；多个同类抗力取最高值。,999,Refresh,Positive,FALSE,0,0,FALSE,Resistance,,Max,,,0,FALSE,,FALSE
+immunity,免疫,免疫指定类型伤害；重复施加只刷新持续时间，不叠加。,1,Refresh,Positive,FALSE,0,0,FALSE,Immunity,,Unique,,,0,FALSE,,FALSE
+undying_spirit,亡魂,生命归零后仍可行动；消散时死亡。,1,Refresh,Neutral,FALSE,0,0,FALSE,None,,Sum,,,0,FALSE,,FALSE
+bound,束缚,被束缚时打出技能或受到攻击时额外弃一张手牌。层数增加持续时间，不增加效果。,99,Stack,Negative,TRUE,0,0,TRUE,None,,Sum,TRUE,TRUE,0,FALSE,,TRUE
+wounded,受伤,打出非单张牌型技能时，若有护盾，每层额外减少 1 点护盾。,99,Stack,Negative,TRUE,0,0,FALSE,None,,Sum,,,1,FALSE,,FALSE
+separation,抽离,维持：每回合受到 3 点伤害，并给自身施加 1 层虚损（层数可叠加，不衰减）。与「吸取」关联。,99,Stack,Negative,FALSE,0,0,FALSE,None,,Sum,FALSE,FALSE,0,TRUE,absorption,FALSE
+absorption,吸取,维持：每回合回复 3 点生命，并给自身施加 1 层活力（层数可叠加，不衰减）。与「抽离」关联。,99,Stack,Positive,FALSE,0,0,FALSE,None,,Sum,FALSE,FALSE,0,TRUE,separation,FALSE

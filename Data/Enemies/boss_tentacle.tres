@@ -16,6 +16,12 @@ enemy_name = "千面之魔触须"
 max_hp = 50
 might = 6
 skills = [ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_s5"), ExtResource("7_s6"), ExtResource("8_trig")]
+traits = [{
+"id": "chaos_factor",
+"skill_id": "boss_mind_blast",
+"start": 12
+}]
 description = "千面之魔的延伸触须，拥有腐蚀和第二阶段形态。"
 time_bar_start = 12
 time_bar_skill_id = "boss_mind_blast"
+type = "eldritch"

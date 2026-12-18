@@ -12,7 +12,7 @@ config_version=5
 
 config/name="WvsC"
 run/main_scene="res://Scenes/UI/main_menu.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -23,6 +23,7 @@ ChoiceService="*res://Core/Choice/choice_service.gd"
 RunManager="*res://Global/run_manager.gd"
 SaveManager="*res://Global/save_manager.gd"
 Log="*res://Global/log_manager.gd"
+DetailService="*res://Core/Details/detail_service.gd"
 DisplayMode="*res://Global/display_mode.gd"
 
 [debug]

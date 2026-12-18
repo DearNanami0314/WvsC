@@ -23,6 +23,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 50
+allowed_suits = PackedStringArray()
 id = "boss_madness"
 skill_name = "疯狂蔓延"
 description = "同花：造成 6 点伤害，自身力量 +1。"

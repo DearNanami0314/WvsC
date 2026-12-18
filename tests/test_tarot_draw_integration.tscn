@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://b1tarotint0001"]
+[gd_scene format=3 uid="uid://ct5ptypvdyvnk"]
 
-[ext_resource type="Script" path="res://tests/test_tarot_draw_integration.gd" id="1_int"]
+[ext_resource type="Script" uid="uid://dhbfi0vvdwgp4" path="res://tests/test_tarot_draw_integration.gd" id="1_int"]
 
-[node name="TestTarotDrawIntegration" type="Node"]
+[node name="TestTarotDrawIntegration" type="Node" unique_id=339641650]
 script = ExtResource("1_int")

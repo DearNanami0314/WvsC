@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_2vujj"]
+
+[resource]
+script = ExtResource("1_2vujj")
+id = "pattern_limit"
+title = "非单张牌型"
+summary = "对子及以上的牌型。"
+body = "每回合默认只能打出一次；用于高价值技能。"
+keywords = PackedStringArray("对子", "顺子", "同花", "葫芦", "四条")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_utdxs"]
+
+[resource]
+script = ExtResource("1_utdxs")
+id = "resistance"
+trait_name = "抗力"
+description = "被动：受到指定类型伤害时减少伤害。"
+handler = "damage_interaction"

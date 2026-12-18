@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RewardProfileData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/reward_entry_data.gd" id="1_kxtyn"]
+[ext_resource type="Script" path="res://CustomResources/reward_profile_data.gd" id="2_yc48a"]
+
+[sub_resource type="Resource" id="Resource_kxtyn"]
+script = ExtResource("1_kxtyn")
+choice_count = 3
+
+[resource]
+script = ExtResource("2_yc48a")
+id = "devil_battle"
+display_name = "恶魔的馈赠"
+description = "被污染的恶魔掉落卡牌。"
+entries = Array[ExtResource("1_kxtyn")]([SubResource("Resource_kxtyn")])

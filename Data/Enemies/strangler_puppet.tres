@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_p0oty"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/wrap_thread.tres" id="2_s5020"]
+
+[resource]
+script = ExtResource("1_p0oty")
+id = "strangler_puppet"
+enemy_name = "缢偶"
+might = 2
+skills = [ExtResource("2_s5020")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}]
+art_path = "res://Art/Enemies/strangler_puppet.webp"
+description = "由残线缠成的人形傀儡，替缢母巡视网沿。"
+type = "eldritch"

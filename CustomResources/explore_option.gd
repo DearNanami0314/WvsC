@@ -7,8 +7,8 @@ extends Resource
 #   - label: 选项标签（如"研究符文"）
 #   - condition: 前置条件（null = 始终可选）
 #   - effect: 选择后执行的 StatEffect（直接修改 CharacterStats）
+#   - on_select_effects: 选择后执行的 ConfiguredEffect 列表（设置 flag、塔罗操纵等）
 #   - next_node_id: 选择后跳转的节点ID（空 = 用节点的默认 next_node_id）
-#   - sets_flags: 选择后设置的角色标记（简化写法，等同 StatEffect.set_flags）
 # =========================================================
 
 # -------------------------
@@ -32,13 +32,13 @@ extends Resource
 # -------------------------
 ## 选择后执行的 StatEffect（直接修改 CharacterStats）
 @export var effect: StatEffect = null
-## 选择后设置的角色标记（简化写法，等同于 StatEffect.set_flags）
-@export var sets_flags: PackedStringArray = PackedStringArray()
-## 选择后执行的塔罗牌堆操控效果（如 insert_card 插入隐藏牌）
-@export var on_select_manipulations: Array[ConfiguredEffect] = []
+## 选择后执行的通用效果（设置 flag、塔罗牌堆操控等）
+@export var on_select_effects: Array[ConfiguredEffect] = []
 
 # -------------------------
 # 流程跳转
 # -------------------------
 ## 选择后跳转的节点ID（空 = 使用节点的默认 next_node_id）
 @export var next_node_id: String = ""
+## 固定四分支模型的 branch 索引（1~4；0 = 使用 next_node_id）
+@export_range(0, 4) var branch_index: int = 0

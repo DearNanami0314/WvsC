@@ -28,6 +28,8 @@ const PUBLIC_METHODS: Array[String] = [
 	"skill_used", "skill_named",
 	"damage_taken_from_previous_turn",
 	"weather_is", "field_is",
+	"enemy_count_by_id",
+	"symbiont_hp",
 ]
 
 const SUITS: Array[String] = ["spade", "heart", "club", "diamond"]
@@ -193,6 +195,14 @@ func field_is(id: String) -> bool:
 	if env == null:
 		return id == "void"
 	return str(env.active_id(EnvironmentData.Kind.FIELD)) == id
+
+
+func enemy_count_by_id(enemy_id: String) -> int:
+	return BattleQuery.count_enemies_by_id(_context, enemy_id)
+
+
+func symbiont_hp() -> int:
+	return BattleQuery.symbiont_hp(_context)
 
 
 # =========================================================

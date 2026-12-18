@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 40
+allowed_suits = PackedStringArray()
 id = "priest_time_storm"
 skill_name = "时间风暴"
 description = "顺子：时间乱流，造成 7 点伤害。"

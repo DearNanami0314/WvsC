@@ -43,6 +43,8 @@ const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
 # -------------------------
 ## 设置的角色标记
 @export var set_flags: PackedStringArray = PackedStringArray()
+## 设置的角色标记数值（name → int）
+@export var set_flag_values: Dictionary = {}
 
 # -------------------------
 # 修正器
@@ -113,6 +115,8 @@ func apply(stats: CharacterStats) -> void:
 	# 标记
 	for flag in set_flags:
 		stats.add_flag(flag)
+	for key in set_flag_values.keys():
+		stats.set_flag(str(key), int(set_flag_values[key]))
 
 	# 修正器
 	for key in add_modifiers:
@@ -150,6 +154,7 @@ func is_empty() -> bool:
 		and discard_from_draw == 0 \
 		and destroy_random_cards == 0 \
 		and set_flags.is_empty() \
+		and set_flag_values.is_empty() \
 		and add_modifiers.is_empty() \
 		and add_pre_battle_statuses.is_empty() \
 		and not is_rest \

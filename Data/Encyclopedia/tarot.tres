@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_gpbw4"]
+
+[resource]
+script = ExtResource("1_gpbw4")
+id = "tarot"
+title = "塔罗"
+summary = "驱动探索流程的牌。"
+body = "翻牌决定进入的节点或执行牌堆操控；战斗奖励档案由塔罗指定。"
+keywords = PackedStringArray("塔罗", "探索")

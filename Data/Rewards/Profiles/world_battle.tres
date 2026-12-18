@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardProfileData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/reward_entry_data.gd" id="1_smal3"]
+[ext_resource type="Script" path="res://CustomResources/reward_profile_data.gd" id="2_oeyl3"]
+
+[sub_resource type="Resource" id="Resource_smal3"]
+script = ExtResource("1_smal3")
+kind = 2
+choice_count = 3
+
+[resource]
+script = ExtResource("2_oeyl3")
+id = "world_battle"
+display_name = "世界的回响"
+description = "最终 Boss 掉落技能。"
+entries = Array[ExtResource("1_smal3")]([SubResource("Resource_smal3")])

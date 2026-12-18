@@ -71,6 +71,8 @@ func absorb_damage_async(source: String, amount: int) -> void:
 		return
 	var choice: String = str(l1_ids[0])
 
+	# 伤害结算可能正发生在 EffectStack.resolve_all 内部（如敌方多段技能）：
+	# 把本次选择的弃牌/销毁效果压入优先栈并立即结算（插队），不受普通栈重入守卫影响。
 	var ctx := {
 		"hand_manager": _hand_manager,
 		"deck_manager": _deck_manager,
@@ -83,23 +85,23 @@ func absorb_damage_async(source: String, amount: int) -> void:
 			# 就绪堆顶 N 张，无需二级选
 			var e = DrawDiscardScript.new()
 			e.setup({"amount": amount})
-			_effect_stack.push(e, ctx)
+			_effect_stack.push_priority(e, ctx)
 		"discard_hand":
 			# 手牌区点选高亮（复用弃牌阶段交互）
 			var picked: Array = await _pick_cards(_hand_manager.get_cards(), amount, "选择要弃置的手牌", "hand_select")
 			ctx["cards"] = picked
 			var e = DiscardCardsScript.new()
-			_effect_stack.push(e, ctx)
+			_effect_stack.push_priority(e, ctx)
 		"destroy_discard":
 			# 弃牌堆的牌不在手牌区，用弹窗列表选
 			var picked: Array = await _pick_cards(_deck_manager.discard_pile, amount, "选择要销毁的弃牌（永久）", "overlay")
 			ctx["cards"] = picked
 			var e = DestroySelectedScript.new()
-			_effect_stack.push(e, ctx)
+			_effect_stack.push_priority(e, ctx)
 		_:
 			return
 
-	await _effect_stack.resolve_all()
+	await _effect_stack.resolve_priority()
 	_append_log("受伤结算完成: choice=%s, amount=%d" % [choice, amount])
 
 

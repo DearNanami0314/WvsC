@@ -16,5 +16,3 @@ can_flee = false
 special_rules = PackedStringArray()
 gold_reward_min = 15
 gold_reward_max = 15
-required_flags = PackedStringArray()
-victory_flags = PackedStringArray()

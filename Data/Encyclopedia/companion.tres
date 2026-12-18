@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_gb1ev"]
+
+[resource]
+script = ExtResource("1_gb1ev")
+id = "companion"
+title = "随从"
+summary = "玩家侧的一个静态战斗单位。"
+body = "没有生命/牌/技能；玩家回合结束、敌方行动前执行固定效果。"
+keywords = PackedStringArray("随从", "回合末")

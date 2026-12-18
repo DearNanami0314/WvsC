@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bidc07000001"]
 
-[ext_resource type="Script" path="res://tests/integration_damage_choice.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://c6ff51dgfq5gx" path="res://tests/integration_damage_choice.gd" id="1_test"]
 
-[node name="IntegrationDamageChoice" type="Node"]
+[node name="IntegrationDamageChoice" type="Node" unique_id=1752476032]
 script = ExtResource("1_test")

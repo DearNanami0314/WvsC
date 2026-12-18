@@ -1,4 +1,6 @@
-﻿status_id,order,trigger_type,event_name,signal_name,trigger_id,min_stacks
-berserk,1,Periodic,turn_start,,,0
-poison,1,Periodic,turn_start,,,0
-thorns,1,Reactive,,damage_dealt,,0
+﻿status_id,order,trigger_type,event_name,signal_name,trigger_id,min_stacks,scale_with_stacks
+berserk,1,Periodic,turn_start,,,0,TRUE
+poison,1,Periodic,turn_start,,,0,TRUE
+thorns,1,Reactive,,damage_dealt,,0,TRUE
+separation,1,Periodic,turn_start,,,0,FALSE
+absorption,1,Periodic,turn_start,,,0,FALSE

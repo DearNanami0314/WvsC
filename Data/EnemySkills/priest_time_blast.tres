@@ -21,6 +21,7 @@ params = {
 
 [resource]
 script = ExtResource("1_s")
+allowed_suits = PackedStringArray()
 id = "priest_time_blast"
 skill_name = "心灵震荡"
 description = "时间条触发：造成 5 点伤害并使玩家易伤 +1。"

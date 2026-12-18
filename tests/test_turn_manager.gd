@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 const TurnManagerScript := preload("res://Core/Turn/turn_manager.gd")
 const PhaseScript := preload("res://Core/Turn/phase.gd")
@@ -54,7 +54,7 @@ func _ready() -> void:
 	assert(_turn_started_sides == [PhaseScript.Side.PLAYER, PhaseScript.Side.ENEMY])
 	
 	Log.d("[test_turn_manager] PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _on_turn_started(side: int) -> void:

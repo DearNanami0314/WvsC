@@ -24,6 +24,7 @@ enum State {
 	IN_CHOICE,
 	IN_BATTLE,
 	IN_SHOP,
+	IN_CHECK,
 	COMPLETE,
 	AWAITING_TAROT_REVEAL,   # v2 新增: 等玩家翻牌
 }
@@ -35,8 +36,11 @@ enum State {
 @onready var choice_panel: ChoicePanel = $ChoicePanel
 @onready var shop_panel: ShopPanel = $ShopPanel
 @onready var settlement_panel: SettlementPanel = $SettlementPanel
+@onready var card_check_panel = $CardCheckPanel
 @onready var background_rect: TextureRect = $BackgroundLayer/Background
 @onready var tarot_draw_layer: TarotDrawController = $TarotDrawLayer
+
+const CARD_CHECK_EVALUATOR := preload("res://Core/Check/card_check_evaluator.gd")
 
 # -------------------------
 # 运行时变量
@@ -56,6 +60,9 @@ func _ready() -> void:
 	Events.event_choice_selected.connect(_on_choice_selected)
 	Events.shop_closed.connect(_on_shop_closed)
 	Events.run_completed.connect(_on_run_completed)
+	Events.run_failed.connect(_on_run_failed)
+	settlement_panel.settlement_continue_requested.connect(_on_settlement_continue)
+	card_check_panel.check_finished.connect(_on_card_check_finished)
 	# v3 (Demo 1.4): 抽牌视图 —— 节点牌选中后进入节点
 	Events.tarot_node_selected.connect(_on_tarot_node_selected)
 
@@ -75,7 +82,7 @@ func _ready() -> void:
 		# 恢复当前节点（从 RunManager 的 pending battle node）
 		current_node = RunManager.get_pending_battle_node()
 		Log.d("[ExplorationManager] pending battle node=%s" % str(current_node))
-		_on_battle_returned(RunManager.get_last_battle_result())
+		await _on_battle_returned(RunManager.get_last_battle_result())
 		RunManager.clear_pending_battle()
 		Log.d("[ExplorationManager] pending battle 已清除")
 	else:
@@ -111,7 +118,12 @@ func _enter_current_phase() -> void:
 		RunState.RunPhase.COMPLETE:
 			Events.run_completed.emit()
 		RunState.RunPhase.STAGE_TRANSITION:
-			_enter_current_phase()   # 瞬间态, 不应停留
+			# 读档可能落在瞬间态：有塔罗状态则回到抽牌，否则结束周目
+			if RunManager.run_state.tarot_state != null:
+				RunManager.run_state.run_phase = RunState.RunPhase.AWAITING_TAROT_REVEAL
+			else:
+				RunManager.run_state.run_phase = RunState.RunPhase.COMPLETE
+			_enter_current_phase()
 
 
 ## v3 (Demo 1.4): 抽牌视图选中节点牌 → 隐藏视图并进入对应节点
@@ -152,17 +164,9 @@ func _enter_current_node() -> void:
 		Log.d("[ExplorationManager] 未找到节点 → run_completed.emit")
 		Events.run_completed.emit()
 		return
-		Events.run_completed.emit()
-		return
 
 	Log.d("[ExplorationManager] 进入节点: %s (%s) [type=%s]" % [current_node.id, current_node.display_name, current_node.get_class()])
 	Events.node_entered.emit(current_node.id)
-
-	# 检查进入条件
-	if not current_node.can_enter(RunManager.character_stats):
-		push_warning("[ExplorationManager] 不满足节点进入条件: %s → 跳过到 %s" % [current_node.id, current_node.next_node_id])
-		_advance_to(current_node.next_node_id)
-		return
 
 	# 进入节点时自动存档（探索/战斗节点开始时）
 	if RunManager.character_stats:
@@ -183,10 +187,6 @@ func _enter_current_node() -> void:
 		current_node.on_enter_effect.apply(RunManager.character_stats)
 		Log.d("[ExplorationManager] 已执行进入效果")
 
-	# 设置完成标记
-	for flag in current_node.completion_flags:
-		RunManager.character_stats.add_flag(flag)
-
 	# 按类型分发
 	if current_node is NarrativeNode:
 		_enter_narrative(current_node as NarrativeNode)
@@ -196,6 +196,8 @@ func _enter_current_node() -> void:
 		_enter_battle(current_node as BattleNode)
 	elif current_node is ShopNode:
 		_enter_shop(current_node as ShopNode)
+	elif current_node is CardCheckNode:
+		_enter_card_check(current_node as CardCheckNode)
 	elif current_node is SettlementNode:
 		_enter_settlement(current_node as SettlementNode)
 	else:
@@ -217,7 +219,7 @@ func _on_narrative_continue() -> void:
 		return
 	if current_node == null:
 		return
-	_advance_to(current_node.next_node_id)
+	await _complete_and_advance(current_node, current_node.next_node_id)
 
 
 # =========================================================
@@ -250,18 +252,20 @@ func _on_choice_selected(index: int) -> void:
 		option.effect.apply(RunManager.character_stats)
 		Log.d("[ExplorationManager] 已执行选项效果: %s" % option.label)
 
-	# 设置标记
-	for flag in option.sets_flags:
-		RunManager.character_stats.add_flag(flag)
+	# 执行选项附加效果（设置 flag、塔罗牌堆操控等）
+	if not option.on_select_effects.is_empty():
+		await RunManager.execute_effects(option.on_select_effects, node.id)
+		Log.d("[ExplorationManager] 已执行选项附加效果: %s" % option.label)
 
-	# 执行塔罗牌堆操控效果（如 insert_card 插入隐藏牌）
-	if not option.on_select_manipulations.is_empty():
-		await RunManager.execute_manipulations(option.on_select_manipulations, node.id)
-		Log.d("[ExplorationManager] 已执行选项操控: %s" % option.label)
-
-	# 跳转（选项的 next_node_id 优先，空则用节点的默认 next_node_id）
-	var next_id := option.next_node_id if not option.next_node_id.is_empty() else node.next_node_id
-	_advance_to(next_id)
+	# 跳转（选项 branch_index 优先 → option.next → node.next）
+	var next_id := option.next_node_id
+	if option.branch_index >= 1 and option.branch_index <= 4:
+		var branch_target := node.get_branch_target(option.branch_index)
+		if not branch_target.is_empty():
+			next_id = branch_target
+	if next_id.is_empty():
+		next_id = node.next_node_id
+	await _complete_and_advance(node, next_id, false)
 
 
 # =========================================================
@@ -281,20 +285,26 @@ func _on_battle_returned(result: String) -> void:
 	Log.d("[ExplorationManager] ====== _on_battle_returned 入口: result=%s, current_node=%s ======" % [result, str(current_node)])
 	if current_node is BattleNode:
 		var node := current_node as BattleNode
-		Log.d("[ExplorationManager] 当前是 BattleNode, victory_next=%s, defeat_next=%s" % [node.victory_next_node, node.defeat_next_node])
+		var target := ""
 		if result == "Victorious!":
-			Log.d("[ExplorationManager] 胜利 → _advance_to(%s)" % node.victory_next_node)
-			_advance_to(node.victory_next_node)
+			target = node.get_branch_target(1)
+			if target.is_empty():
+				target = node.victory_next_node
+			await _complete_and_advance(node, target, false)
 		else:
-			if node.defeat_next_node.is_empty():
-				Log.d("[ExplorationManager] 失败且无 defeat_next → run_failed.emit")
+			target = node.get_branch_target(2)
+			if target.is_empty():
+				target = node.defeat_next_node
+			if target.is_empty():
+				await _apply_completion(node)
+				Log.d("[ExplorationManager] 失败且无失败分支 → run_failed.emit")
 				Events.run_failed.emit()
 			else:
-				Log.d("[ExplorationManager] 失败 → _advance_to(%s)" % node.defeat_next_node)
-				_advance_to(node.defeat_next_node)
+				await _complete_and_advance(node, target, false)
 	else:
 		# 非战斗节点但收到了战斗返回信号，异常情况
-		push_warning("[ExplorationManager] 收到战斗返回但当前节点非 BattleNode (type=%s)" % current_node.get_class() if current_node else "null")
+		var cur_type := current_node.get_class() if current_node else "null"
+		push_warning("[ExplorationManager] 收到战斗返回但当前节点非 BattleNode (type=%s)" % cur_type)
 		Log.d("[ExplorationManager] 异常路径 → _enter_current_node")
 		_enter_current_node()
 
@@ -313,7 +323,38 @@ func _on_shop_closed() -> void:
 		return
 	if current_node == null:
 		return
-	_advance_to(current_node.next_node_id)
+	await _complete_and_advance(current_node, current_node.next_node_id)
+
+
+# =========================================================
+# CardCheckNode 处理 (P5)
+# =========================================================
+
+func _enter_card_check(node: CardCheckNode) -> void:
+	state = State.IN_CHECK
+	var result: Dictionary = CARD_CHECK_EVALUATOR.evaluate(node, RunManager.character_stats)
+	Log.d("[ExplorationManager] 抽卡判定: %s success=%s" % [node.id, str(result.get("success", false))])
+	card_check_panel.show_check(node, result)
+
+
+func _on_card_check_finished(success: bool) -> void:
+	if state != State.IN_CHECK:
+		return
+	if current_node == null or not (current_node is CardCheckNode):
+		return
+	var node := current_node as CardCheckNode
+	if success:
+		if node.on_success_effect != null:
+			node.on_success_effect.apply(RunManager.character_stats)
+	else:
+		if node.on_fail_effect != null:
+			node.on_fail_effect.apply(RunManager.character_stats)
+	var next_id := node.get_branch_target(1) if success else node.get_branch_target(2)
+	if next_id.is_empty():
+		next_id = node.success_next_node if success else node.fail_next_node
+	if next_id.is_empty():
+		next_id = node.next_node_id
+	await _complete_and_advance(node, next_id, false)
 
 
 # =========================================================
@@ -325,17 +366,82 @@ func _enter_settlement(node: SettlementNode) -> void:
 	settlement_panel.show_settlement(node)
 
 
+func _on_settlement_continue() -> void:
+	if current_node == null or not (current_node is SettlementNode):
+		return
+	var node := current_node as SettlementNode
+	var next_id := node.get_branch_target(1)
+	if next_id.is_empty():
+		next_id = node.next_node_id
+	if next_id.is_empty():
+		await _apply_completion(node)
+		Events.run_completed.emit()
+		return
+	await _complete_and_advance(node, next_id, false)
+
+
 # =========================================================
 # 流程推进
 # =========================================================
 
+## 节点完成：执行 on_exit_effect + on_complete_effects
+func _apply_completion(node: ExploreNodeBase) -> void:
+	if node == null or RunManager.character_stats == null:
+		return
+	if node.has_exit_effect():
+		node.on_exit_effect.apply(RunManager.character_stats)
+	if not node.on_complete_effects.is_empty():
+		await RunManager.execute_effects(node.on_complete_effects, node.id)
+
+
+## 四分支：branchN_flag 为空 = 无条件；target 为空 = 不使用
+func _resolve_branch(node: ExploreNodeBase, fallback: String) -> String:
+	if node == null:
+		return fallback
+	for i in range(1, 5):
+		var target := node.get_branch_target(i)
+		if target.is_empty():
+			continue
+		var flag := node.get_branch_flag(i).strip_edges()
+		if flag.is_empty():
+			return target
+		if _flag_ok(flag, node.get_branch_op(i), node.get_branch_value(i)):
+			return target
+	return fallback
+
+
+func _flag_ok(flag: String, op: String, expected: int) -> bool:
+	var value := RunManager.character_stats.get_flag(flag)
+	match op.strip_edges():
+		">":
+			return value > expected
+		"<":
+			return value < expected
+		"<=":
+			return value <= expected
+		"==":
+			return value == expected
+		"!=":
+			return value != expected
+		_:
+			return value >= expected
+
+
+func _complete_and_advance(node: ExploreNodeBase, fallback: String, resolve_branch: bool = true) -> void:
+	if node == null:
+		return
+	await _apply_completion(node)
+	var next_id := fallback
+	if resolve_branch:
+		next_id = _resolve_branch(node, fallback)
+	if next_id.is_empty():
+		push_error("[ExplorationManager] 节点 %s 没有后继，流程中断" % node.id)
+		return
+	_advance_to(next_id)
+
+
 func _advance_to(node_id: String) -> void:
 	Log.d("[ExplorationManager] ====== _advance_to 入口: node_id=%s ======" % node_id)
-	# 执行离开效果
-	if current_node != null and current_node.has_exit_effect():
-		Log.d("[ExplorationManager] 执行离开效果...")
-		current_node.on_exit_effect.apply(RunManager.character_stats)
-		Log.d("[ExplorationManager] 离开效果已执行")
 
 	# 推进到下一节点
 	Log.d("[ExplorationManager] run_state.advance_to(%s)..." % node_id)
@@ -360,4 +466,12 @@ func _on_run_completed() -> void:
 	state = State.COMPLETE
 	Log.d("[ExplorationManager] ====== 周目完成 ======")
 	# 周目完成：结束周目并返回主菜单（结算界面由 SettlementNode 负责）
+	RunManager.end_run()
+
+
+func _on_run_failed() -> void:
+	if state == State.COMPLETE:
+		return
+	state = State.COMPLETE
+	Log.d("[ExplorationManager] ====== 周目失败 ======")
 	RunManager.end_run()

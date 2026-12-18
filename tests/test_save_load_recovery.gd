@@ -41,8 +41,6 @@ func _ready() -> void:
 		var node = RunManager.run_state.get_node_by_id(cur_id)
 		if node == null:
 			break
-		for flag in node.completion_flags:
-			RunManager.character_stats.add_flag(flag)
 		if node is BattleNode:
 			var bn := node as BattleNode
 			cur_id = bn.victory_next_node
@@ -89,8 +87,6 @@ func _ready() -> void:
 			var node = RunManager.run_state.get_node_by_id(cid)
 			if node == null:
 				break
-			for flag in node.completion_flags:
-				RunManager.character_stats.add_flag(flag)
 			if node is BattleNode:
 				var bn := node as BattleNode
 				cid = bn.victory_next_node
@@ -120,7 +116,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_save_load_recovery] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

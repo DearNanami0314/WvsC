@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_jguqu"]
+
+[resource]
+script = ExtResource("1_jguqu")
+id = "time_axis"
+title = "时间轴"
+summary = "带混沌因子的怪物共享的 12 格进度轴。"
+body = "一轮结束所有 token -1；敌方非单张技能造成实际伤害时也会推进。"
+keywords = PackedStringArray("时间轴", "混沌因子")

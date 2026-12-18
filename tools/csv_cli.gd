@@ -58,8 +58,14 @@ func _cmd_export(target: String) -> int:
 			ok = false
 			continue
 		_ensure_dir(_tables_dir)
+		var write_failed := false
 		for fname in r.files.keys():
-			CsvIO.write_file(_join(_tables_dir, fname), r.files[fname])
+			if not CsvIO.write_file(_join(_tables_dir, fname), r.files[fname]):
+				print("[CSV] 导出 %s 写入失败: %s" % [id, fname])
+				write_failed = true
+		if write_failed:
+			ok = false
+			continue
 		var main_csv: String = str(schema.get("csv", ""))
 		var main_arr: Array = r.files.get(main_csv, [])
 		var main_rows: int = maxi(main_arr.size() - 1, 0)
@@ -126,4 +132,7 @@ func _join(dir: String, file: String) -> String:
 
 
 func quit_code(code: int) -> void:
-	get_tree().quit(code)
+	if code == 0:
+		preload("res://Core/Debug/headless_exit.gd").success()
+	else:
+		get_tree().quit(code)

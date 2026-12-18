@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_4xbr1"]
+
+[resource]
+script = ExtResource("1_4xbr1")
+id = "silk_gland"
+trait_name = "丝腺"
+description = "给予敌方束缚状态时，额外增加 N 层束缚（默认 1）。"
+handler = "silk_gland"

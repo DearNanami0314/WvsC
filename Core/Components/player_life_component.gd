@@ -67,7 +67,7 @@ func heal(amount: int) -> int:
 		moved += 1
 
 	if picked_cards.size() > 1:
-		picked_cards.shuffle()
+		RunManager.shuffle_array(picked_cards)
 
 	for card in picked_cards:
 		deck_manager.draw_pile.append(card)

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_bu3su"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_lobix"]
+
+[sub_resource type="Resource" id="Resource_bu3su"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/summon_enemy_effect.gd"
+params = {
+"enemy_id": "silk_knot_mite"
+}
+
+[sub_resource type="Resource" id="Resource_lobix"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 2
+}
+
+[sub_resource type="Resource" id="Resource_nnru1"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/heal_enemy_effect.gd"
+params = {
+"amount": 3
+}
+
+[sub_resource type="Resource" id="Resource_sse7a"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "info.target_hp >= info.target_max_hp",
+"if_false_effects": [SubResource("Resource_nnru1")],
+"if_true_effects": [SubResource("Resource_lobix")]
+}
+
+[sub_resource type="Resource" id="Resource_g5l56"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/for_each_enemy_effect.gd"
+params = {
+"body_effects": [SubResource("Resource_sse7a")],
+"enemy_id": "silk_knot_mite"
+}
+
+[sub_resource type="Resource" id="Resource_jtdeo"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/conditional_effect.gd"
+params = {
+"condition": "q.enemy_count_by_id(\"silk_knot_mite\") == 0",
+"if_false_effects": [SubResource("Resource_g5l56")],
+"if_true_effects": [SubResource("Resource_bu3su")]
+}
+
+[resource]
+script = ExtResource("2_lobix")
+priority = 30
+allowed_suits = PackedStringArray()
+id = "drive_mite"
+skill_name = "役使"
+description = "胸腔线轴转动，放出线头"
+pattern_type = 2
+target_type = 1
+effects = Array[ExtResource("1_bu3su")]([SubResource("Resource_jtdeo")])

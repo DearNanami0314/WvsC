@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 
 const PatternEngineScript := preload("res://Core/Pattern/pattern_engine.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
@@ -228,7 +228,7 @@ func _init() -> void:
 		quit(1)
 
 	Log.d("[test_pattern_engine] ALL PASS")
-	quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_card(rank: int, suit: int) -> CardData:

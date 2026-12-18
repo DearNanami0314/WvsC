@@ -5,6 +5,7 @@ extends CanvasLayer
 # 系统 HUD 层（最高层）
 # 职责：右上角按钮（菜单/日志/帮助/情况/设置）+ 快捷键
 # F1=菜单 F2=日志 F3=帮助 F5=情况
+# Enter：在无按钮/输入框接管时打开/关闭日志（F2 保留为兜底）
 #
 # 菜单面板三个选项：
 #   1. 重新载入 — 读取自动存档（reload_current_scene，RunManager 恢复）
@@ -52,13 +53,21 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	match event.keycode:
 		KEY_F1:
 			_toggle_save_panel()
 			get_viewport().set_input_as_handled()
 		KEY_F2:
+			_on_log_button()
+			get_viewport().set_input_as_handled()
+		KEY_ENTER, KEY_KP_ENTER:
+			# _unhandled_input 阶段：按钮/输入框已经优先消费 Enter；
+			# 这里只处理"没有 UI 接管"的情况。
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus is LineEdit or focus is TextEdit:
+				return
 			_on_log_button()
 			get_viewport().set_input_as_handled()
 		KEY_F3:
@@ -96,6 +105,10 @@ func _on_menu_button() -> void:
 
 
 func _on_log_button() -> void:
+	# 打开日志时关闭详情，避免两个浮层叠在一起
+	var detail := get_node_or_null("/root/DetailService")
+	if detail != null and detail.has_method("close"):
+		detail.close()
 	if Log._panel != null:
 		Log._panel.toggle_from_shortcut()
 

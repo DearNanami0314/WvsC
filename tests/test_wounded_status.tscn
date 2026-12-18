@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cr3ihfbwqviiq"]
+
+[ext_resource type="Script" uid="uid://dmfgxjtmfgjgm" path="res://tests/test_wounded_status.gd" id="1_wounded"]
+
+[node name="TestWoundedStatus" type="Node" unique_id=1402867605]
+script = ExtResource("1_wounded")

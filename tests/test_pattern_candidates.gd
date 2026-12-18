@@ -66,7 +66,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_pattern_candidates] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

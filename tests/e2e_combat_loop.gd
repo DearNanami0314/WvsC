@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # F2 程序化端到端测试 v2：绕过 class_name 限制，直接验证核心链路
@@ -138,7 +138,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[e2e_combat_loop] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = "physical") -> void:

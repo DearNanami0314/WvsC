@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3 uid="uid://bmlk86uypr47"]
+
+[ext_resource type="Resource" uid="uid://beyd21h8lnix6" path="res://Data/Battles/death_battle.tres" id="1_ht7db"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_tm57x"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_etwqi"]
+[ext_resource type="Script" uid="uid://y357050ma73h" path="res://CustomResources/battle_node.gd" id="4_tyatd"]
+
+[resource]
+script = ExtResource("4_tyatd")
+battle_config = ExtResource("1_ht7db")
+victory_next_node = "$tarot_reveal"
+rewards_gold = 15
+id = "death_elite"
+display_name = "裂喉与针背兽"
+branch1_target = "$tarot_reveal"

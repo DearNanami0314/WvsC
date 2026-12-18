@@ -17,6 +17,7 @@ const FACTS: Array[String] = [
 	"target_hp", "target_max_hp", "target_block", "target_dead",
 	"caster_hp", "caster_max_hp", "caster_block", "caster_dead",
 	"enemy_count", "lowest_enemy_hp", "highest_enemy_hp",
+	"same_type_enemy_count",
 	"hand_size", "draw_pile_size", "discard_pile_size", "deck_total",
 	"gold", "turn_number", "repeat_count",
 	"cards_played_this_turn", "skills_used_this_turn",
@@ -97,6 +98,7 @@ static func snapshot(context: Dictionary) -> Dictionary:
 		"caster_block": block(caster),
 		"caster_dead": is_dead(caster),
 		"enemy_count": alive.size(),
+		"same_type_enemy_count": same_type_enemy_count(context),
 		"lowest_enemy_hp": _lowest_hp(alive),
 		"highest_enemy_hp": _highest_hp(alive),
 		"hand_size": hand_size(context),
@@ -143,6 +145,78 @@ static func is_valid_fact(key: String) -> bool:
 # =========================================================
 # 节点解析
 # =========================================================
+
+## 当前施法者同 type 的存活怪物数量（含自身）
+static func same_type_enemy_count(context: Dictionary) -> int:
+	var self_ctrl = context.get("enemy_controller")
+	if self_ctrl == null:
+		var source = context.get("source_node")
+		if source is Node:
+			self_ctrl = (source as Node).get_node_or_null("EnemyController")
+	var self_type := _enemy_type(self_ctrl)
+	if self_type.is_empty():
+		return 0
+
+	var count := 0
+	for ctrl in enemy_nodes(context):
+		if is_dead(ctrl):
+			continue
+		if _enemy_type(ctrl) == self_type:
+			count += 1
+	return count
+
+
+## 指定 id 的存活敌人节点（EnemyController 的父节点）
+static func enemies_by_id(context: Dictionary, enemy_id: String) -> Array:
+	var out: Array = []
+	if enemy_id.is_empty():
+		return out
+	for ctrl in enemy_nodes(context):
+		if is_dead(ctrl):
+			continue
+		if not ctrl.has_method("get_enemy_data"):
+			continue
+		var data = ctrl.get_enemy_data()
+		if data != null and str(data.id) == enemy_id:
+			var owner_node: Node = ctrl.get_parent()
+			if owner_node != null:
+				out.append(owner_node)
+	return out
+
+
+## 指定 id 的存活敌人数量
+static func count_enemies_by_id(context: Dictionary, enemy_id: String) -> int:
+	return enemies_by_id(context, enemy_id).size()
+
+
+## 当前施法者同 type 的存活怪物（按 BattleController 顺序），可排除自身
+static func same_type_enemies(context: Dictionary, exclude_self: bool = true) -> Array:
+	var self_ctrl = context.get("enemy_controller")
+	if self_ctrl == null:
+		var source = context.get("source_node")
+		if source is Node:
+			self_ctrl = (source as Node).get_node_or_null("EnemyController")
+	var self_type := _enemy_type(self_ctrl)
+	if self_type.is_empty():
+		return []
+
+	var out: Array = []
+	for ctrl in enemy_nodes(context):
+		if is_dead(ctrl):
+			continue
+		if exclude_self and ctrl == self_ctrl:
+			continue
+		if _enemy_type(ctrl) == self_type:
+			out.append(ctrl)
+	return out
+
+
+static func _enemy_type(ctrl) -> String:
+	if ctrl == null or not ctrl.has_method("get_enemy_data"):
+		return ""
+	var data = ctrl.get_enemy_data()
+	return str(data.type).strip_edges() if data != null else ""
+
 
 ## 首个目标（context.targets[0]），没有则 null
 static func main_target(context: Dictionary):
@@ -286,6 +360,47 @@ static func stacks(node, status_id: String) -> int:
 	if sc != null and sc.has_method("get_status_stacks"):
 		return int(sc.get_status_stacks(status_id))
 	return 0
+
+
+## 当前施法者所有「伴生」从其的当前生命值总和
+static func symbiont_hp(context: Dictionary) -> int:
+	var self_ctrl = context.get("enemy_controller")
+	if self_ctrl == null:
+		var source = context.get("source_node")
+		if source is Node:
+			self_ctrl = (source as Node).get_node_or_null("EnemyController")
+	if self_ctrl == null:
+		return 0
+	var bc = context.get("battle_controller")
+	if bc == null and self_ctrl.has_method("get_battle_controller"):
+		bc = self_ctrl.get_battle_controller()
+	if bc == null or not bc.has_method("get_enemy_controllers"):
+		return 0
+	var self_index: int = int(self_ctrl.get_enemy_index()) if self_ctrl.has_method("get_enemy_index") else -1
+	var self_data = self_ctrl.get_enemy_data() if self_ctrl.has_method("get_enemy_data") else null
+	var self_id: String = str(self_data.id) if self_data != null else ""
+	var total := 0
+	for ctrl in bc.get_enemy_controllers():
+		if ctrl == null:
+			continue
+		var owner_node: Node = ctrl.get_parent()
+		var trait_comp = owner_node.get_node_or_null("EnemyTraitComponent")
+		if trait_comp == null or not trait_comp.has_trait("symbiosis"):
+			continue
+		var params: Dictionary = trait_comp.get_trait_params("symbiosis")
+		var raw_leader = params.get("leader", -1)
+		var leader_matches := false
+		if raw_leader is int or raw_leader is float:
+			leader_matches = int(raw_leader) == self_index
+		elif raw_leader is String:
+			leader_matches = not self_id.is_empty() and str(raw_leader) == self_id
+		if not leader_matches:
+			continue
+		var life = owner_node.get_node_or_null("LifeComponent")
+		if life == null or life.is_dead():
+			continue
+		total += int(life.current_hp)
+	return total
 
 
 ## 当前目标（敌方）威势手牌数

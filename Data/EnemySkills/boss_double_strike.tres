@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 20
+allowed_suits = PackedStringArray()
 id = "boss_double_strike"
 skill_name = "双重打击"
 description = "对子：两条触须同时抽打，造成 5 点伤害。"

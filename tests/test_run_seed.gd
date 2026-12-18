@@ -61,13 +61,58 @@ func _ready() -> void:
 	_assert_eq("文本种子保留展示", e.run_seed_text, "cthulhu2026")
 	_assert_true("文本种子牌序可复现", str(e.tarot_state.deck_pending) == str(f.tarot_state.deck_pending))
 
+	# 6. 周目统一 RNG 可复现 + 存档续接
+	config.run_seed = 12345
+	config.run_seed_text = ""
+	RunManager.run_state = RunStateScript.new()
+	RunManager.run_state.init(config)
+	var arr1 := [1, 2, 3, 4, 5, 6, 7, 8]
+	RunManager.shuffle_array(arr1)
+	var idx1: int = RunManager.rand_int(1000)
+	var expected_next: int = RunManager.rand_int(1000)
+	RunManager.run_state = RunStateScript.new()
+	RunManager.run_state.init(config)
+	var arr2 := [1, 2, 3, 4, 5, 6, 7, 8]
+	RunManager.shuffle_array(arr2)
+	_assert_eq("周目 RNG 洗牌可复现", str(arr1), str(arr2))
+	_assert_eq("周目 RNG 随机下标可复现", str(idx1), str(RunManager.rand_int(1000)))
+	RunManager.run_state = RunStateScript.new()
+	RunManager.run_state.init(config)
+	RunManager.shuffle_array([1, 2, 3, 4, 5, 6, 7, 8])
+	RunManager.rand_int(1000)
+	var saved: Dictionary = RunManager.run_state.export_save()
+	var restored = RunStateScript.new()
+	restored.run_config = config
+	restored.load_from_save(saved)
+	RunManager.run_state = restored
+	_assert_eq("RNG 状态读档续接", str(RunManager.rand_int(1000)), str(expected_next))
+
+	# 7. MonsterDeck 同种子抽牌顺序一致
+	var MonsterDeckScript = load("res://Core/Combat/monster_deck.gd")
+	RunManager.run_state = RunStateScript.new()
+	RunManager.run_state.init(config)
+	var md1 = MonsterDeckScript.new()
+	var draw1: Array = md1.draw(8)
+	RunManager.run_state = RunStateScript.new()
+	RunManager.run_state.init(config)
+	var md2 = MonsterDeckScript.new()
+	var draw2: Array = md2.draw(8)
+	var ids1: Array = []
+	var ids2: Array = []
+	for c1 in draw1:
+		ids1.append(str(c1.id))
+	for c2 in draw2:
+		ids2.append(str(c2.id))
+	_assert_eq("MonsterDeck 同种子抽牌顺序一致", str(ids1), str(ids2))
+	RunManager.run_state = null
+
 	Log.d("[test_run_seed] ====== END ======")
 	if _failures > 0:
 		Log.d("[test_run_seed] FAIL: %d cases" % _failures)
 		get_tree().quit(1)
 	else:
 		Log.d("[test_run_seed] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _test_parse() -> void:

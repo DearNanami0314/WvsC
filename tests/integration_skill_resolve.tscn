@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b6tqw8nxh2int"]
 
-[ext_resource type="Script" path="res://tests/integration_skill_resolve.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://31qkxeb4rhtm" path="res://tests/integration_skill_resolve.gd" id="1_test"]
 
-[node name="IntegrationSkillResolve" type="Node"]
+[node name="IntegrationSkillResolve" type="Node" unique_id=1082652013]
 script = ExtResource("1_test")

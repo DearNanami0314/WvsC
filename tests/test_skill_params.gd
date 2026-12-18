@@ -190,7 +190,7 @@ func _ready() -> void:
 		return
 
 	Log.d("[test_skill_params] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _make_entity(node_name: String, hp_value: int, root: Node = null) -> Node:

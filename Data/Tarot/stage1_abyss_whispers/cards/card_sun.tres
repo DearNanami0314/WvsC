@@ -1,10 +1,8 @@
 [gd_resource type="Resource" script_class="TarotCard" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_6ou5s"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/19_sun.png" id="2_art"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_768ix"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/sun_jackpot.tres" id="node_1"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,4 +13,3 @@ description = "古代圣物 — 大奖励"
 art_texture = ExtResource("2_art")
 entry_node_id = "sun_jackpot"
 tags = PackedStringArray("reward", "jackpot")
-node_pool = Array[ExtResource("2_6ou5s")]([ExtResource("node_1")])

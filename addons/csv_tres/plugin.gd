@@ -89,8 +89,13 @@ func _on_export() -> void:
 		if not r.ok:
 			_log_msg("✗ 导出 %s 失败: %s" % [table_id, r.error])
 			continue
+		var write_failed := false
 		for fname in r.files.keys():
-			CsvIO.write_file(_join(dir, str(fname)), r.files[fname])
+			if not CsvIO.write_file(_join(dir, str(fname)), r.files[fname]):
+				write_failed = true
+				_log_msg("✗ 导出 %s 写入失败: %s" % [table_id, str(fname)])
+		if write_failed:
+			continue
 		total += r.files.size()
 		_log_msg("✓ 导出 %s → %d 文件" % [table_id, r.files.size()])
 	_scan()

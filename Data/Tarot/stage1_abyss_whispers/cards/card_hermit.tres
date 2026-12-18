@@ -1,10 +1,8 @@
 [gd_resource type="Resource" script_class="TarotCard" format=3]
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_0ywcd"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/9_hermit.png" id="2_art"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_gydeb"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/hermit_shop.tres" id="node_1"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,4 +13,3 @@ description = "流浪商人的指引 — 交易与抉择"
 art_texture = ExtResource("2_art")
 entry_node_id = "hermit_shop"
 tags = PackedStringArray("shop")
-node_pool = Array[ExtResource("2_0ywcd")]([ExtResource("node_1")])

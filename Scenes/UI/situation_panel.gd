@@ -1,6 +1,11 @@
 class_name SituationPanel
 extends CanvasLayer
 
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const CARD_DETAIL := preload("res://Core/Details/builders/card_detail_builder.gd")
+const SKILL_DETAIL := preload("res://Core/Details/builders/skill_detail_builder.gd")
+const BUFF_DETAIL := preload("res://Core/Details/builders/buff_detail_builder.gd")
+
 # =========================================================
 # 情况面板 UI
 # 职责：全屏可滚动显示角色当前状态 — 装备技能/牌堆/持有型效果
@@ -9,7 +14,7 @@ extends CanvasLayer
 
 @onready var root: Control = $Root
 @onready var bg: ColorRect = %BG
-@onready var content: RichTextLabel = %Content
+@onready var content: VBoxContainer = %Content
 @onready var close_button: Button = %CloseButton
 
 var _is_visible: bool = false
@@ -46,6 +51,10 @@ func toggle() -> void:
 func _set_visible(v: bool) -> void:
 	_is_visible = v
 	root.visible = v
+	if not v:
+		var detail = get_node_or_null("/root/DetailService")
+		if detail != null and detail.has_method("close"):
+			detail.close()
 
 
 func _on_close_pressed() -> void:
@@ -59,18 +68,165 @@ func _refresh_if_visible() -> void:
 
 ## 拼接所有情况文案
 func _build_content() -> void:
-	var bbcode := ""
+	_clear_content()
 	if RunManager.character_stats == null:
-		content.text = "[color=red]无活跃周目[/color]"
+		_add_line("无活跃周目")
 		return
 
 	var cs := RunManager.character_stats
 	var piles := _live_piles(cs)
 
-	bbcode += _build_skills(cs)
-	bbcode += _build_piles(piles)
-	bbcode += _build_hold_cards(piles)
-	content.text = bbcode
+	_add_title("装备技能")
+	if cs.skills.is_empty():
+		_add_line("（无专属技能）")
+	else:
+		for sk in cs.skills:
+			if sk is Skill:
+				_add_skill_row(sk, cs)
+
+	_add_title("持续 BUFF")
+	if cs.active_buffs.is_empty():
+		_add_line("（无持续 BUFF）")
+	else:
+		for entry in cs.active_buffs:
+			_add_buff_row(entry)
+
+	_add_title("牌堆")
+	_add_pile("抽牌堆", piles.get("draw", []))
+	_add_pile("弃牌堆", piles.get("discard", []))
+	_add_pile("销毁堆", piles.get("destroyed", []))
+
+	_add_title("生效中的持有型卡牌")
+	var hold_cards: Array = []
+	for pile in [piles.get("draw", []), piles.get("discard", [])]:
+		for card in pile:
+			if card is CardData and card.card_type == CardData.CardType.PASSIVE_HOLD:
+				hold_cards.append(card)
+	if hold_cards.is_empty():
+		_add_line("（无持有型卡牌）")
+	else:
+		for card in hold_cards:
+			_add_hold_row(card)
+
+
+func _clear_content() -> void:
+	for child in content.get_children():
+		child.free()
+
+
+func _add_title(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(label)
+
+
+func _add_line(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.95))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(label)
+
+
+func _add_skill_row(skill: Skill, cs: CharacterStats) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_theme_constant_override("separation", 12)
+
+	var name_label := Label.new()
+	name_label.text = str(skill.skill_name)
+	name_label.custom_minimum_size = Vector2(220, 0)
+	name_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_label)
+
+	var desc_label := Label.new()
+	desc_label.text = "%s · %s" % [_pattern_text(int(skill.pattern_type)), str(skill.description)]
+	desc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.95))
+	desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(desc_label)
+
+	content.add_child(row)
+	DETAIL_HOVER.attach(row, func(): return SKILL_DETAIL.build(skill, cs))
+
+
+func _add_buff_row(entry: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_theme_constant_override("separation", 12)
+
+	var payload = BUFF_DETAIL.build_active(entry)
+	var name_label := Label.new()
+	name_label.text = str(payload.title) if payload != null else str(entry.get("id", ""))
+	name_label.custom_minimum_size = Vector2(220, 0)
+	name_label.add_theme_color_override("font_color", Color(0.65, 0.9, 1.0))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_label)
+
+	var info := Label.new()
+	info.text = "剩余 %d 场" % int(entry.get("remaining_battles", 0))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(info)
+
+	content.add_child(row)
+	DETAIL_HOVER.attach(row, func(): return BUFF_DETAIL.build_active(entry))
+
+
+func _add_hold_row(card: CardData) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_theme_constant_override("separation", 12)
+
+	var name_label := Label.new()
+	name_label.text = str(card.display_name)
+	name_label.custom_minimum_size = Vector2(220, 0)
+	name_label.add_theme_color_override("font_color", Color(0.65, 0.9, 1.0))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_label)
+
+	var desc := Label.new()
+	desc.text = str(card.description)
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(desc)
+
+	content.add_child(row)
+	DETAIL_HOVER.attach(row, func(): return CARD_DETAIL.build(card))
+
+
+func _add_pile(title: String, cards: Array) -> void:
+	_add_title("%s（%d 张）" % [title, cards.size()])
+	if cards.is_empty():
+		_add_line("（空）")
+		return
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 4)
+	content.add_child(flow)
+	for card in cards:
+		if not (card is CardData):
+			continue
+		var label := Label.new()
+		label.text = str(card.get_short_text())
+		label.add_theme_color_override("font_color", Color(0.82, 0.92, 1.0))
+		label.mouse_filter = Control.MOUSE_FILTER_PASS
+		flow.add_child(label)
+		var card_ref = card
+		DETAIL_HOVER.attach(label, func(): return CARD_DETAIL.build(card_ref))
 
 
 ## 战斗中优先读 DeckManager 的实时牌堆；否则读 CharacterStats
@@ -113,6 +269,25 @@ func _build_skills(cs: CharacterStats) -> String:
 
 
 ## 抽牌堆 / 弃牌堆 / 销毁堆
+## 持续场数 BUFF
+func _build_buffs(cs: CharacterStats) -> String:
+	if cs.active_buffs.is_empty():
+		return ""
+	var path := "res://Generated/battle_buff_registry.gd"
+	var reg = load(path) if ResourceLoader.exists(path) else null
+	if reg == null:
+		return ""
+	var text := "[b]持续 BUFF[/b]\n"
+	for entry in cs.active_buffs:
+		var data = reg.get_entry(str(entry.get("id", "")))
+		var name := str(data.buff_name) if data != null else str(entry.get("id", ""))
+		text += "- %s（剩余 %d 场）" % [name, int(entry.get("remaining_battles", 0))]
+		if data != null and not str(data.description).is_empty():
+			text += "：" + str(data.description)
+		text += "\n"
+	return text + "\n"
+
+
 func _build_piles(piles: Dictionary) -> String:
 	var draw: Array = piles.get("draw", [])
 	var discard: Array = piles.get("discard", [])

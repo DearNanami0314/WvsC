@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_sjdgd"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/spider_silk_attack.tres" id="2_w67lr"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/bind_knot.tres" id="3_073vm"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/cocoon.tres" id="4_glk7h"]
+
+[resource]
+script = ExtResource("1_sjdgd")
+id = "spindle_larva"
+enemy_name = "纺锤幼体"
+max_hp = 14
+skills = [ExtResource("2_w67lr"), ExtResource("3_073vm"), ExtResource("4_glk7h")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, "fate_convergence", "silk_gland"]
+art_path = "res://Art/Enemies/fangchuitiyouti.png"
+description = "纺锤状的幼体，以丝线束缚猎物。"
+danger = 2
+type = "eldritch"

@@ -1,6 +1,9 @@
 class_name SkillTokenUI
 extends Control
 
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const SKILL_DETAIL := preload("res://Core/Details/builders/skill_detail_builder.gd")
+
 # =========================================================
 # 技能 Token UI
 # 职责：承载技能施放入口，并通过状态机处理直接施放/拖拽选敌
@@ -30,6 +33,9 @@ func _ready() -> void:
 	Events.pattern_candidates_updated.connect(_on_pattern_candidates_updated)
 	Events.battle_over_screen_requested.connect(_on_battle_over_screen_requested)
 	set_process_input(false)
+	DETAIL_HOVER.attach(token_button, func():
+		return SKILL_DETAIL.build_from_name(current_skill_name, RunManager.character_stats)
+	)
 
 
 func _input(event: InputEvent) -> void:
@@ -168,6 +174,10 @@ func _update_visibility() -> void:
 	# token容器不拦截；按钮使用PASS避免覆盖手牌时吞事件
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	token_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	if not visible:
+		var service = get_tree().root.get_node_or_null("DetailService")
+		if service != null and service.has_method("force_close"):
+			service.force_close(token_button)
 
 
 func _update_token_text() -> void:
@@ -247,7 +257,10 @@ func _collect_enemy_ui_nodes(node: Node, result: Array) -> void:
 
 
 func _find_enemy_ui_at_point(point: Vector2):
-	for enemy_ui in _get_enemy_ui_nodes():
+	var enemy_uis: Array = _get_enemy_ui_nodes()
+	# 倒序检查，重叠时优先选中最上层的存活敌人
+	for i in range(enemy_uis.size() - 1, -1, -1):
+		var enemy_ui = enemy_uis[i]
 		if enemy_ui.contains_global_point(point):
 			return enemy_ui
 

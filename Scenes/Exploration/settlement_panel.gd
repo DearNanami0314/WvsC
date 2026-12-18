@@ -2,11 +2,11 @@ class_name SettlementPanel
 extends CanvasLayer
 
 # =========================================================
-# 结算面板 (Demo 1.0)
-# 职责：周目结束时展示统计数据 + 解锁提示
-#   - 由 ExplorationManager._enter_settlement() 调用 show_settlement()
-#   - 玩家点击"继续" → 发射 Events.run_completed
+# 结算面板 (Demo 1.0 → 1.9-P6)
+# 职责：展示统计数据 + 解锁提示，交给 ExplorationManager 决定继续/结束
 # =========================================================
+
+signal settlement_continue_requested
 
 @onready var panel: Panel = $Panel
 @onready var title_label: Label = $Panel/TitleLabel
@@ -24,6 +24,8 @@ func _ready() -> void:
 func show_settlement(node: SettlementNode) -> void:
 	title_label.text = node.settlement_title
 	subtitle_label.text = node.settlement_subtitle
+	if not str(node.unlock_hint).strip_edges().is_empty():
+		subtitle_label.text += "\n" + str(node.unlock_hint)
 
 	# 格式化统计数据
 	var stats := RunManager.character_stats
@@ -41,7 +43,7 @@ func show_settlement(node: SettlementNode) -> void:
 
 func _on_continue_pressed() -> void:
 	visible = false
-	Events.run_completed.emit()
+	settlement_continue_requested.emit()
 
 
 func _stat_display_name(key: String) -> String:

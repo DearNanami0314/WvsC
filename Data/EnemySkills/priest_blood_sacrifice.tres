@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 20
+allowed_suits = PackedStringArray()
 id = "priest_blood_sacrifice"
 skill_name = "血祭"
 description = "对子：以血为祭，造成 4 点伤害。"

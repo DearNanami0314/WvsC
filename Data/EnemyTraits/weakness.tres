@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_en6yq"]
+
+[resource]
+script = ExtResource("1_en6yq")
+id = "weakness"
+trait_name = "弱点"
+description = "被动：受到指定类型伤害时额外增加伤害。"
+rarity = 2
+handler = "damage_interaction"

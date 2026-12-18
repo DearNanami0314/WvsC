@@ -1,0 +1,19 @@
+﻿id,trait_name,description,icon,handler,deck_mode,rarity
+ambush,突袭,战斗开始时，该怪物先完成一次完整的摸牌与行动。,,ambush,,Common
+tough,强韧,回合结束时，自身负面状态额外减少 1 层。,,tough,,Common
+undying,不死,首次受到致命伤害时生命归零并进入亡魂；亡魂消散后死亡。,,undying,,Common
+corrode,腐蚀,造成伤害时额外削减目标 2 点护甲。,,corrode,,Common
+corrupt,腐化,受到伤害后，本回合结束时随机污染玩家弃牌堆 1 张牌。,,corrupt,,Negative
+whisper,低语,玩家每回合开始时，弃掉其抽牌堆顶 1 张牌。,,whisper,,Common
+weakness,弱点,被动：受到指定类型伤害时额外增加伤害。,,damage_interaction,,Negative
+resistance,抗力,被动：受到指定类型伤害时减少伤害。,,damage_interaction,,Common
+immunity,免疫,被动：免疫指定类型伤害。,,damage_interaction,,Common
+chaos_factor,混沌因子,时间乱流中的混沌因子；敌方非单张行动推动时间轴，抵达终点时行动。,,time_axis,,Rare
+fate_convergence,命线收束,有该词条的怪物以纯偶数牌堆进行战斗（2/4/6/8/10/Q）。,,deck_even,even,Common
+silk_gland,丝腺,给予敌方束缚状态时，额外增加 N 层束缚（默认 1）。,,silk_gland,,Common
+thick_skin,厚皮,受到伤害时减少 N 点伤害（默认 1）。,,thick_skin,,Common
+nimble,灵巧,战斗开始时获得 N 层闪避（默认 2）。,,nimble,,Common
+tear,撕裂,造成伤害时额外造成 N 点伤害（默认 2）。,,tear,,Common
+link,连结,其召唤物获得「伴生」词条。,,link,,Rare
+symbiosis,伴生,领导者死亡前自身不会死亡；领导者死亡时立即死亡。,,symbiosis,,Common
+mobius,莫比乌斯,被动：首次生命降至 50% 或以下时，立即回复至满血（每场战斗一次）。,,mobius,,Rare

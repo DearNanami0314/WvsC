@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bchoiceovl01"]
+
+[ext_resource type="Script" uid="uid://br65yjeafouyq" path="res://tests/test_choice_overlay.gd" id="1_ovl"]
+
+[node name="TestChoiceOverlay" type="Node" unique_id=1680621615]
+script = ExtResource("1_ovl")

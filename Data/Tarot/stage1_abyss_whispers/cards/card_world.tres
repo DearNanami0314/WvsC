@@ -2,20 +2,18 @@
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/21_world.png" id="2_art"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_ymili"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="5_gycbt"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/boss.tres" id="node_1"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/settlement.tres" id="node_2"]
+[ext_resource type="Resource" path="res://Data/Rewards/Profiles/world_battle.tres" id="6_gycbt"]
 
 [resource]
 script = ExtResource("1_script")
 card_id = "stage1_world"
 display_name = "世界"
 major_arcana_index = 21
-description = "千面之魔的试炼 — 终章"
+description = "纺锤体与织者眷属 — 终章"
 art_texture = ExtResource("2_art")
 entry_node_id = "boss"
 is_stage_end = true
 is_story = true
 tags = PackedStringArray("battle", "boss", "final")
-node_pool = Array[ExtResource("2_ymili")]([ExtResource("node_1"), ExtResource("node_2")])
+reward_profile = ExtResource("6_gycbt")

@@ -1,0 +1,3 @@
+﻿companion_id,order,effect,amount,stacks,damage_type,status,extra_params
+village_guard,1,block,4,,,,
+hunting_hound,1,damage,3,,slash,,

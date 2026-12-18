@@ -1,6 +1,8 @@
 class_name RunConfig
 extends Resource
 
+const NODE_INDEX := preload("res://Core/Run/node_index.gd")
+
 # =========================================================
 # 周目配置 (Demo 1.0 / Demo 1.1 塔罗扩展)
 # 职责：定义一个完整周目的配置——角色 + 多关塔罗牌组
@@ -66,48 +68,18 @@ extends Resource
 # =========================================================
 
 ## 按 ID 查找节点
-## v2 主路径: 遍历 stages → TarotCard.node_pool
-## v1 fallback: 扁平 nodes 数组(若 stages 路径找不到, 用 nodes)
-## D9 修订: nodes 字段 DEPRECATED, 但运行时仍允许 fallback 以兼容旧 demo
+## v3 主路径: 全局节点索引（节点 .tres 在 stage 的 nodes/<type>/ 目录）
+## v1 fallback: 扁平 nodes 数组（旧 demo / 动态测试）
 func get_node_by_id(node_id: String) -> ExploreNodeBase:
 	if node_id.is_empty():
 		return null
-	# v2: 先查 stages
-	if not stages.is_empty():
-		var found: ExploreNodeBase = _find_node_in_stages(node_id)
-		if found != null:
-			return found
+	var indexed := NODE_INDEX.load_node(node_id)
+	if indexed != null:
+		return indexed
 	# v1 fallback: 扁平 nodes 数组
 	for node in nodes:
 		if node != null and node.id == node_id:
 			return node
-	return null
-
-
-## 在所有 stage 的所有 card.node_pool 中按 id 查节点
-func _find_node_in_stages(node_id: String) -> ExploreNodeBase:
-	for deck in stages:
-		if deck == null:
-			continue
-		for card in deck.cards:
-			if card == null:
-				continue
-			for n in card.node_pool:
-				if n != null and n.id == node_id:
-					return n
-		for hidden in deck.hidden_cards:
-			if hidden == null:
-				continue
-			for n in hidden.node_pool:
-				if n != null and n.id == node_id:
-					return n
-	# 周目级特殊牌池
-	for card in special_tarot_pool:
-		if card == null:
-			continue
-		for n in card.node_pool:
-			if n != null and n.id == node_id:
-				return n
 	return null
 
 
@@ -143,20 +115,6 @@ func find_tarot_card_anywhere(card_id: String) -> TarotCard:
 	return null
 
 
-## 节点总数 (v2: stages 内节点 + nodes)
+## 节点总数 (v3: 全局索引 + 动态 nodes)
 func get_node_count() -> int:
-	var count := 0
-	for deck in stages:
-		if deck == null:
-			continue
-		for card in deck.cards:
-			if card != null:
-				count += card.node_pool.size()
-		for hidden in deck.hidden_cards:
-			if hidden != null:
-				count += hidden.node_pool.size()
-	for card in special_tarot_pool:
-		if card != null:
-			count += card.node_pool.size()
-	count += nodes.size()
-	return count
+	return NODE_INDEX.all_ids().size() + nodes.size()

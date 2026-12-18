@@ -64,7 +64,7 @@ func _ready() -> void:
 	print("[LogManager] 初始化完成")
 	# 测试文字：验证 Log 面板能正常显示
 	s("hello world", "SYSTEM")
-	s("Log 系统已就绪 — 按 F2 或点击「日志」按钮打开/关闭面板，Tab 切换简略/详细", "SYSTEM")
+	s("Log 系统已就绪 — 按 Enter 或 F2 打开/关闭面板，Tab 切换简略/详细", "SYSTEM")
 	d("[LogManager] 详细日志通道测试：如果能看到这行，说明 Log.d() 工作正常")
 
 

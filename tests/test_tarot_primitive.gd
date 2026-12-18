@@ -82,7 +82,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_tarot_primitive] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _test_insert_card(executor) -> void:

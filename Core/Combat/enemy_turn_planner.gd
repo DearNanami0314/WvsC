@@ -32,7 +32,7 @@ func plan(hand: Array, skills: Array) -> Array:
 		var matched := false
 		for skill in sorted:
 			var pattern: int = int(skill.pattern_type)
-			var used: Array = try_form(pattern, remaining)
+			var used: Array = try_form(pattern, remaining, skill)
 			if not used.is_empty():
 				result.append({"skill": skill, "cards": used})
 				for c in used:
@@ -45,10 +45,10 @@ func plan(hand: Array, skills: Array) -> Array:
 
 
 ## 尝试从 cards 中凑出指定牌型，返回用到的牌（失败返回空数组）
-func try_form(pattern: int, cards: Array) -> Array:
+func try_form(pattern: int, cards: Array, skill = null) -> Array:
 	match pattern:
 		PATTERN_TYPES.Type.SINGLE:
-			return _take_single(cards)
+			return _take_single(cards, _allowed_suit_values(skill))
 		PATTERN_TYPES.Type.PAIR:
 			return _take_same_rank(cards, 2)
 		PATTERN_TYPES.Type.THREE_OF_A_KIND:
@@ -69,11 +69,30 @@ func try_form(pattern: int, cards: Array) -> Array:
 # 各牌型实现
 # =========================================================
 
-## 单张：取手牌第一张
-func _take_single(cards: Array) -> Array:
-	if cards.is_empty():
-		return []
-	return [cards[0]]
+## 单张：取手牌第一张；allowed_suits 非空时只取允许花色
+func _take_single(cards: Array, allowed_suits: Array = []) -> Array:
+	for c in cards:
+		var cd := c as CardData
+		if cd == null:
+			continue
+		if allowed_suits.is_empty() or allowed_suits.has(int(cd.suit)):
+			return [c]
+	return []
+
+
+## 把 EnemySkill.allowed_suits 转成 CardData.Suit 枚举值
+func _allowed_suit_values(skill) -> Array:
+	var out: Array = []
+	if skill == null:
+		return out
+	var raw = skill.get("allowed_suits")
+	if raw == null:
+		return out
+	for name in raw:
+		var key := str(name).strip_edges().to_upper()
+		if CardData.Suit.has(key):
+			out.append(int(CardData.Suit[key]))
+	return out
 
 
 ## 同点数 n 张

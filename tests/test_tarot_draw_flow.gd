@@ -49,6 +49,7 @@ func _ready() -> void:
 	_test_priority_choice()
 	_test_save_load_roundtrip()
 	_test_duplicate_card_id()
+	_test_begin_resolve()
 
 	Log.d("[test_tarot_draw_flow] ====== END ======")
 	if _failures > 0:
@@ -56,7 +57,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_tarot_draw_flow] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # =========================================================
@@ -146,6 +147,24 @@ func _test_duplicate_card_id() -> void:
 
 	var choices = state.draw_choices(false)
 	_assert_eq("下次抽牌仍为 3 张（2 候选 + 1 新）", str(choices.size()), "3")
+
+
+# =========================================================
+# Test 5: 新流程 begin_resolve 记录当前牌 + consume 归入已翻开
+# =========================================================
+func _test_begin_resolve() -> void:
+	var deck = _make_deck(4)
+	var state = TarotStateScript.new()
+	state.start_stage(deck, 99, [])
+	var choices = state.draw_choices(true)
+	var handle: String = choices[0]
+	state.select_card(handle)
+	state.begin_resolve(handle)
+	_assert_eq("begin_resolve 设 current_card_id", state.current_card_id, handle)
+	_assert_true("begin_resolve 进入 deck_consuming", state.deck_consuming.has(handle))
+	state.consume_current()
+	_assert_eq("consume 后 current_card_id 清空", state.current_card_id, "")
+	_assert_true("consume 后进入 deck_revealed", state.deck_revealed.has(handle))
 
 
 # =========================================================

@@ -27,6 +27,8 @@ enum TriggerType {
 @export_group("Condition")
 ## 最小层数：当前 stacks < 此值时不触发
 @export var min_stacks: int = 0
+## 周期/反应效果是否按层数重复触发（false 时只触发一次，由效果用 status_stacks 自行缩放）
+@export var scale_with_stacks: bool = true
 
 @export_group("Effects")
 ## 触发后执行的效果列表

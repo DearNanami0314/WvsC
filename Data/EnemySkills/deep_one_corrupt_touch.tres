@@ -20,6 +20,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 20
+allowed_suits = PackedStringArray()
 id = "deep_one_corrupt_touch"
 skill_name = "腐蚀之触"
 description = "对子：腐蚀玩家 1 张手牌，并造成 1 点伤害。"

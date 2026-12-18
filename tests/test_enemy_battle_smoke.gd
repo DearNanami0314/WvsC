@@ -2,7 +2,7 @@ extends Node
 
 # =========================================================
 # 怪物机制战斗装配 冒烟测试 (Demo 1.4)
-# 验证：battle.tscn 可加载、敌人已注入共享怪物牌堆与技能表
+# 验证：battle.tscn 可加载、敌人已注入独立怪物牌堆与技能表
 # 用法：godot --headless --path . res://tests/test_enemy_battle_smoke.tscn
 # =========================================================
 
@@ -63,7 +63,7 @@ func _finish() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_enemy_battle_smoke] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_true(label: String, cond: bool) -> void:

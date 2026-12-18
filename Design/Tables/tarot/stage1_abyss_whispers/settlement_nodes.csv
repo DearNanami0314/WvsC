@@ -1,0 +1,2 @@
+﻿id,stage,display_name,description,next_node_id,background,on_enter_effect,on_exit_effect,on_complete_effects,branch1_flag,branch1_op,branch1_value,branch1_target,branch2_flag,branch2_op,branch2_value,branch2_target,branch3_flag,branch3_op,branch3_value,branch3_target,branch4_flag,branch4_op,branch4_value,branch4_target,stats_to_show,settlement_title,settlement_subtitle,unlock_hint
+settlement,stage1_abyss_whispers,冒险结束,,$run_end,,,,,,>=,1,$run_end,,>=,1,,,>=,1,,,>=,1,,"[""battles_won"",""battles_fought"",""total_damage_taken"",""cards_destroyed""]",第一关 · 深渊低语 — 完成,下一关即将开启…,

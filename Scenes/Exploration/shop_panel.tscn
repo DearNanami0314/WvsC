@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c6mcub4aboij3"]
 
-[ext_resource type="Script" path="res://Scenes/Exploration/shop_panel.gd" id="1_sp"]
+[ext_resource type="Script" uid="uid://ei7spvx3vokd" path="res://Scenes/Exploration/shop_panel.gd" id="1_sp"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="2_theme"]
 
-[node name="ShopPanel" type="CanvasLayer"]
+[node name="ShopPanel" type="CanvasLayer" unique_id=290403473]
 layer = 5
 script = ExtResource("1_sp")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=2118531875]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -17,7 +17,7 @@ offset_right = -200.0
 offset_bottom = -60.0
 theme = ExtResource("2_theme")
 
-[node name="TitleLabel" type="Label" parent="Panel"]
+[node name="TitleLabel" type="Label" parent="Panel" unique_id=1479030166]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -26,11 +26,12 @@ offset_left = -200.0
 offset_top = 10.0
 offset_right = 200.0
 offset_bottom = 45.0
-horizontal_alignment = 1
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 30
 text = "商店"
+horizontal_alignment = 1
 
-[node name="GoldLabel" type="Label" parent="Panel"]
+[node name="GoldLabel" type="Label" parent="Panel" unique_id=132605419]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -39,11 +40,12 @@ offset_left = -200.0
 offset_top = 15.0
 offset_right = -20.0
 offset_bottom = 45.0
-horizontal_alignment = 2
+grow_horizontal = 0
 theme_override_font_sizes/font_size = 22
 text = "知识碎片: 0"
+horizontal_alignment = 2
 
-[node name="MessageLabel" type="Label" parent="Panel"]
+[node name="MessageLabel" type="Label" parent="Panel" unique_id=382553745]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -52,11 +54,11 @@ offset_left = -300.0
 offset_top = 48.0
 offset_right = 300.0
 offset_bottom = 78.0
-horizontal_alignment = 1
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 16
-text = ""
+horizontal_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel" unique_id=1372019747]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,14 +67,16 @@ offset_left = 40.0
 offset_top = 55.0
 offset_right = -40.0
 offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="CardsVBox" type="VBoxContainer" parent="Panel/ScrollContainer"]
+[node name="CardsVBox" type="VBoxContainer" parent="Panel/ScrollContainer" unique_id=45879931]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="LeaveButton" type="Button" parent="Panel"]
+[node name="LeaveButton" type="Button" parent="Panel" unique_id=90001189]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -83,5 +87,7 @@ offset_left = -80.0
 offset_top = -50.0
 offset_right = 80.0
 offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 22
 text = "离开"

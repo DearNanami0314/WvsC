@@ -1,0 +1,29 @@
+﻿id,stage,display_name,description,next_node_id,background,on_enter_effect,on_exit_effect,on_complete_effects,branch1_flag,branch1_op,branch1_value,branch1_target,branch2_flag,branch2_op,branch2_value,branch2_target,branch3_flag,branch3_op,branch3_value,branch3_target,branch4_flag,branch4_op,branch4_value,branch4_target,narrative_text,speaker,illustration
+emperor_buff,stage1_abyss_whispers,古老的祭司铠甲,,$tarot_reveal,res://Art/UI/background.png,"{""add_cards"":[],""add_modifiers"":{},""add_pre_battle_statuses"":{""avalon_protection"":2},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":0,""heal_amount"":0,""is_rest"":false,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你找到一套古老的祭司铠甲，上面的符文仍在微微发光。穿戴后，你感到一种沉稳的力量笼罩全身。
+
+（获得护盾加成 — 持续性战斗前置状态：每场战斗开始获得 2 层阿瓦隆庇护）",旁白,
+empress_reward,stage1_abyss_whispers,坍塌的粮仓,,$tarot_reveal,res://Art/Scene/campfire.png,"{""add_cards"":[],""add_modifiers"":{},""add_pre_battle_statuses"":{},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":5,""heal_amount"":8,""is_rest"":false,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你在坍塌的粮仓里找到未被污染的补给。这些食物和水足以支撑你继续前行。
+
+（获得 5 金币，回复 8 点生命）",旁白,
+prologue,stage1_abyss_whispers,圆桌厅堂,,$tarot_reveal,res://Art/Scene/hall.png,,,"[{""params"":{""flag"":""investigation_started"",""value"":1.0},""script"":""res://Core/Effects/set_flag_effect.gd""}]",,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你是一名流浪的魔术师，因追寻异象来到这个被遗忘的时空。圆桌厅堂的烛火无风自动，空气中弥漫着不属于现世的气息。
+
+你听说远方村落正被某种「疯狂」侵蚀——人们看见不该看见的东西，口中念着不属于人类的语言。你整理行装，准备出发。
+
+【第一关 · 深渊低语】",旁白,
+star_puzzle,stage1_abyss_whispers,祭坛解谜,,$tarot_reveal,res://Art/UI/background.png,,,"[{""params"":{""flag"":""abyss_qualified"",""value"":1.0},""script"":""res://Core/Effects/set_flag_effect.gd""}]",,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你来到祭坛遗迹，几座石像围绕着一块刻满星星图案的石板。星星的位置错位了，仿佛在等待谁将它们归位。墙壁上的铭文写着：「只有抬头看见真理的人，才能打开通往深渊的门。」
+
+你仔细观察星星的排列，将它们一一归位。石板发出低沉的轰鸣，地面开始震动——通往深渊的门，打开了。
+
+（解谜成功，获得进入深渊的资格）",旁白,
+strength_buff,stage1_abyss_whispers,奇异神像,,$tarot_reveal,res://Art/UI/background.png,"{""add_cards"":[],""add_modifiers"":{""cards_per_turn"":1.0},""add_pre_battle_statuses"":{},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":0,""heal_amount"":0,""is_rest"":false,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你触摸了一尊奇异神像，感受到某种力量流入身体。这种感觉是永久的，不会随战斗消散。
+
+（永久提升每回合抽牌数 +1）",旁白,
+sun_jackpot,stage1_abyss_whispers,古代圣物,,$tarot_reveal,res://Art/UI/background.png,"{""add_cards"":[""res://Data/Cards/hearts_q.tres""],""add_modifiers"":{},""add_pre_battle_statuses"":{},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":15,""heal_amount"":10,""is_rest"":false,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你在祭坛前找到了古代圣物。金色的光芒照耀着整个空间，你能感受到其中蕴含的强大力量。
+
+（获得 15 金币，回复 10 点生命，获得稀有卡牌）",旁白,
+temperance_rest,stage1_abyss_whispers,山洞中的休息,,$tarot_reveal,res://Art/Scene/campfire.png,"{""add_cards"":[],""add_modifiers"":{},""add_pre_battle_statuses"":{},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":0,""heal_amount"":12,""is_rest"":true,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你在山洞中休息，补充了水和食物。清冽的泉水洗涤了你的疲惫，也洗去了一些侵蚀你心智的阴影。
+
+（恢复 12 点生命）",旁白,
+tower_rest,stage1_abyss_whispers,废弃的教堂,,$tarot_reveal,res://Art/Scene/campfire.png,"{""add_cards"":[],""add_modifiers"":{},""add_pre_battle_statuses"":{},""damage_amount"":0,""destroy_random_cards"":0,""discard_from_draw"":0,""environment_duration"":-2,""environment_mode"":""replace"",""gold_change"":0,""heal_amount"":15,""is_rest"":true,""set_field"":"""",""set_flag_values"":{},""set_flags"":[],""set_weather"":""""}",,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,"你找到一座废弃的教堂，虽然屋顶已经坍塌，但墙壁上的圣符仍在发光。这里相对安全，可以好好休息一下。
+
+（休息：回复 15 点生命）",旁白,

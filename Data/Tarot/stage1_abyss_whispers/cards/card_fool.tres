@@ -2,9 +2,7 @@
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/0_fool.png" id="2_art"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_tumua"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_mwk6a"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/fool_event.tres" id="node_1"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,4 +13,3 @@ description = "被污染的农田 — 稻草人的诱惑"
 art_texture = ExtResource("2_art")
 entry_node_id = "fool_event"
 tags = PackedStringArray("event", "choice")
-node_pool = Array[ExtResource("2_tumua")]([ExtResource("node_1")])

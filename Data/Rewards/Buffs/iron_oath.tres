@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleBuffData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_buff_data.gd" id="1_hjv2w"]
+
+[resource]
+script = ExtResource("1_hjv2w")
+id = "iron_oath"
+buff_name = "铁誓"
+description = "每场战斗开始时获得 1 层阿瓦隆庇护。"
+duration_battles = 2
+pre_battle_statuses = [{
+"stacks": 1,
+"status_id": "avalon_protection"
+}]

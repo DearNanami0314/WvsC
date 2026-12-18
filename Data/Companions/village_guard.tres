@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CompanionData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_6842j"]
+[ext_resource type="Script" path="res://CustomResources/companion_data.gd" id="2_ho3sn"]
+
+[sub_resource type="Resource" id="Resource_6842j"]
+script = ExtResource("1_6842j")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 4
+}
+
+[resource]
+script = ExtResource("2_ho3sn")
+id = "village_guard"
+companion_name = "村民护卫"
+description = "回合结束时为你提供 4 点护甲。"
+icon_path = "res://Art/Scene/villager.png"
+effects = Array[ExtResource("1_6842j")]([SubResource("Resource_6842j")])

@@ -1,0 +1,2 @@
+﻿id,stage,display_name,description,next_node_id,background,on_enter_effect,on_exit_effect,on_complete_effects,branch1_flag,branch1_op,branch1_value,branch1_target,branch2_flag,branch2_op,branch2_value,branch2_target,branch3_flag,branch3_op,branch3_value,branch3_target,branch4_flag,branch4_op,branch4_value,branch4_target,battle_config,victory_next_node,defeat_next_node,rewards_gold,rewards_cards,rewards_random_card_pool
+death_1_battle,hidden,变异的村民,,,,,,,,>=,1,$tarot_reveal,,>=,1,,,>=,1,,,>=,1,,res://Data/Battles/elite_priest_battle.tres,$tarot_reveal,,15,[],[]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_pb11v"]
+
+[resource]
+script = ExtResource("1_pb11v")
+id = "undying"
+trait_name = "不死"
+description = "首次受到致命伤害时生命归零并进入亡魂；亡魂消散后死亡。"
+handler = "undying"

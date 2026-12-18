@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # TarotState 单元测试 (Demo 1.1 P1-T6)
@@ -88,7 +88,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_tarot_state] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # =========================================================

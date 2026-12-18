@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_rispp"]
+
+[resource]
+script = ExtResource("1_rispp")
+id = "fate_convergence"
+trait_name = "命线收束"
+description = "有该词条的怪物以纯偶数牌堆进行战斗（2/4/6/8/10/Q）。"
+handler = "deck_even"
+deck_mode = "even"

@@ -1,0 +1,3 @@
+﻿id,companion_name,description,icon_path,target
+village_guard,村民护卫,回合结束时为你提供 4 点护甲。,res://Art/Scene/villager.png,player
+hunting_hound,猎犬,回合结束时撕咬一名敌人，造成 3 点伤害。,res://Art/Enemies/test_enemy.png,single_enemy

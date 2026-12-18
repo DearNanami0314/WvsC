@@ -61,19 +61,7 @@ func start_new_run(run_config: RunConfig) -> void:
 	if run_config == null:
 		push_error("[RunManager] start_new_run: run_config 为空")
 		return
-
-	# 1. 创建角色状态
-	character_stats = CHARACTER_STATS_SCRIPT.new()
-	character_stats.init_from_data(run_config.character_data)
-	# 覆盖初始金币
-	if run_config.starting_gold > 0:
-		character_stats.gold = run_config.starting_gold
-
-	# 2. 创建周目状态
-	run_state = RunState.new()
-	run_state.init(run_config)
-
-	# 3. 切换到探索场景
+	_init_new_run(run_config)
 	Log.d("[RunManager] ====== 新周目开始: %s ======" % run_config.display_name)
 	_transition_to_exploration()
 
@@ -88,6 +76,12 @@ func start_new_demo_run(campaign: CampaignData = null, seed_text: String = "") -
 	config.run_seed = RunSeed.parse(seed_text)
 	if not config.run_seed_text.is_empty():
 		Log.s("使用固定种子：%s (seed=%d)" % [config.run_seed_text, config.run_seed], "SYSTEM")
+	_init_new_run(config)
+	Log.s("新周目已启动：%s" % config.display_name, "SYSTEM")
+	_transition_to_exploration()
+
+
+func _init_new_run(config: RunConfig) -> void:
 	character_stats = CHARACTER_STATS_SCRIPT.new()
 	character_stats.init_from_data(config.character_data)
 	# 覆盖初始金币（campaign.starting_gold）
@@ -97,8 +91,6 @@ func start_new_demo_run(campaign: CampaignData = null, seed_text: String = "") -
 		character_stats.loop_count = 1
 	run_state = RunState.new()
 	run_state.init(config)
-	Log.s("新周目已启动：%s" % config.display_name, "SYSTEM")
-	_transition_to_exploration()
 
 
 ## 主菜单调用 — 从存档加载周目（返回是否成功）
@@ -112,7 +104,14 @@ func load_saved_run() -> bool:
 	if save_data.is_empty():
 		return false
 
-	var config := _build_run_config_from_campaign(GATE_OF_BOUNDARY_CAMPAIGN)
+	var campaigns = load("res://Generated/campaign_registry.gd")
+	var run_id := str(save_data.get("run_config_id", ""))
+	var campaign: CampaignData = campaigns.get_entry(run_id) if campaigns != null else null
+	if campaign == null:
+		if not run_id.is_empty():
+			push_warning("[RunManager] 存档剧本 %s 不存在，回退默认剧本" % run_id)
+		campaign = GATE_OF_BOUNDARY_CAMPAIGN
+	var config := _build_run_config_from_campaign(campaign)
 	if config == null:
 		return false
 
@@ -132,19 +131,44 @@ func load_saved_run() -> bool:
 	return true
 
 
-## 加载周目（从存档）
-func load_run(run_save: Dictionary, character_save: Dictionary, run_config: RunConfig) -> void:
-	run_state = RunState.new()
-	run_state.run_config = run_config
-	run_state.load_from_save(run_save)
+## 当前周目统一的随机数发生器（无周目时回退到全局随机）
+func get_run_rng() -> RandomNumberGenerator:
+	if run_state != null and run_state.rng != null:
+		return run_state.rng
+	return null
 
-	character_stats = CHARACTER_STATS_SCRIPT.new()
-	character_stats.load_from_save(character_save)
 
-	Log.d("[RunManager] ====== 周目已加载: %s (当前节点=%s) ======" % [
-		run_config.display_name, run_state.current_node_id
-	])
-	_transition_to_exploration()
+## 使用周目 RNG 洗牌（无周目时回退全局）
+func shuffle_array(arr: Array) -> void:
+	var rng := get_run_rng()
+	if rng == null:
+		arr.shuffle()
+		return
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+
+
+## 使用周目 RNG 取 [0, size) 随机下标（无周目时回退全局）
+func rand_int(size: int) -> int:
+	if size <= 0:
+		return 0
+	var rng := get_run_rng()
+	if rng == null:
+		return randi() % size
+	return rng.randi_range(0, size - 1)
+
+
+## 使用周目 RNG 取 [lo, hi] 随机整数（无周目时回退全局）
+func rand_range_int(lo: int, hi: int) -> int:
+	if hi <= lo:
+		return lo
+	var rng := get_run_rng()
+	if rng == null:
+		return randi_range(lo, hi)
+	return rng.randi_range(lo, hi)
 
 
 ## 结束周目
@@ -210,18 +234,28 @@ func start_battle(node: BattleNode) -> void:
 	call_deferred("_do_change_scene", BATTLE_SCENE)
 
 
-## 战斗结束回调（由 VictoryScreen 调用）
-func on_battle_resolved(result: String) -> void:
+## 战斗结束回调（由 VictoryScreen / RewardScreen 调用）
+## rewards_already_granted=true 时不再走旧的静默发奖，避免双发
+func on_battle_resolved(result: String, rewards_already_granted: bool = false) -> void:
 	Log.d("[RunManager] ====== on_battle_resolved 入口: result=%s ======" % result)
 	_last_battle_result = result
 	Log.d("[RunManager] _last_battle_result 已设置: %s" % _last_battle_result)
 	Log.d("[RunManager] _pending_battle_node=%s" % str(_pending_battle_node))
 
-	# 发放奖励（仅胜利时）
+	# 战斗统计：每场战斗记一次出手数；胜利再记胜场
+	if character_stats != null:
+		character_stats.add_stat("battles_fought", 1)
+		if result == "Victorious!":
+			character_stats.add_stat("battles_won", 1)
+
+	# 发放奖励（仅胜利时；奖励界面已发放则跳过）
 	if result == "Victorious!" and _pending_battle_node != null:
-		Log.d("[RunManager] 开始发放奖励...")
-		_grant_battle_rewards(_pending_battle_node)
-		Log.d("[RunManager] 奖励发放完成")
+		if not rewards_already_granted:
+			Log.d("[RunManager] 开始发放奖励（旧路径）...")
+			_grant_battle_rewards(_pending_battle_node)
+			Log.d("[RunManager] 奖励发放完成")
+		else:
+			Log.d("[RunManager] 奖励已由 RewardScreen 发放，跳过旧路径")
 	else:
 		Log.d("[RunManager] 跳过奖励发放（非胜利或无 _pending_battle_node）")
 
@@ -284,14 +318,19 @@ func _grant_battle_rewards(node: BattleNode) -> void:
 			Log.d("[RunManager] 已添加卡牌到 draw_pile: %s" % inst.id)
 	# 随机卡牌奖励
 	if not node.rewards_random_card_pool.is_empty():
-		var pick := node.rewards_random_card_pool[randi() % node.rewards_random_card_pool.size()]
+		var pool := node.rewards_random_card_pool
+		var pick_idx: int
+		var rng := get_run_rng()
+		if rng != null:
+			pick_idx = rng.randi_range(0, pool.size() - 1)
+		else:
+			pick_idx = randi() % pool.size()
+		var pick = pool[pick_idx]
 		if pick != null:
 			var inst := CardInstance.from_template(pick)
 			if inst:
 				character_stats.add_card_to_draw_pile(inst)
 				Log.d("[RunManager] 随机卡牌奖励已添加: %s" % inst.id)
-	# 统计
-	character_stats.add_stat("battles_won", 1)
 	Log.d("[RunManager] _grant_battle_rewards 完成: draw_pile=%d" % character_stats.draw_pile.size())
 
 
@@ -386,24 +425,24 @@ func _execute_tarot_manipulations(card: TarotCard) -> void:
 	await tarot_stack.resolve_all()
 
 
-## 公共接口：执行一组塔罗操控效果（供 ExplorationManager 选项选择时调用）
-func execute_manipulations(manipulations: Array[ConfiguredEffect], source_id: String = "") -> void:
-	if run_state == null or run_state.tarot_state == null:
-		push_warning("[RunManager] execute_manipulations: 无活跃塔罗状态")
-		return
-	if manipulations.is_empty():
+## 公共接口：执行一组 ConfiguredEffect（探索/节点完成等）
+func execute_effects(effects: Array, source_id: String = "", extra_context: Dictionary = {}) -> void:
+	if effects.is_empty():
 		return
 	var EffectStackScript := preload("res://Core/Resolver/effect_stack.gd")
-	var tarot_stack: EffectStack = EffectStackScript.new()
+	var stack: EffectStack = EffectStackScript.new()
 	var context := {
-		"tarot_state": run_state.tarot_state,
-		"run_config": run_state.run_config,
+		"tarot_state": run_state.tarot_state if run_state != null else null,
+		"run_config": run_state.run_config if run_state != null else null,
 		"source_card_id": source_id,
 		"character_stats": character_stats,
+		"run_state": run_state,
 		"deck_manager": null,
 		"player_controller": null,
 	}
-	for ce in manipulations:
+	for key in extra_context.keys():
+		context[key] = extra_context[key]
+	for ce in effects:
 		if ce == null:
 			continue
 		var script_path: String = ce.effect_script_path
@@ -413,9 +452,17 @@ func execute_manipulations(manipulations: Array[ConfiguredEffect], source_id: St
 			continue
 		var effect: BaseEffect = script.new()
 		effect.setup(ce.params)
-		tarot_stack.push(effect, context)
-	await tarot_stack.resolve_all()
-	Log.d("[RunManager] 已执行 %d 个操控效果 (source=%s)" % [manipulations.size(), source_id])
+		stack.push(effect, context)
+	await stack.resolve_all()
+	Log.d("[RunManager] 已执行 %d 个效果 (source=%s)" % [effects.size(), source_id])
+
+
+## 公共接口：执行一组塔罗操控效果（供 ExplorationManager 选项选择时调用）
+func execute_manipulations(manipulations: Array[ConfiguredEffect], source_id: String = "") -> void:
+	if run_state == null or run_state.tarot_state == null:
+		push_warning("[RunManager] execute_manipulations: 无活跃塔罗状态")
+		return
+	await execute_effects(manipulations, source_id)
 
 
 ## 获取当前塔罗牌(已翻未消化)
@@ -423,12 +470,18 @@ func get_current_tarot_card() -> TarotCard:
 	if run_state == null or run_state.tarot_state == null:
 		return null
 	var id: String = run_state.tarot_state.current_card_id
+	if id.is_empty() and not run_state.tarot_state.deck_consuming.is_empty():
+		id = run_state.tarot_state.deck_consuming.back()
 	if id.is_empty():
 		return null
+	var card_id := TarotState.card_id_of(id)
 	var stage: TarotDeck = get_current_stage()
 	if stage != null:
-		return stage.get_card_by_id(TarotState.card_id_of(id))
-	return null
+		var card := stage.get_card_by_id(card_id)
+		if card != null:
+			return card
+	# 隐藏塔罗牌不在当前 stage 的 cards 里，回退到周目范围查找
+	return find_tarot_card_anywhere(card_id)
 
 
 ## 在周目范围内按 card_id 查塔罗牌

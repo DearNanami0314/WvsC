@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_x6i3y"]
+
+[resource]
+script = ExtResource("1_x6i3y")
+id = "corruption"
+title = "污染"
+summary = "一种内置卡牌状态。"
+body = "参与牌型时伤害/回收减半；抽到时额外弃 1 张；玩家回合结束净化。"
+keywords = PackedStringArray("污染", "腐蚀")

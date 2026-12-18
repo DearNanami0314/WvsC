@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RewardProfileData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/reward_entry_data.gd" id="1_e1p77"]
+[ext_resource type="Script" path="res://CustomResources/reward_profile_data.gd" id="2_4jbod"]
+
+[sub_resource type="Resource" id="Resource_e1p77"]
+script = ExtResource("1_e1p77")
+kind = 3
+choice_count = 3
+
+[sub_resource type="Resource" id="Resource_4jbod"]
+script = ExtResource("1_e1p77")
+choice_count = 3
+
+[resource]
+script = ExtResource("2_4jbod")
+id = "death_battle"
+display_name = "死神的礼物"
+description = "精英战斗掉落 BUFF 与卡牌。"
+entries = Array[ExtResource("1_e1p77")]([SubResource("Resource_e1p77"), SubResource("Resource_4jbod")])

@@ -1,9 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cuytaw86laf8j"]
 
-[ext_resource type="Script" path="res://Scenes/UI/intent_ui.gd" id="1_intent"]
+[ext_resource type="Script" uid="uid://c77n5vh1hsbxc" path="res://Scenes/UI/intent_ui.gd" id="1_intent"]
 
-[node name="IntentUI" type="PanelContainer"]
-layout_mode = 3
+[node name="IntentUI" type="PanelContainer" unique_id=200675112]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -14,14 +13,14 @@ offset_bottom = 14.0
 grow_horizontal = 0
 script = ExtResource("1_intent")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=115754214]
 layout_mode = 2
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 1
 theme_override_constants/margin_right = 2
 theme_override_constants/margin_bottom = 1
 
-[node name="IntentLabel" type="Label" parent="MarginContainer"]
+[node name="IntentLabel" type="Label" parent="MarginContainer" unique_id=935979246]
 layout_mode = 2
 text = "Intent: —"
 horizontal_alignment = 1

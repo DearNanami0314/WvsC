@@ -117,6 +117,8 @@ func _resolve_targets(context: Dictionary) -> Array:
 				if not BattleQuery.is_dead(e):
 					out.append(e)
 			return out
+		"enemies_by_id":
+			return BattleQuery.enemies_by_id(context, str(params.get("enemy_id", "")))
 		_:
 			return context.get("targets", [])
 

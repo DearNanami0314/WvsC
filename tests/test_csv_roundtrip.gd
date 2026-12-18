@@ -31,7 +31,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_csv_roundtrip] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _roundtrip(table_id: String) -> void:

@@ -2,3 +2,7 @@
 berserk,1,1,damage,3,,,,
 poison,1,1,dot,1,,poison,,
 thorns,1,1,damage,1,,,,
+separation,1,1,player_damage,3,,,,"{""amount_expr"":""status_stacks * 3""}"
+separation,1,2,apply_status,,1,,fraying,"{""stacks_expr"":""status_stacks""}"
+absorption,1,1,heal_enemy,3,,,,"{""amount_expr"":""status_stacks * 3""}"
+absorption,1,2,apply_status,,1,,vigor,"{""stacks_expr"":""status_stacks""}"

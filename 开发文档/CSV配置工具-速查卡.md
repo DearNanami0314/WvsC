@@ -9,6 +9,9 @@ godot --headless --path . res://tools/csv_cli.tscn -- export all          # .tre
 godot --headless --path . res://tools/csv_cli.tscn -- import all --dry    # 预览
 godot --headless --path . res://tools/csv_cli.tscn -- import all          # CSV → .tres（并生成注册表）
 godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只生成注册表
+godot --headless --path . res://tools/node_csv_cli.tscn -- export          # 节点 .tres → 分类型 CSV
+godot --headless --path . res://tools/node_csv_cli.tscn -- import --apply  # 分类型 CSV → nodes/<type>/
+godot --headless --path . res://tools/node_index_cli.tscn                  # 重新生成节点索引
 ```
 
 编辑器：**项目设置 → 插件 → 启用 `CSV ↔ TRES`** → 底部面板「CSV ↔ TRES」有 导出 / 导入 / 生成注册表 + Dry-run。
@@ -29,8 +32,10 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 | 角色 | `characters/characters.csv` + `character_skills.csv` | 初始属性 + `starting_deck` + 技能槽位 |
 | 商店 | `shops/shops.csv` | 随机货架/稀有度权重/价格/刷新/删卡 |
 | 天气/场地 | `environments/environments.csv` + 触发器子表 | 1 天气 + 1 场地，默认宁静/虚空 |
+| 百科 | `encyclopedia/encyclopedia.csv` | 帮助「百科」页的概念条目（状态/词条/卡牌状态自动生成） |
 | 塔罗关卡 | `tarot/<关卡>/cards.csv` + `card_effect.csv` + `deck.csv` + `deck_constraints.csv` + `deck_effect.csv` | 一幕一套 |
 | 共享隐藏牌 | `tarot/hidden/cards.csv` + `card_effect.csv` | 各关之外，可重复使用 |
+| 探索节点 | `tarot/<关卡>/<type>_nodes.csv` | 分 narrative/choice/battle/shop/settlement/card_check；嵌套效果/选项用 JSON |
 
 ## 三、写法
 
@@ -60,7 +65,13 @@ godot --headless --path . res://tools/csv_cli.tscn -- registry            # 只�
 
 ## 四、效果别名（`effect` 列）
 
-`damage` `dot` `player_damage` `heal` `block` `strip_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card` `set_environment`
+`damage` `dot` `player_damage` `heal` `block` `strip_block` `reduce_block` `draw` `buff_draw` `apply_status` `cleanse` `corruption` `cycle` `scry` `discard` `discard_cards` `discard_from_draw` `destroy_from_discard` `destroy_selected` `execute` `sequence` `conditional` `repeat_until` `enemy_discard` `enemy_draw` `replay_last_skill` `damage_lowest_enemy_chain` `set_var` `passive_bonus` `transform_card` `set_environment`
+
+`reduce_block`：减少目标护甲；填 `amount` 为固定值，留空/0 清空当前护甲；无护甲时跳过。
+
+`cleanse`：`target_scope=self` 净化玩家自己；`target_scope=targets` 净化当前技能目标（敌方自我净化用）。
+
+怪物没有手牌：对怪物弃牌统一从威势（planned might）中弃，使用 `enemy_discard`，或 `discard` + `target_scope=targets`。
 
 通用列：`amount`（数值）、`stacks`（层数/弱点数值）、`damage_type`、`status`（状态 id）、`extra_params`（JSON 兜底）。
 
@@ -90,7 +101,7 @@ culling_blade,3,1,if_false,damage,5,
 > 循环体用 `slot=body`，参数写 `stop_condition` / `max_repeats`；`repeat_count` 每个循环独立。
 
 条件变量（推荐用 `info.xxx`）：
-`target_hp` `target_max_hp` `target_block` `target_dead` `caster_hp` `caster_max_hp` `caster_block` `caster_dead` `enemy_count` `lowest_enemy_hp` `highest_enemy_hp` `hand_size` `draw_pile_size` `discard_pile_size` `deck_total` `gold` `turn_number` `repeat_count` `cards_played_this_turn` `skills_used_this_turn` `cards_drawn_this_turn` `cards_discarded_this_turn` `damage_dealt_this_turn` `damage_taken_this_turn` `heal_this_turn` `block_gained_this_turn` `target_<状态id>` `caster_<状态id>`
+`target_hp` `target_max_hp` `target_block` `target_dead` `caster_hp` `caster_max_hp` `caster_block` `caster_dead` `enemy_count` `same_type_enemy_count` `lowest_enemy_hp` `highest_enemy_hp` `hand_size` `draw_pile_size` `discard_pile_size` `deck_total` `gold` `turn_number` `repeat_count` `cards_played_this_turn` `skills_used_this_turn` `cards_drawn_this_turn` `cards_discarded_this_turn` `damage_dealt_this_turn` `damage_taken_this_turn` `heal_this_turn` `block_gained_this_turn` `target_<状态id>` `caster_<状态id>`
 
 旧变量仍可用：`target_hp` `target_block` `target_dead` `caster_hp` `caster_dead` `repeat_count`。
 

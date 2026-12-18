@@ -12,9 +12,31 @@ extends CardData
 # =========================================================
 
 const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
+const CardStatusInstanceScript := preload("res://Core/Cards/card_status_instance.gd")
 
-## 腐蚀标记 — 被腐蚀的牌不可用于组建牌型
-var corrupted: bool = false
+## 卡牌状态（Array[CardStatusInstance]）
+var statuses: Array = []
+
+## 污染兼容属性：实际读写内置卡牌状态 `corrupted`
+var corrupted: bool:
+	get:
+		return has_card_status("corrupted")
+	set(value):
+		if value:
+			if not has_card_status("corrupted"):
+				var registry = _get_card_status_registry()
+				if registry == null:
+					return
+				var data = registry.get_entry("corrupted")
+				if data is CardStatusData:
+					var inst = CardStatusInstanceScript.new()
+					inst.data = data
+					inst.duration = CardTransformScript.duration_from_string(data.duration_default)
+					inst.source = "corrupted"
+					statuses.append(inst)
+					Events.card_status_changed.emit(self, inst)
+		else:
+			remove_card_status("corrupted")
 
 ## 唯一实例ID — 用于 UI 选中区分同 id 的不同实例
 var instance_id: String = ""
@@ -40,8 +62,11 @@ static func from_template(data: CardData) -> CardInstance:
 	return inst
 
 
+static var _next_instance_seq: int = 0
+
 static func _gen_instance_id() -> String:
-	return "ci_" + str(Time.get_ticks_msec()) + "_" + str(randi() % 100000)
+	_next_instance_seq += 1
+	return "ci_" + str(Time.get_ticks_msec()) + "_" + str(_next_instance_seq)
 
 
 # =========================================================
@@ -101,6 +126,118 @@ func is_transformed() -> bool:
 
 func get_base_id() -> String:
 	return base_card.id if base_card != null else id
+
+
+# =========================================================
+# 卡牌状态 (Demo 1.8-P2)
+# =========================================================
+
+func has_card_status(status_id: String) -> bool:
+	for st in statuses:
+		if st != null and st.data != null and st.data.id == status_id:
+			return true
+	return false
+
+
+func get_card_status(status_id: String):
+	for st in statuses:
+		if st != null and st.data != null and st.data.id == status_id:
+			return st
+	return null
+
+
+## 施加/刷新一个状态实例（Refresh 刷新时长，Stack 叠层）
+func apply_card_status(inst) -> void:
+	if inst == null or inst.data == null:
+		return
+	var existing = get_card_status(inst.data.id)
+	if existing != null:
+		if inst.data.stack_behavior == CardStatusData.StackBehavior.Stack:
+			existing.stacks = mini(existing.stacks + inst.stacks, maxi(inst.data.max_stacks, 1))
+		existing.duration = inst.duration
+		existing.source = inst.source
+		Events.card_status_changed.emit(self, existing)
+		return
+	inst.stacks = clampi(inst.stacks, 1, maxi(inst.data.max_stacks, 1))
+	statuses.append(inst)
+	Events.card_status_changed.emit(self, inst)
+
+
+func remove_card_status(status_id: String) -> bool:
+	for i in range(statuses.size() - 1, -1, -1):
+		var st = statuses[i]
+		if st != null and st.data != null and st.data.id == status_id:
+			statuses.remove_at(i)
+			Events.card_status_changed.emit(self, null)
+			return true
+	return false
+
+
+func expire_card_status_duration(duration: int) -> bool:
+	var kept: Array = []
+	var changed := false
+	for st in statuses:
+		if st != null and st.duration == duration:
+			changed = true
+		else:
+			kept.append(st)
+	if not changed:
+		return false
+	statuses.clear()
+	statuses.append_array(kept)
+	Events.card_status_changed.emit(self, null)
+	return true
+
+
+## 牌型辨识时是否应视为不存在
+func is_play_blocked() -> bool:
+	for st in statuses:
+		if st != null and st.data != null and st.data.play_blocked:
+			return true
+	return false
+
+
+func get_status_labels() -> Array:
+	var out: Array = []
+	for st in statuses:
+		if st == null or st.data == null:
+			continue
+		var text := str(st.data.status_name)
+		if st.stacks > 1:
+			text += "×%d" % st.stacks
+		out.append(text)
+	return out
+
+
+func get_status_tooltip() -> String:
+	var parts: Array = []
+	for st in statuses:
+		if st == null or st.data == null:
+			continue
+		parts.append("%s：%s" % [st.data.status_name, st.data.description])
+	return "\n".join(parts)
+
+
+func serialize_statuses() -> Array:
+	var out: Array = []
+	for st in statuses:
+		if st != null:
+			out.append(st.to_dict())
+	return out
+
+
+func deserialize_statuses(raw: Array) -> void:
+	statuses.clear()
+	for item in raw:
+		var inst = CardStatusInstanceScript.from_dict(item)
+		if inst != null:
+			statuses.append(inst)
+
+
+## 延迟加载注册表：首次导入时注册表可能还没生成
+static func _get_card_status_registry():
+	var path := "res://Generated/card_status_registry.gd"
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 # =========================================================

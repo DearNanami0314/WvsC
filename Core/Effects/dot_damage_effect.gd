@@ -40,6 +40,9 @@ func execute(context: Dictionary) -> void:
 		var tgt_sc := _find_status_component(target as Node)
 		if tgt_sc and tgt_sc.has_method("modify_incoming_damage"):
 			final_total = tgt_sc.modify_incoming_damage(total, damage_type)
+		var tgt_traits := _find_trait_component(target as Node)
+		if tgt_traits != null and tgt_traits.has_method("modify_damage_interaction"):
+			final_total = tgt_traits.modify_damage_interaction(final_total, damage_type)
 		if final_total <= 0:
 			Log.s("DoT 被免疫/抗性抵消 → %s (type=%s, stacks=%d)" % [(target as Node).name, damage_type, stacks], "DAMAGE")
 			continue
@@ -52,11 +55,19 @@ func execute(context: Dictionary) -> void:
 
 
 func _find_status_component(target: Node) -> Node:
+	return _find_component_on_target(target, "StatusComponent")
+
+
+func _find_trait_component(target: Node) -> Node:
+	return _find_component_on_target(target, "EnemyTraitComponent")
+
+
+func _find_component_on_target(target: Node, node_name: String) -> Node:
 	if target == null:
 		return null
-	if target.has_node("StatusComponent"):
-		return target.get_node("StatusComponent")
+	if target.has_node(node_name):
+		return target.get_node(node_name)
 	var parent := target.get_parent()
-	if parent and parent.has_node("StatusComponent"):
-		return parent.get_node("StatusComponent")
+	if parent and parent.has_node(node_name):
+		return parent.get_node(node_name)
 	return null

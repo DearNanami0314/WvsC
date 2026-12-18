@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://breward001"]
+
+[ext_resource type="Script" uid="uid://ddv8hdu0l4uvb" path="res://Scenes/Battle/reward_screen.gd" id="1_script"]
+
+[node name="RewardScreen" type="CanvasLayer" unique_id=1514775977]
+script = ExtResource("1_script")
+
+[node name="BG" type="ColorRect" parent="." unique_id=446926640]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.72)
+
+[node name="Panel" type="Panel" parent="." unique_id=337000358]
+offset_left = 220.0
+offset_top = 40.0
+offset_right = 1060.0
+offset_bottom = 680.0
+
+[node name="VBox" type="VBoxContainer" parent="Panel" unique_id=1202531609]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = -16.0
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/VBox" unique_id=1208259626]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "胜利"
+horizontal_alignment = 1
+
+[node name="Gold" type="Label" parent="Panel/VBox" unique_id=1139995801]
+layout_mode = 2
+text = "获得金币：0"
+horizontal_alignment = 1
+
+[node name="Fixed" type="Label" parent="Panel/VBox" unique_id=2006410288]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Groups" type="VBoxContainer" parent="Panel/VBox" unique_id=41931714]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/VBox" unique_id=1321856877]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Confirm" type="Button" parent="Panel/VBox/Buttons" unique_id=106386609]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "确认领取"
+
+[node name="Skip" type="Button" parent="Panel/VBox/Buttons" unique_id=1802008776]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "跳过选择"

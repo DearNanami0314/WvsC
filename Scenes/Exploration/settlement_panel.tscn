@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtrs56hmogyfi"]
 
-[ext_resource type="Script" path="res://Scenes/Exploration/settlement_panel.gd" id="1_stp"]
+[ext_resource type="Script" uid="uid://cdq7dwqa0pqsy" path="res://Scenes/Exploration/settlement_panel.gd" id="1_stp"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="2_theme"]
 
-[node name="SettlementPanel" type="CanvasLayer"]
+[node name="SettlementPanel" type="CanvasLayer" unique_id=276540427]
 layer = 10
 script = ExtResource("1_stp")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=2074245352]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -17,7 +17,7 @@ offset_right = -400.0
 offset_bottom = -120.0
 theme = ExtResource("2_theme")
 
-[node name="TitleLabel" type="Label" parent="Panel"]
+[node name="TitleLabel" type="Label" parent="Panel" unique_id=2006923133]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -26,11 +26,12 @@ offset_left = -200.0
 offset_top = 20.0
 offset_right = 200.0
 offset_bottom = 65.0
-horizontal_alignment = 1
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 40
 text = "冒险结束"
+horizontal_alignment = 1
 
-[node name="StatsLabel" type="Label" parent="Panel"]
+[node name="StatsLabel" type="Label" parent="Panel" unique_id=459990564]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,13 +40,14 @@ offset_left = 40.0
 offset_top = 80.0
 offset_right = -40.0
 offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
-text = ""
 
-[node name="SubtitleLabel" type="Label" parent="Panel"]
+[node name="SubtitleLabel" type="Label" parent="Panel" unique_id=84678512]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -56,11 +58,12 @@ offset_left = -300.0
 offset_top = -80.0
 offset_right = 300.0
 offset_bottom = -50.0
-horizontal_alignment = 1
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 18
-text = ""
+horizontal_alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Panel"]
+[node name="ContinueButton" type="Button" parent="Panel" unique_id=1845376200]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -71,5 +74,7 @@ offset_left = -80.0
 offset_top = -40.0
 offset_right = 80.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 22
 text = "继续"

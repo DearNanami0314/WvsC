@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_6bbob"]
+
+[resource]
+script = ExtResource("1_6bbob")
+id = "tough"
+trait_name = "强韧"
+description = "回合结束时，自身负面状态额外减少 1 层。"
+handler = "tough"

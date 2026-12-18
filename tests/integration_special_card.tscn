@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bispcard00001"]
 
-[ext_resource type="Script" path="res://tests/integration_special_card.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://d25iyx0rxnwrp" path="res://tests/integration_special_card.gd" id="1_test"]
 
-[node name="IntegrationSpecialCard" type="Node"]
+[node name="IntegrationSpecialCard" type="Node" unique_id=777939061]
 script = ExtResource("1_test")

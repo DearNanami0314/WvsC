@@ -14,6 +14,9 @@ extends CanvasLayer
 const DECK_FACTORY := preload("res://Deck/deck_factory.gd")
 const SKILL_LIBRARY := preload("res://Core/Skills/skill_registry.gd")
 const ShopRuntimeScript := preload("res://Core/Shop/shop_runtime.gd")
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const CARD_DETAIL := preload("res://Core/Details/builders/card_detail_builder.gd")
+const SKILL_DETAIL := preload("res://Core/Details/builders/skill_detail_builder.gd")
 
 @onready var panel: Panel = $Panel
 @onready var title_label: Label = $Panel/TitleLabel
@@ -132,6 +135,7 @@ func _add_card_offer(index: int, offer: Dictionary, stats: CharacterStats) -> vo
 	btn.pressed.connect(func(): _on_buy(index))
 	h.add_child(btn)
 	cards_vbox.add_child(h)
+	DETAIL_HOVER.attach(h, func(): return CARD_DETAIL.build(data))
 
 
 func _add_skill_offer(index: int, offer: Dictionary, stats: CharacterStats) -> void:
@@ -170,6 +174,7 @@ func _add_skill_offer(index: int, offer: Dictionary, stats: CharacterStats) -> v
 	btn.pressed.connect(func(): _on_buy_skill(index))
 	h.add_child(btn)
 	cards_vbox.add_child(h)
+	DETAIL_HOVER.attach(h, func(): return SKILL_DETAIL.build(skill, stats))
 
 
 func _add_remove_row(stats: CharacterStats) -> void:
@@ -226,6 +231,7 @@ func _add_reroll_row(stats: CharacterStats) -> void:
 func _make_hbox() -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_theme_constant_override("separation", 12)
 	return h
 
@@ -234,6 +240,7 @@ func _make_label(text: String, size: int = 18, expand: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if expand:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l

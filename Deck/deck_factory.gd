@@ -105,6 +105,16 @@ static func build_full_poker_deck() -> Array:
 	return deck
 
 
+## 纯偶数牌堆：2/4/6/8/10/Q × 4 花色，共 24 张
+## 用于「连结」词条
+static func build_even_poker_deck() -> Array:
+	var deck: Array = []
+	for suit in CardData.Suit.values():
+		for rank in [2, 4, 6, 8, 10, 12]:
+			deck.append(_make_base_card(suit, rank))
+	return deck
+
+
 # =========================================================
 # 内部实现
 # =========================================================

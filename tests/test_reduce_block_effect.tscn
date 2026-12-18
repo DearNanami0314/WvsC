@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cgbb2g2hevuf6"]
+
+[ext_resource type="Script" uid="uid://dyfw64kr2y1yq" path="res://tests/test_reduce_block_effect.gd" id="1_rb"]
+
+[node name="TestReduceBlockEffect" type="Node" unique_id=327509266]
+script = ExtResource("1_rb")

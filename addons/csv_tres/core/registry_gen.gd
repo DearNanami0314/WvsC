@@ -26,6 +26,7 @@ static func generate(folder: String, key: String, out_path: String) -> Dictionar
 	lines.append("")
 	lines.append("const ENTRIES: Dictionary = {")
 	var count := 0
+	var seen := {}
 	for f in names:
 		var res: Resource = load(folder + f)
 		if res == null:
@@ -35,6 +36,10 @@ static func generate(folder: String, key: String, out_path: String) -> Dictionar
 		if kv.is_empty():
 			push_warning("[CsvRegistryGen] %s 的 %s 为空，跳过" % [folder + f, key])
 			continue
+		if seen.has(kv):
+			push_error("[CsvRegistryGen] 重复 id '%s': %s 与 %s" % [kv, seen[kv], folder + f])
+			return {"ok": false, "path": out_path, "count": count, "error": "重复 id: %s" % kv}
+		seen[kv] = folder + f
 		lines.append("\t\"%s\": preload(\"%s%s\")," % [_esc(kv), folder, f])
 		count += 1
 	lines.append("}")
@@ -72,12 +77,18 @@ static func _write_lines(path: String, lines: PackedStringArray) -> bool:
 	var dir := path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir):
 		DirAccess.make_dir_recursive_absolute(dir)
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_error("[CsvRegistryGen] 无法写入: %s" % path)
 		return false
 	f.store_string("\n".join(lines) + "\n")
 	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		push_error("[CsvRegistryGen] 无法替换: %s" % path)
+		return false
 	return true
 
 

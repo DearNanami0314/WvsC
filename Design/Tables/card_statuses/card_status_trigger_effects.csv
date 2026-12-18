@@ -1,0 +1,6 @@
+﻿status_id,trigger_order,order,effect,amount,stacks,damage_type,status,extra_params
+painful,1,1,self_damage,1,,,,
+brittle,1,1,apply_status,,1,,vulnerable,
+blessed,1,1,block,1,,,,
+nourishing,1,1,heal,1,,,,
+insight,1,1,draw,1,,,,

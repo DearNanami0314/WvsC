@@ -23,9 +23,11 @@ static func effect_alias_map() -> Dictionary:
 		"damage": base + "damage_effect.gd",
 		"dot": base + "dot_damage_effect.gd",
 		"player_damage": base + "player_damage_effect.gd",
+		"pounce": base + "pounce_effect.gd",
 		"heal": base + "heal_effect.gd",
 		"block": base + "block_effect.gd",
 		"strip_block": base + "strip_block_effect.gd",
+		"reduce_block": base + "reduce_block_effect.gd",
 		"draw": base + "draw_effect.gd",
 		"buff_draw": base + "buff_draw_effect.gd",
 		"apply_status": base + "apply_status_effect.gd",
@@ -52,6 +54,21 @@ static func effect_alias_map() -> Dictionary:
 		"set_environment": base + "set_environment_effect.gd",
 		"set_weather": base + "set_environment_effect.gd",
 		"set_field": base + "set_environment_effect.gd",
+		"force_death": base + "force_death_effect.gd",
+		"apply_card_status": base + "apply_card_status_effect.gd",
+		"cleanse_card_status": base + "cleanse_card_status_effect.gd",
+		"self_damage": base + "self_damage_effect.gd",
+		"adjust_time_bar": base + "adjust_time_bar_effect.gd",
+		"grant_companion": base + "grant_companion_effect.gd",
+		"set_flag": base + "set_flag_effect.gd",
+		"extra_enemy_action": base + "extra_enemy_action_effect.gd",
+		"summon_enemy": base + "summon_enemy_effect.gd",
+		"heal_enemy": base + "heal_enemy_effect.gd",
+		"for_each_enemy": base + "for_each_enemy_effect.gd",
+		"fate_provocation": base + "fate_provocation_effect.gd",
+		"maintained_link": base + "maintained_link_effect.gd",
+		"evolve_enemy": base + "evolve_enemy_effect.gd",
+		"force_play_random": base + "force_play_random_effect.gd",
 	}
 
 
@@ -69,6 +86,114 @@ static func all() -> Dictionary:
 			"exclude": [],
 			"refs": {
 				"skills": {"mode": "ref_list", "folder": "res://Data/EnemySkills/", "by": "id"},
+				"traits": {"mode": "json"},
+			},
+			"children": [],
+		},
+		"enemy_traits": {
+			"id": "enemy_traits",
+			"csv": "enemy_traits/enemy_traits.csv",
+			"script": "res://CustomResources/enemy_trait_data.gd",
+			"folder": "res://Data/EnemyTraits/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/enemy_trait_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [],
+		},
+		"companions": {
+			"id": "companions",
+			"csv": "companions/companions.csv",
+			"script": "res://CustomResources/companion_data.gd",
+			"folder": "res://Data/Companions/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/companion_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [
+				_effect_child("companions/companion_effects.csv", "companion_id", "effects"),
+			],
+		},
+		"encyclopedia": {
+			"id": "encyclopedia",
+			"csv": "encyclopedia/encyclopedia.csv",
+			"script": "res://CustomResources/encyclopedia_entry.gd",
+			"folder": "res://Data/Encyclopedia/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/encyclopedia_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [],
+		},
+		"card_statuses": {
+			"id": "card_statuses",
+			"csv": "card_statuses/card_statuses.csv",
+			"script": "res://CustomResources/card_status_data.gd",
+			"folder": "res://Data/CardStatuses/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/card_status_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [
+				{
+					"csv": "card_statuses/card_status_triggers.csv", "link": "status_id", "order": "order",
+					"field": "triggers",
+					"script": "res://CustomResources/card_status_trigger.gd",
+					"refs": {},
+					"children": [
+						_effect_child("card_statuses/card_status_trigger_effects.csv", "status_id", "effects", "trigger_order", _effect_branches()),
+					],
+				},
+			],
+		},
+		"reward_profiles": {
+			"id": "reward_profiles",
+			"csv": "rewards/reward_profiles.csv",
+			"script": "res://CustomResources/reward_profile_data.gd",
+			"folder": "res://Data/Rewards/Profiles/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/reward_profile_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [
+				{
+					"csv": "rewards/reward_entries.csv", "link": "profile_id", "order": "order",
+					"field": "entries",
+					"script": "res://CustomResources/reward_entry_data.gd",
+					"refs": {},
+					"children": [],
+				},
+			],
+		},
+		"reward_pools": {
+			"id": "reward_pools",
+			"csv": "rewards/reward_pools.csv",
+			"script": "res://CustomResources/reward_pool_data.gd",
+			"folder": "res://Data/Rewards/Pools/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/reward_pool_registry.gd",
+			"exclude": [],
+			"refs": {},
+			"children": [],
+		},
+		"battle_buffs": {
+			"id": "battle_buffs",
+			"csv": "rewards/buffs.csv",
+			"script": "res://CustomResources/battle_buff_data.gd",
+			"folder": "res://Data/Rewards/Buffs/",
+			"key": "id",
+			"filename": "{key}.tres",
+			"registry": "res://Generated/battle_buff_registry.gd",
+			"exclude": [],
+			"refs": {
+				"pre_battle_statuses": {"mode": "json"},
+				"modifiers": {"mode": "json"},
 			},
 			"children": [],
 		},
@@ -82,7 +207,7 @@ static func all() -> Dictionary:
 			"registry": "res://Generated/enemy_skill_registry.gd",
 			"exclude": [],
 			"refs": {},
-			"children": [_effect_child("enemy_skills/enemy_skill_effects.csv", "skill_id", "effects")],
+			"children": [_effect_child("enemy_skills/enemy_skill_effects.csv", "skill_id", "effects", "", _effect_branches())],
 		},
 		"skills": {
 			"id": "skills",
@@ -129,6 +254,7 @@ static func all() -> Dictionary:
 			"exclude": [],
 			"refs": {
 				"enemies": {"mode": "ref_list", "folder": "res://Data/Enemies/", "by": "id"},
+				"enemy_overrides": {"mode": "json"},
 				"card_reward_pool": {"mode": "ref_list", "folder": "res://Data/Cards/", "by": "id"},
 				"background_texture": {"mode": "path"},
 				"initial_weather": {"mode": "ref", "folder": "res://Data/Environments/", "by": "id"},
@@ -272,7 +398,7 @@ static func all() -> Dictionary:
 			"refs": {
 				"art_texture": {"mode": "path"},
 				"back_texture": {"mode": "path"},
-				"node_pool": {"mode": "ref_list", "folder": "res://Data/Tarot/hidden/nodes/", "by": "id"},
+				"reward_profile": {"mode": "ref", "folder": "res://Data/Rewards/Profiles/", "by": "id"},
 			},
 			"children": [
 				{
@@ -301,7 +427,6 @@ static func stage_schemas() -> Dictionary:
 	while d != "":
 		if root.current_is_dir() and not d.begins_with(".") and d != "hidden":
 			var cards_dir := "res://Data/Tarot/%s/cards/" % d
-			var nodes_dir := "res://Data/Tarot/%s/nodes/" % d
 			if DirAccess.dir_exists_absolute(cards_dir):
 				var tid := "tarot_" + d
 				out[tid] = {
@@ -316,7 +441,7 @@ static func stage_schemas() -> Dictionary:
 					"refs": {
 						"art_texture": {"mode": "path"},
 						"back_texture": {"mode": "path"},
-						"node_pool": {"mode": "ref_list", "folder": nodes_dir, "by": "id"},
+						"reward_profile": {"mode": "ref", "folder": "res://Data/Rewards/Profiles/", "by": "id"},
 					},
 					"children": [
 						{
@@ -375,6 +500,7 @@ static func _effect_branches() -> Dictionary:
 		"conditional": {"if_true": "if_true_effects", "if_false": "if_false_effects"},
 		"sequence": {"seq": "effects"},
 		"repeat_until": {"body": "repeat_effects"},
+		"for_each_enemy": {"body": "body_effects"},
 	}
 
 
@@ -417,6 +543,13 @@ static func validate_param(param_name: String, value: String) -> String:
 static func registry_specs() -> Array:
 	return [
 		{"folder": "res://Data/Enemies/", "key": "id", "out": "res://Generated/enemy_registry.gd"},
+		{"folder": "res://Data/EnemyTraits/", "key": "id", "out": "res://Generated/enemy_trait_registry.gd"},
+		{"folder": "res://Data/Companions/", "key": "id", "out": "res://Generated/companion_registry.gd"},
+		{"folder": "res://Data/Encyclopedia/", "key": "id", "out": "res://Generated/encyclopedia_registry.gd"},
+		{"folder": "res://Data/CardStatuses/", "key": "id", "out": "res://Generated/card_status_registry.gd"},
+		{"folder": "res://Data/Rewards/Profiles/", "key": "id", "out": "res://Generated/reward_profile_registry.gd"},
+		{"folder": "res://Data/Rewards/Pools/", "key": "id", "out": "res://Generated/reward_pool_registry.gd"},
+		{"folder": "res://Data/Rewards/Buffs/", "key": "id", "out": "res://Generated/battle_buff_registry.gd"},
 		{"folder": "res://Data/EnemySkills/", "key": "id", "out": "res://Generated/enemy_skill_registry.gd"},
 		{"folder": "res://Data/Skills/", "key": "id", "out": "res://Generated/skill_registry.gd"},
 		{"folder": "res://Data/Statuses/", "key": "id", "out": "res://Generated/status_registry.gd"},

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3 uid="uid://boqncasbn82sk"]
+
+[ext_resource type="Resource" uid="uid://camnoaxdm473r" path="res://Data/Battles/devil_battle.tres" id="1_w2mk1"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_kb4in"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_63rqx"]
+[ext_resource type="Script" uid="uid://y357050ma73h" path="res://CustomResources/battle_node.gd" id="4_ro6ib"]
+
+[resource]
+script = ExtResource("4_ro6ib")
+battle_config = ExtResource("1_w2mk1")
+victory_next_node = "$tarot_reveal"
+rewards_gold = 10
+id = "devil_miniboss"
+display_name = "盲囊群"
+branch1_target = "$tarot_reveal"

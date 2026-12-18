@@ -35,6 +35,12 @@ func set_enemy_count(count: int) -> void:
 	Log.d("[DefeatRule] 敌人总数: %d" % _total_enemy_count)
 
 
+## 战斗中途召唤的新敌人也计入全灭判定
+func add_enemy() -> void:
+	_total_enemy_count += 1
+	Log.d("[DefeatRule] 敌人总数: %d" % _total_enemy_count)
+
+
 func is_battle_over() -> bool:
 	return battle_over
 

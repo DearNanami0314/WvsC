@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://b1environment01"]
+[gd_scene format=3 uid="uid://dyh0bvcl6vpwa"]
 
-[ext_resource type="Script" path="res://tests/test_environment.gd" id="1_env"]
+[ext_resource type="Script" uid="uid://jdt4tip6vxht" path="res://tests/test_environment.gd" id="1_env"]
 
-[node name="TestEnvironment" type="Node"]
+[node name="TestEnvironment" type="Node" unique_id=1307896661]
 script = ExtResource("1_env")

@@ -34,12 +34,6 @@ extends Resource
 @export var next_node_id: String = ""
 
 # -------------------------
-# 进入条件
-# -------------------------
-## 进入此节点需要的角色标记（全部满足才可进入）
-@export var required_flags: PackedStringArray = PackedStringArray()
-
-# -------------------------
 # 视觉
 # -------------------------
 ## 节点背景图（探索场景显示在面板后方）
@@ -54,24 +48,95 @@ extends Resource
 @export var on_exit_effect: StatEffect = null
 
 # -------------------------
-# 完成标记
+# 完成效果
 # -------------------------
-## 节点完成后设置的角色标记
-@export var completion_flags: PackedStringArray = PackedStringArray()
+## 节点完成时执行的效果（在分支判断之前；用于写 flag / 结算效果）
+@export var on_complete_effects: Array[ConfiguredEffect] = []
+
+# -------------------------
+# 固定四分支（前驱路由）
+# -------------------------
+## branchN_flag 为空 = 无条件分支；target 为空 = 不使用该分支
+@export var branch1_flag: String = ""
+@export var branch1_op: String = ">="
+@export var branch1_value: int = 1
+@export var branch1_target: String = ""
+
+@export var branch2_flag: String = ""
+@export var branch2_op: String = ">="
+@export var branch2_value: int = 1
+@export var branch2_target: String = ""
+
+@export var branch3_flag: String = ""
+@export var branch3_op: String = ">="
+@export var branch3_value: int = 1
+@export var branch3_target: String = ""
+
+@export var branch4_flag: String = ""
+@export var branch4_op: String = ">="
+@export var branch4_value: int = 1
+@export var branch4_target: String = ""
+
+
+func get_branch_target(index: int) -> String:
+	match index:
+		1:
+			return branch1_target
+		2:
+			return branch2_target
+		3:
+			return branch3_target
+		4:
+			return branch4_target
+		_:
+			return ""
+
+
+func get_branch_flag(index: int) -> String:
+	match index:
+		1:
+			return branch1_flag
+		2:
+			return branch2_flag
+		3:
+			return branch3_flag
+		4:
+			return branch4_flag
+		_:
+			return ""
+
+
+func get_branch_op(index: int) -> String:
+	match index:
+		1:
+			return branch1_op
+		2:
+			return branch2_op
+		3:
+			return branch3_op
+		4:
+			return branch4_op
+		_:
+			return ">="
+
+
+func get_branch_value(index: int) -> int:
+	match index:
+		1:
+			return branch1_value
+		2:
+			return branch2_value
+		3:
+			return branch3_value
+		4:
+			return branch4_value
+		_:
+			return 1
 
 
 # =========================================================
 # 公开接口
 # =========================================================
-
-## 检查是否满足进入条件
-func can_enter(stats: CharacterStats) -> bool:
-	if stats == null:
-		return false
-	for flag in required_flags:
-		if not stats.has_flag(flag):
-			return false
-	return true
 
 ## 是否有进入效果
 func has_enter_effect() -> bool:

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3 uid="uid://bp41nyiaryxsl"]
+
+[ext_resource type="Texture2D" uid="uid://bdmlgqttcepi2" path="res://Art/Scene/hall.png" id="1_4elpr"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_7onsf"]
+[ext_resource type="Script" uid="uid://07kgvuvpsvkc" path="res://CustomResources/narrative_node.gd" id="3_we2ih"]
+
+[sub_resource type="Resource" id="Resource_l0rts"]
+script = ExtResource("2_7onsf")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "investigation_started",
+"value": 1.0
+}
+
+[resource]
+script = ExtResource("3_we2ih")
+narrative_text = "你是一名流浪的魔术师，因追寻异象来到这个被遗忘的时空。圆桌厅堂的烛火无风自动，空气中弥漫着不属于现世的气息。
+
+你听说远方村落正被某种「疯狂」侵蚀——人们看见不该看见的东西，口中念着不属于人类的语言。你整理行装，准备出发。
+
+【第一关 · 深渊低语】"
+speaker = "旁白"
+id = "prologue"
+display_name = "圆桌厅堂"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_4elpr")
+on_complete_effects = Array[ExtResource("2_7onsf")]([SubResource("Resource_l0rts")])
+branch1_target = "$tarot_reveal"

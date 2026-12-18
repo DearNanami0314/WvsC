@@ -12,3 +12,4 @@ description = "无法打出非单张牌型。释放者回合开始时 -1 层。"
 stack_behavior = 0
 disposition = 1
 decays_caster_turn = true
+is_strong_control = true

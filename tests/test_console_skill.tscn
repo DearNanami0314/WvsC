@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bncpav8nxqxlr"]
 
-[ext_resource type="Script" path="res://tests/test_console_skill.gd" id="1_cs"]
+[ext_resource type="Script" uid="uid://dukulg55sjl4h" path="res://tests/test_console_skill.gd" id="1_cs"]
 
-[node name="TestConsoleSkill" type="Node"]
+[node name="TestConsoleSkill" type="Node" unique_id=1512178021]
 script = ExtResource("1_cs")

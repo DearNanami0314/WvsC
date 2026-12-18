@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://btimeaxis001"]
+
+[ext_resource type="Script" uid="uid://blq72sc6x1q8l" path="res://tests/test_time_axis.gd" id="1_axis"]
+
+[node name="TestTimeAxis" type="Node" unique_id=1101796181]
+script = ExtResource("1_axis")

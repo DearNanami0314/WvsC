@@ -16,4 +16,6 @@ func _run() -> void:
 		transition_requested.emit(TarotDrawStateMachine.STATE_IDLE, {})
 		return
 	await controller.begin_draw()
+	if controller == null or not controller.is_state_current(self):
+		return
 	transition_requested.emit(TarotDrawStateMachine.STATE_SELECTING, {})

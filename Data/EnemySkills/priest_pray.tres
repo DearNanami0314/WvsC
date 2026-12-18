@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 10
+allowed_suits = PackedStringArray()
 id = "priest_pray"
 skill_name = "祈祷"
 description = "单张：祈祷，自身获得 2 点护甲。"

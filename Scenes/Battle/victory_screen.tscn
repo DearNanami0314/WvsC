@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bvctryscrn001"]
 
-[ext_resource type="Script" path="res://Scenes/Battle/victory_screen.gd" id="1_vs"]
+[ext_resource type="Script" uid="uid://m7n5lffsnkqf" path="res://Scenes/Battle/victory_screen.gd" id="1_vs"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="2_theme"]
 
-[node name="VictoryScreen" type="CanvasLayer"]
+[node name="VictoryScreen" type="CanvasLayer" unique_id=969361806]
 layer = 10
 script = ExtResource("1_vs")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=551533099]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -17,7 +17,7 @@ offset_right = -400.0
 offset_bottom = -150.0
 theme = ExtResource("2_theme")
 
-[node name="Title" type="Label" parent="Panel"]
+[node name="Title" type="Label" parent="Panel" unique_id=1936520394]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -26,11 +26,12 @@ offset_left = -100.0
 offset_top = 20.0
 offset_right = 100.0
 offset_bottom = 60.0
-horizontal_alignment = 1
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 48
 text = "胜利！"
+horizontal_alignment = 1
 
-[node name="Stats" type="Label" parent="Panel"]
+[node name="Stats" type="Label" parent="Panel" unique_id=1193456901]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -41,11 +42,13 @@ offset_left = -150.0
 offset_top = -120.0
 offset_right = 150.0
 offset_bottom = -50.0
-horizontal_alignment = 1
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 20
 text = "统计"
+horizontal_alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Panel"]
+[node name="ContinueButton" type="Button" parent="Panel" unique_id=945503131]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -56,5 +59,7 @@ offset_left = -60.0
 offset_top = -40.0
 offset_right = 60.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 20
 text = "继续"

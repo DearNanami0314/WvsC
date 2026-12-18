@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # 技能结算端到端集成测试 (Demo 0.6)
@@ -11,6 +11,7 @@ const SkillResolverScript := preload("res://Core/Resolver/skill_resolver.gd")
 const PatternTypesScript := preload("res://Core/Pattern/pattern_types.gd")
 const CardDataScript := preload("res://CustomResources/card_data.gd")
 const DeckManagerScript := preload("res://Deck/deck_manager.gd")
+const MERLIN := preload("res://Data/merlin.tres")
 
 var _damage_events: Array = []
 var _heal_events: Array = []
@@ -25,6 +26,8 @@ func _ready() -> void:
 	Events.heal_applied.connect(_on_heal_applied)
 
 	var resolver = SkillResolverScript.new()
+	# 当前技能表来自角色槽位，必须先注入梅林的槽位→技能映射
+	resolver.configure(MERLIN.get_skill_slot_map())
 
 	# 创建 stub enemy Node 作为技能目标 (v2 修复: 之前传字符串 "player" 导致 DamageEffect 跳过)
 	var stub_enemy := Node.new()
@@ -77,7 +80,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[integration_skill_resolve] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = "physical") -> void:

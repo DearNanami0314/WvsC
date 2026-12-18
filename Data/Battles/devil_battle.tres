@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_vtvm7"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_7drkm"]
+[ext_resource type="Resource" path="res://Data/Enemies/blind_sac.tres" id="3_3uou2"]
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="4_0i5pa"]
+
+[resource]
+script = ExtResource("4_0i5pa")
+battle_id = "devil_battle"
+display_name = "恶魔的拦路"
+description = "两只盲囊挡住了去路。"
+enemies = Array[ExtResource("2_7drkm")]([ExtResource("3_3uou2"), ExtResource("3_3uou2")])
+special_rules = PackedStringArray()
+gold_reward_min = 8
+gold_reward_max = 8

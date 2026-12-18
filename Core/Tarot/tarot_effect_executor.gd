@@ -118,10 +118,12 @@ func _do_insert_card(effect: TarotEffectConfig, tarot_state: TarotState, run_con
 		"bottom":
 			tarot_state.deck_pending.push_front(handle)
 		"random":
-			if tarot_state.deck_pending.is_empty() or tarot_state.stage_rng == null:
+			if tarot_state.deck_pending.is_empty():
 				tarot_state.deck_pending.push_back(handle)
 			else:
-				var idx: int = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
+				var idx: int = RunManager.rand_int(tarot_state.deck_pending.size() + 1)
+				if tarot_state.stage_rng != null:
+					idx = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
 				tarot_state.deck_pending.insert(idx, handle)
 		_:
 			tarot_state.deck_pending.push_back(handle)
@@ -245,7 +247,7 @@ func _do_heal(effect: TarotEffectConfig, character_stats: CharacterStats) -> Dic
 		var card = character_stats.discard_pile.pop_front()
 		character_stats.draw_pile.append(card)
 		moved += 1
-	character_stats.draw_pile.shuffle()
+	RunManager.shuffle_array(character_stats.draw_pile)
 	Log.s("塔罗效果: 从弃牌堆恢复 %d 张牌到就绪牌堆" % moved, "TAROT")
 	return _ok("恢复 %d 张" % moved)
 
@@ -363,17 +365,19 @@ func _do_reshuffle_revealed(effect: TarotEffectConfig, tarot_state: TarotState, 
 	if eligible.is_empty():
 		Log.d("[reshuffle_revealed] 无可重洗的非剧情牌")
 		return _ok("重洗 0 张")
-	eligible.shuffle()
+	RunManager.shuffle_array(eligible)
 	var picked: Array[String] = []
 	for i in range(mini(count, eligible.size())):
 		picked.append(eligible[i])
 	for card_id in picked:
 		tarot_state.path_slots.erase(card_id)
 		tarot_state.deck_revealed.erase(card_id)
-		if tarot_state.deck_pending.is_empty() or tarot_state.stage_rng == null:
+		if tarot_state.deck_pending.is_empty():
 			tarot_state.deck_pending.push_back(card_id)
 		else:
-			var idx: int = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
+			var idx: int = RunManager.rand_int(tarot_state.deck_pending.size() + 1)
+			if tarot_state.stage_rng != null:
+				idx = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
 			tarot_state.deck_pending.insert(idx, card_id)
 		Events.tarot_manipulation_applied.emit("reshuffle_revealed", card_id)
 	Log.s("塔罗效果: 重洗 %d 张非剧情牌回牌堆" % picked.size(), "TAROT")
@@ -405,7 +409,7 @@ func _get_current_stage(tarot_state: TarotState, run_config: RunConfig) -> Tarot
 	return run_config.stages[idx]
 
 
-## 查可插入的牌：优先 hidden_cards（并移除），再 special_tarot_pool（移除式）
+## 查可插入的牌：优先 hidden_cards（并移除），再 special_tarot_pool（不消耗，可重复使用）
 func _find_insertable_card(card_id: String, tarot_state: TarotState, run_config: RunConfig) -> TarotCard:
 	var stage: TarotDeck = _get_current_stage(tarot_state, run_config)
 	if stage != null:
@@ -421,7 +425,7 @@ func _take_random_hidden_card(tarot_state: TarotState, run_config: RunConfig) ->
 	var stage: TarotDeck = _get_current_stage(tarot_state, run_config)
 	if stage == null or stage.hidden_cards.is_empty():
 		return null
-	var pick: TarotCard = stage.hidden_cards[randi() % stage.hidden_cards.size()]
+	var pick: TarotCard = stage.hidden_cards[RunManager.rand_int(stage.hidden_cards.size())]
 	if pick != null:
 		stage.remove_hidden_card(pick.card_id)
 	return pick

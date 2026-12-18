@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cttg7ul2rox1u"]
+
+[ext_resource type="Script" uid="uid://cyxgh3rjawbm3" path="res://tests/test_pounce.gd" id="1_pounce"]
+
+[node name="TestPounce" type="Node" unique_id=1996673722]
+script = ExtResource("1_pounce")

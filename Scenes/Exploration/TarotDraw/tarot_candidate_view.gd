@@ -15,11 +15,14 @@ signal candidate_clicked(handle: String)
 const MAX_SLOTS := 3
 const CARD_SIZE := Vector2(132, 264)   # 1:2 竖长牌，比路径牌小
 const CARD_GAP := 24.0
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const TAROT_DETAIL := preload("res://Core/Details/builders/tarot_detail_builder.gd")
 
 var _buttons: Array[Button] = []
 var _arts: Array[TextureRect] = []
 var _name_labels: Array[Label] = []
 var _handles: Array[String] = []
+var _cards: Array = []
 
 
 func _ready() -> void:
@@ -62,10 +65,17 @@ func _build_slots() -> void:
 
 		btn.pressed.connect(_on_slot_pressed.bind(i))
 		add_child(btn)
+		var idx := i
+		DETAIL_HOVER.attach(btn, func():
+			if idx >= 0 and idx < _cards.size():
+				return TAROT_DETAIL.build(_cards[idx])
+			return null
+		)
 
 		_buttons.append(btn)
 		_arts.append(art)
 		_name_labels.append(name_lbl)
+		_cards.append(null)
 
 
 ## 设置候选牌
@@ -80,6 +90,8 @@ func set_cards(cards: Array, handles: Array = [], priority_handle: String = "") 
 			var card = cards[i]
 			var h: String = str(handles[i]) if i < handles.size() else ""
 			_handles.append(h)
+			if i < _cards.size():
+				_cards[i] = card
 			_arts[i].texture = card.art_texture if card != null else null
 			_name_labels[i].text = str(card.display_name) if card != null else "未知卡牌"
 			btn.visible = true
@@ -90,6 +102,8 @@ func set_cards(cards: Array, handles: Array = [], priority_handle: String = "") 
 			btn.disabled = false
 			_arts[i].texture = null
 			_name_labels[i].text = ""
+			if i < _cards.size():
+				_cards[i] = null
 	# 剧情优先锁定
 	if not priority_handle.is_empty():
 		for i in range(_handles.size()):
@@ -107,6 +121,8 @@ func clear_cards() -> void:
 		_buttons[i].disabled = false
 		_arts[i].texture = null
 		_name_labels[i].text = ""
+		if i < _cards.size():
+			_cards[i] = null
 	_handles.clear()
 
 

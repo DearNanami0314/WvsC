@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_dkth8"]
+
+[resource]
+script = ExtResource("1_dkth8")
+id = "might"
+title = "威势"
+summary = "怪物每回合从自己的怪物牌堆抽牌的数量。"
+body = "威势越高，怪物能凑出的牌型越多。"
+keywords = PackedStringArray("威势", "怪物")

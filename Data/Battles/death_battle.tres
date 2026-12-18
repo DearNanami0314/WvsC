@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_ir0c5"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_fwj0b"]
+[ext_resource type="Resource" path="res://Data/Enemies/throat_ripper.tres" id="3_pkgec"]
+[ext_resource type="Resource" path="res://Data/Enemies/zhenbeishou.tres" id="4_xqc3v"]
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="5_tsc0c"]
+
+[resource]
+script = ExtResource("5_tsc0c")
+battle_id = "death_battle"
+battle_type = 1
+display_name = "死神的拦路"
+description = "两只裂喉与一只针背兽守住了去路。"
+enemies = Array[ExtResource("2_fwj0b")]([ExtResource("3_pkgec"), ExtResource("3_pkgec"), ExtResource("4_xqc3v")])
+can_flee = false
+special_rules = PackedStringArray()
+gold_reward_min = 15
+gold_reward_max = 15

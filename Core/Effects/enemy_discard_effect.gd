@@ -17,7 +17,29 @@ func execute(context: Dictionary) -> void:
 
 	var total := 0
 	for t in targets:
-		if t != null and t.has_method("discard_planned"):
-			total += await t.discard_planned(amount, random)
+		var ctrl = _enemy_controller_of(t)
+		if ctrl != null:
+			if ctrl.has_method("discard_might"):
+				total += await ctrl.discard_might(amount, random)
+			elif ctrl.has_method("discard_planned"):
+				total += await ctrl.discard_planned(amount, random)
 
 	_append_log("敌方弃威势: %d 张（amount=%d）" % [total, amount])
+
+
+## 目标可能是 EnemyController，也可能是 Enemy_N 节点
+func _enemy_controller_of(target):
+	if target == null:
+		return null
+	if target.has_method("discard_might"):
+		return target
+	if target.has_method("discard_planned"):
+		return target
+	if target is Node:
+		var ctrl = (target as Node).get_node_or_null("EnemyController")
+		if ctrl != null:
+			return ctrl
+		var parent = (target as Node).get_parent()
+		if parent != null:
+			return parent.get_node_or_null("EnemyController")
+	return null

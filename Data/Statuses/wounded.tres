@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_6wkfm"]
+[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="2_w7uja"]
+[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_ff5na"]
+
+[resource]
+script = ExtResource("2_w7uja")
+id = "wounded"
+status_name = "受伤"
+description = "打出非单张牌型技能时，若有护盾，每层额外减少 1 点护盾。"
+max_stacks = 99
+disposition = 1
+extra_block_loss_on_pattern_skill = 1

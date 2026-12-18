@@ -2,10 +2,16 @@ class_name GlobalTimeBarUI
 extends CanvasLayer
 
 # =========================================================
-# 统一时间条 UI
-# 职责：画面上方统一进度条，每个敌人 token 在上面移动
-# token 从右(start)向左(0)移动，到 0 触发技能后复位
+# 统一时间轴 UI (Demo 1.8-P3)
+# 职责：画面上方一条固定 12 格的共享轴
+#   - 带「混沌因子」的敌人在轴上有 token
+#   - 所有 token 使用同一条轴，起点不同
+#   - token 从右(start)向左(0)移动，到 0 触发技能后复位
 # =========================================================
+
+const AXIS_LENGTH := 12
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const TIME_DETAIL := preload("res://Core/Details/builders/time_axis_token_detail_builder.gd")
 
 @onready var bar: ProgressBar = %Bar
 @onready var token_container: Control = %TokenContainer
@@ -13,8 +19,6 @@ extends CanvasLayer
 
 # enemy_index → {node: Control, label: Label}
 var _tokens: Dictionary = {}
-# enemy_index → start_value (用于计算位置比例)
-var _start_values: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,15 +28,15 @@ func _ready() -> void:
 	Events.enemy_died.connect(_on_enemy_died)
 	hint_label.text = ""
 
+	bar.max_value = AXIS_LENGTH
+	bar.value = AXIS_LENGTH
+
 	# 尝试从 BattleController 获取敌人信息并初始化 token
 	call_deferred("_init_tokens")
 
 
 func _init_tokens() -> void:
-	var battle := get_tree().current_scene
-	if battle == null:
-		# 可能是 autoload 树结构，向上查
-		battle = _find_battle_scene()
+	var battle := _find_battle_scene()
 	if battle == null:
 		return
 
@@ -48,10 +52,15 @@ func _init_tokens() -> void:
 		if not ctrl.get("time_bar_active"):
 			continue
 		var idx: int = ctrl.get("_enemy_index")
-		_add_token(idx, ctrl.get("time_bar_start"), ctrl.get("time_bar_position"))
+		_add_token(idx, ctrl.get("time_bar_position"), ctrl)
+
+	_refresh_summary()
 
 
 func _find_battle_scene() -> Node:
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("get_enemy_controllers"):
+		return scene
 	var root := get_tree().root
 	for child in root.get_children():
 		if child.has_method("get_enemy_controllers"):
@@ -60,19 +69,16 @@ func _find_battle_scene() -> Node:
 
 
 ## 添加/更新 token
-func _add_token(enemy_index: int, start_val: int, position: int) -> void:
-	_start_values[enemy_index] = start_val
-
+func _add_token(enemy_index: int, position: int, ctrl = null) -> void:
 	if not _tokens.has(enemy_index):
 		# 创建 token（圆形+序号）
 		var token := Control.new()
 		token.custom_minimum_size = Vector2(24, 24)
-		token.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		token.mouse_filter = Control.MOUSE_FILTER_PASS
 
 		var bg := Panel.new()
 		bg.custom_minimum_size = Vector2(24, 24)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# 红色圆形背景
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.9, 0.2, 0.2, 0.9)
 		style.corner_radius_top_left = 12
@@ -94,19 +100,28 @@ func _add_token(enemy_index: int, start_val: int, position: int) -> void:
 		token.add_child(label)
 
 		token_container.add_child(token)
-		_tokens[enemy_index] = {"node": token}
+		_tokens[enemy_index] = {"node": token, "ctrl": ctrl}
+		var idx := enemy_index
+		DETAIL_HOVER.attach(token, func(): return TIME_DETAIL.build(_controller_for(idx)))
 
-	# 更新位置
 	_update_token_position(enemy_index, position)
+
+
+func _controller_for(enemy_index: int):
+	if _tokens.has(enemy_index) and _tokens[enemy_index].get("ctrl") != null:
+		return _tokens[enemy_index].ctrl
+	var battle := _find_battle_scene()
+	if battle != null and battle.has_method("get_enemy_controllers"):
+		var ctrls: Array = battle.get_enemy_controllers()
+		if enemy_index >= 0 and enemy_index < ctrls.size():
+			return ctrls[enemy_index]
+	return null
 
 
 func _update_token_position(enemy_index: int, position: int) -> void:
 	if not _tokens.has(enemy_index):
 		return
-	var start_val: int = _start_values.get(enemy_index, 10)
-	if start_val <= 0:
-		return
-	var ratio := float(position) / float(start_val)
+	var ratio := float(position) / float(AXIS_LENGTH)
 	ratio = clamp(ratio, 0.0, 1.0)
 
 	var bar_width := bar.size.x
@@ -116,32 +131,28 @@ func _update_token_position(enemy_index: int, position: int) -> void:
 	token.position = Vector2(x, 4)
 
 	# 接近触发时变红
-	if position <= 3:
-		(_tokens[enemy_index].node.get_child(0) as Panel).modulate = Color(1.0, 0.2, 0.2)
-	else:
-		(_tokens[enemy_index].node.get_child(0) as Panel).modulate = Color(1.0, 0.6, 0.3)
+	var bg := token.get_child(0) as Panel
+	if bg != null:
+		bg.modulate = Color(1.0, 0.2, 0.2) if position <= 3 else Color(1.0, 0.6, 0.3)
 
 
 func _on_time_bar_changed(enemy_index: int, position: int) -> void:
 	if not _tokens.has(enemy_index):
-		# 动态添加（可能 _init_tokens 时还没准备好）
-		var start_val := position
-		if start_val > 0:
-			_add_token(enemy_index, start_val, position)
-		return
-	_update_token_position(enemy_index, position)
+		_add_token(enemy_index, position, _controller_for(enemy_index))
+	else:
+		_update_token_position(enemy_index, position)
+	_refresh_summary()
 
 
 func _on_time_bar_triggered(enemy_index: int, skill_id: String) -> void:
 	if not _tokens.has(enemy_index):
 		return
-	# 闪烁红色
 	var token: Control = _tokens[enemy_index].node
 	token.modulate = Color(1.0, 0.0, 0.0, 1.0)
-	hint_label.text = "敌人%d 触发: %s" % [enemy_index, skill_id]
+	hint_label.text = "敌人%d 触发: %s" % [enemy_index, _skill_name(enemy_index, skill_id)]
 	await get_tree().create_timer(0.5).timeout
 	token.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	hint_label.text = ""
+	_refresh_summary()
 
 
 func _on_enemy_died(enemy_index: int) -> void:
@@ -150,3 +161,38 @@ func _on_enemy_died(enemy_index: int) -> void:
 	var token: Control = _tokens[enemy_index].node
 	token.queue_free()
 	_tokens.erase(enemy_index)
+	_refresh_summary()
+
+
+# =========================================================
+# 摘要
+# =========================================================
+
+func _refresh_summary() -> void:
+	var battle := _find_battle_scene()
+	if battle == null or not battle.has_method("get_enemy_controllers"):
+		return
+	var lines: Array = []
+	for ctrl in battle.get_enemy_controllers():
+		if ctrl == null or not ctrl.get("time_bar_active"):
+			continue
+		var idx: int = ctrl.get("_enemy_index")
+		var pos: int = ctrl.get("time_bar_position")
+		var skill_id := str(ctrl.get("time_bar_skill_id"))
+		lines.append("敌人%d · 混沌因子 %d/%d · 下一次「%s」" % [
+			idx, pos, AXIS_LENGTH, _skill_name(idx, skill_id)
+		])
+	hint_label.text = "\n".join(lines)
+
+
+func _skill_name(enemy_index: int, fallback_id: String) -> String:
+	var battle := _find_battle_scene()
+	if battle != null and battle.has_method("get_enemy_controllers"):
+		var ctrls: Array = battle.get_enemy_controllers()
+		if enemy_index >= 0 and enemy_index < ctrls.size():
+			var ctrl = ctrls[enemy_index]
+			if ctrl != null and ctrl.has_method("get_time_axis_skill_name"):
+				var name := str(ctrl.get_time_axis_skill_name())
+				if not name.is_empty():
+					return name
+	return fallback_id

@@ -1,0 +1,11 @@
+id,kind,include_tags,exclude_tags,rarity_weights,include_normal,explicit_ids
+global_cards,Card,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,
+humanoid_cards,Card,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,hearts_j_renew|diamonds_j_bulwark|diamonds_q_focus
+deep_one_cards,Card,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,spades_k_venomfang|hearts_k_bloodpact|clubs_k_corrode
+cultist_cards,Card,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,clubs_k_corrode|diamonds_k_foresight|clubs_k_breaker
+eldritch_cards,Card,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,spades_k_assimilate|clubs_k_chameleon|diamonds_k_bastion
+global_skills,Skill,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,
+eldritch_skills,Skill,,,Common:50|Uncommon:35|Rare:13|Legendary:2,FALSE,kings_flame|grand_finale|echo|wither
+global_buffs,Buff,,,,FALSE,flame_blessing|iron_oath|quick_study
+cultist_buffs,Buff,,,,FALSE,flame_blessing|iron_oath
+eldritch_buffs,Buff,,,,FALSE,quick_study

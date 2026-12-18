@@ -256,6 +256,15 @@ func select_card(card_id: String, add_to_path: bool = true) -> bool:
 	return true
 
 
+## 新抽牌流程：选中后登记为当前结算中的牌（进入 deck_consuming 并设 current_card_id）
+func begin_resolve(handle: String) -> void:
+	if handle.is_empty():
+		return
+	if not deck_consuming.has(handle):
+		deck_consuming.push_back(handle)
+	current_card_id = handle
+
+
 ## 当前选项
 func get_choices() -> Array[String]:
 	return current_choices
@@ -373,11 +382,12 @@ func export_save() -> Dictionary:
 		"path_slots": path_slots.duplicate(),
 		"current_choices": current_choices.duplicate(),
 		"has_drawn_once": has_drawn_once,
+		"stage_rng_state": str(stage_rng.state) if stage_rng != null else "",
 	}
 
 
 ## 从存档恢复（用 RunConfig 反查 TarotCard 实例）
-func load_from_save(data: Dictionary, run_config: RunConfig) -> void:
+func load_from_save(data: Dictionary, run_config: RunConfig, run_seed: int = 0) -> void:
 	current_stage_index = int(data.get("current_stage_index", 0))
 	_next_seq = 0
 	_restore_ids(deck_pending, data.get("deck_pending", []))
@@ -412,8 +422,13 @@ func load_from_save(data: Dictionary, run_config: RunConfig) -> void:
 		for card in run_config.special_tarot_pool:
 			if card != null and card.card_id in saved_ids:
 				special_tarot_pool.append(card)
-	# 初始化 RNG（基于周目种子, 调用方负责恢复存档时会用 run_seed）
+	# 初始化 RNG：优先恢复存档状态；旧档按周目种子 + 关卡偏移重建
 	stage_rng = RandomNumberGenerator.new()
+	var saved_rng_state := str(data.get("stage_rng_state", ""))
+	if not saved_rng_state.is_empty():
+		stage_rng.state = saved_rng_state.to_int()
+	else:
+		stage_rng.seed = run_seed + current_stage_index * 104729
 	Log.d("[TarotState] load_from_save: stage=%d, pending=%d, consuming=%d, revealed=%d, special=%d" % [
 		current_stage_index, deck_pending.size(), deck_consuming.size(),
 		deck_revealed.size(), special_tarot_pool.size()

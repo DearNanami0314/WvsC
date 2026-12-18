@@ -39,6 +39,10 @@ const DISPLAY_NAMES: Dictionary = {
 }
 
 
+## 伤害组标记：绑定时表示「全部物理类型」
+const GROUP_PHYSICAL := "physical"
+
+
 ## 空值 / 旧版 physical 统一视为挥砍
 static func normalize(value: String) -> String:
 	var id := value.strip_edges().to_lower()
@@ -56,6 +60,9 @@ static func is_physical(value: String) -> bool:
 
 
 static func display_name(value: String) -> String:
+	var raw := value.strip_edges().to_lower()
+	if raw == GROUP_PHYSICAL:
+		return "物理"
 	return str(DISPLAY_NAMES.get(normalize(value), value))
 
 

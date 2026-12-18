@@ -5,20 +5,25 @@
 extends RefCounted
 
 const ENTRIES: Dictionary = {
+	"absorption": preload("res://Data/Statuses/absorption.tres"),
 	"avalon_protection": preload("res://Data/Statuses/avalon_protection.tres"),
 	"berserk": preload("res://Data/Statuses/berserk.tres"),
+	"bound": preload("res://Data/Statuses/bound.tres"),
 	"divine_shield": preload("res://Data/Statuses/divine_shield.tres"),
 	"fraying": preload("res://Data/Statuses/fraying.tres"),
 	"immunity": preload("res://Data/Statuses/immunity.tres"),
 	"poison": preload("res://Data/Statuses/poison.tres"),
 	"pressure": preload("res://Data/Statuses/pressure.tres"),
 	"resistance": preload("res://Data/Statuses/resistance.tres"),
+	"separation": preload("res://Data/Statuses/separation.tres"),
 	"strength": preload("res://Data/Statuses/strength.tres"),
 	"suppress": preload("res://Data/Statuses/suppress.tres"),
 	"thorns": preload("res://Data/Statuses/thorns.tres"),
+	"undying_spirit": preload("res://Data/Statuses/undying_spirit.tres"),
 	"vigor": preload("res://Data/Statuses/vigor.tres"),
 	"vulnerable": preload("res://Data/Statuses/vulnerable.tres"),
 	"weakness": preload("res://Data/Statuses/weakness.tres"),
+	"wounded": preload("res://Data/Statuses/wounded.tres"),
 }
 
 

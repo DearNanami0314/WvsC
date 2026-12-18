@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ChoiceNode" format=3 uid="uid://dj1nmhx56a0yr"]
+
+[ext_resource type="Texture2D" uid="uid://cbpcma0xx224j" path="res://Art/Scene/villager.png" id="1_w261l"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_dpryh"]
+[ext_resource type="Script" uid="uid://c7p7lxf4oncfp" path="res://CustomResources/explore_option.gd" id="3_rktp1"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="4_6f0v5"]
+[ext_resource type="Script" uid="uid://qla2jx3cqdxf" path="res://CustomResources/stat_effect.gd" id="5_fsb5d"]
+[ext_resource type="Script" uid="uid://dbbh08y66uc36" path="res://CustomResources/choice_node.gd" id="6_gccr4"]
+
+[sub_resource type="Resource" id="Resource_6anuj"]
+script = ExtResource("2_dpryh")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "justice_chose_leave",
+"value": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_aihtf"]
+script = ExtResource("2_dpryh")
+effect_script_path = "res://Core/Effects/tarot_manipulation_effect.gd"
+params = {
+"card_id_to_insert": "stage1_death_1",
+"manipulation_type": "insert_card",
+"position": "top"
+}
+
+[sub_resource type="Resource" id="Resource_mkden"]
+script = ExtResource("3_rktp1")
+label = "离开（他们似乎已无法挽救）"
+on_select_effects = Array[ExtResource("2_dpryh")]([SubResource("Resource_6anuj"), SubResource("Resource_aihtf")])
+
+[sub_resource type="Resource" id="Resource_nb8im"]
+script = ExtResource("5_fsb5d")
+destroy_random_cards = 2
+set_flags = PackedStringArray("justice_chose_save")
+
+[sub_resource type="Resource" id="Resource_tbwn6"]
+script = ExtResource("2_dpryh")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "justice_chose_save",
+"value": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_q56cc"]
+script = ExtResource("2_dpryh")
+effect_script_path = "res://Core/Effects/tarot_manipulation_effect.gd"
+params = {
+"card_id_to_insert": "stage1_priestess_1",
+"manipulation_type": "insert_card",
+"position": "top"
+}
+
+[sub_resource type="Resource" id="Resource_ewo6j"]
+script = ExtResource("3_rktp1")
+label = "救助（冒着风险尝试救治他们）"
+effect = SubResource("Resource_nb8im")
+on_select_effects = Array[ExtResource("2_dpryh")]([SubResource("Resource_tbwn6"), SubResource("Resource_q56cc")])
+
+[resource]
+script = ExtResource("6_gccr4")
+event_text = "你遇到了一些村民，状态不太好。他们似乎被某种力量侵蚀，正在痛苦中挣扎。是否选择救助他们？"
+options = Array[ExtResource("3_rktp1")]([SubResource("Resource_mkden"), SubResource("Resource_ewo6j")])
+id = "justice_event"
+display_name = "濒死的村民"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_w261l")

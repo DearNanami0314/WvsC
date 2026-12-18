@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_jk7oc"]
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_ipvsj"]
+[ext_resource type="Resource" path="res://Data/Enemies/skin_stitcher.tres" id="3_u3wg8"]
+[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="4_5m82s"]
+
+[resource]
+script = ExtResource("4_5m82s")
+battle_id = "priestess_battle"
+display_name = "缝皮人的拦路"
+description = "缝皮人挡住了去路。"
+enemies = Array[ExtResource("2_ipvsj")]([ExtResource("3_u3wg8")])
+special_rules = PackedStringArray()
+gold_reward_max = 10

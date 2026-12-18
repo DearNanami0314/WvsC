@@ -13,17 +13,22 @@ signal _selection_done(result: Dictionary)
 @onready var _root: Control = $Root
 @onready var _title: Label = $Root/Panel/VBox/Title
 @onready var _prompt: Label = $Root/Panel/VBox/Prompt
-@onready var _option_box: VBoxContainer = $Root/Panel/VBox/OptionBox
+@onready var _option_box: VBoxContainer = $Root/Panel/VBox/OptionScroll/OptionContent
 @onready var _confirm_bar: HBoxContainer = $Root/Panel/VBox/ConfirmBar
 @onready var _confirm_btn: Button = $Root/Panel/VBox/ConfirmBar/ConfirmButton
 @onready var _cancel_btn: Button = $Root/Panel/VBox/ConfirmBar/CancelButton
+
+const CARD_UI_SCENE := preload("res://Scenes/CardUI/card_ui.tscn")
 
 var _mode: String = "single"
 var _min: int = 1
 var _max: int = 1
 var _options: Array = []
 var _selected_ids: Array = []
-var _buttons: Dictionary = {}  # id -> Button
+## id -> Button / CardUI
+var _option_nodes: Dictionary = {}
+## 禁用卡牌选项
+var _disabled_ids: Dictionary = {}
 
 
 func _ready() -> void:
@@ -58,21 +63,55 @@ func present(request: Dictionary) -> Dictionary:
 func _rebuild_options() -> void:
 	for child in _option_box.get_children():
 		child.queue_free()
-	_buttons.clear()
+	_option_nodes.clear()
+	_disabled_ids.clear()
 
+	var grid: GridContainer = null
 	for opt in _options:
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 44)
-		btn.text = str(opt.get("label", opt.get("id", "?")))
-		btn.disabled = not bool(opt.get("enabled", true))
-		btn.toggle_mode = (_mode == "multi")
-		var oid: String = str(opt.get("id", ""))
-		btn.pressed.connect(_on_option_pressed.bind(oid))
-		_option_box.add_child(btn)
-		_buttons[oid] = btn
+		var oid := str(opt.get("id", ""))
+		var payload = opt.get("payload")
+		var enabled := bool(opt.get("enabled", true))
+
+		if payload is CardData:
+			if grid == null:
+				grid = GridContainer.new()
+				grid.columns = 5
+				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				grid.mouse_filter = Control.MOUSE_FILTER_PASS
+				grid.add_theme_constant_override("h_separation", 8)
+				grid.add_theme_constant_override("v_separation", 8)
+				_option_box.add_child(grid)
+			var card_ui := CARD_UI_SCENE.instantiate() as CardUI
+			card_ui.card_data = payload
+			# PASS 让滚轮继续传给 ScrollContainer；左键仍由 CardUI 处理
+			card_ui.mouse_filter = Control.MOUSE_FILTER_PASS
+			card_ui.clicked.connect(_on_card_option_clicked.bind(oid))
+			if not enabled:
+				card_ui.modulate = Color(0.5, 0.5, 0.5, 1.0)
+				_disabled_ids[oid] = true
+			grid.add_child(card_ui)
+			_option_nodes[oid] = card_ui
+		else:
+			var btn := Button.new()
+			btn.custom_minimum_size = Vector2(0, 44)
+			btn.text = str(opt.get("label", oid))
+			btn.disabled = not enabled
+			btn.toggle_mode = (_mode == "multi")
+			btn.pressed.connect(_on_option_pressed.bind(oid))
+			_option_box.add_child(btn)
+			_option_nodes[oid] = btn
+			if not enabled:
+				_disabled_ids[oid] = true
+
+
+func _on_card_option_clicked(_card: CardData, oid: String) -> void:
+	_on_option_pressed(oid)
 
 
 func _on_option_pressed(oid: String) -> void:
+	if _disabled_ids.has(oid):
+		_apply_visual(oid, false)
+		return
 	if _mode == "single":
 		# 单选：立即完成
 		_finish([oid])
@@ -80,14 +119,23 @@ func _on_option_pressed(oid: String) -> void:
 	# 多选：切换选中态
 	if oid in _selected_ids:
 		_selected_ids.erase(oid)
+		_apply_visual(oid, false)
 	else:
 		if _selected_ids.size() >= _max:
-			# 超过上限，取消最早的（或忽略）；这里忽略并回弹
-			var btn: Button = _buttons.get(oid)
-			if btn: btn.button_pressed = false
+			# 超过上限：忽略并回弹
+			_apply_visual(oid, false)
 			return
 		_selected_ids.append(oid)
+		_apply_visual(oid, true)
 	_update_confirm_enabled()
+
+
+func _apply_visual(oid: String, selected: bool) -> void:
+	var node = _option_nodes.get(oid)
+	if node is Button:
+		(node as Button).button_pressed = selected
+	elif node is CardUI:
+		(node as CardUI).selected = selected
 
 
 func _update_confirm_enabled() -> void:

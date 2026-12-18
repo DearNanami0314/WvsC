@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 # =========================================================
 # 生命组件集成测试 (Demo 0.8)
@@ -112,7 +112,7 @@ func _ready() -> void:
 		Log.d("[integration_life] FAIL: %d" % fail)
 		get_tree().quit(1)
 	Log.d("[integration_life] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _chk(label: String, cond: bool) -> int:

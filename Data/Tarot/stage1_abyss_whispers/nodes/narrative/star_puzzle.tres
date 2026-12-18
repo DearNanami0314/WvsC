@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3 uid="uid://ckdhvi3c1mhym"]
+
+[ext_resource type="Texture2D" uid="uid://cjl80taakpftw" path="res://Art/UI/background.png" id="1_wjfd4"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_d0b3h"]
+[ext_resource type="Script" uid="uid://07kgvuvpsvkc" path="res://CustomResources/narrative_node.gd" id="3_tv2wj"]
+
+[sub_resource type="Resource" id="Resource_xh87t"]
+script = ExtResource("2_d0b3h")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "abyss_qualified",
+"value": 1.0
+}
+
+[resource]
+script = ExtResource("3_tv2wj")
+narrative_text = "你来到祭坛遗迹，几座石像围绕着一块刻满星星图案的石板。星星的位置错位了，仿佛在等待谁将它们归位。墙壁上的铭文写着：「只有抬头看见真理的人，才能打开通往深渊的门。」
+
+你仔细观察星星的排列，将它们一一归位。石板发出低沉的轰鸣，地面开始震动——通往深渊的门，打开了。
+
+（解谜成功，获得进入深渊的资格）"
+speaker = "旁白"
+id = "star_puzzle"
+display_name = "祭坛解谜"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_wjfd4")
+on_complete_effects = Array[ExtResource("2_d0b3h")]([SubResource("Resource_xh87t")])
+branch1_target = "$tarot_reveal"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_he05k"]
+
+[resource]
+script = ExtResource("1_he05k")
+id = "whisper"
+trait_name = "低语"
+description = "玩家每回合开始时，弃掉其抽牌堆顶 1 张牌。"
+handler = "whisper"

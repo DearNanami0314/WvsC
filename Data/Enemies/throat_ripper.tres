@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_l8sub"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/pounce.tres" id="2_3r068"]
+
+[resource]
+script = ExtResource("1_l8sub")
+id = "throat_ripper"
+enemy_name = "裂喉"
+might = 2
+skills = [ExtResource("2_3r068")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, "ambush", "fate_convergence"]
+art_path = "res://Art/Enemies/liehou.png"
+description = "发出裂喉嘶吼的怪物。"
+danger = 1
+type = "eldritch"

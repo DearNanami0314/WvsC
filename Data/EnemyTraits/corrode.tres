@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_xlskk"]
+
+[resource]
+script = ExtResource("1_xlskk")
+id = "corrode"
+trait_name = "腐蚀"
+description = "造成伤害时额外削减目标 2 点护甲。"
+handler = "corrode"

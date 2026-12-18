@@ -9,6 +9,6 @@ script = ExtResource("1_data")
 id = "divine_shield"
 status_name = "闪避"
 description = "免疫下一次伤害（优先于护甲结算）。释放者回合开始时 -1 层。"
-stack_behavior = 0
+max_stacks = 99
 disposition = 0
 decays_caster_turn = true

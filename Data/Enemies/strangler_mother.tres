@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_gxwph"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/puppet_control.tres" id="2_87ubh"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/weave_cocoon.tres" id="3_rq71k"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/fate_drain.tres" id="4_ivuqy"]
+
+[resource]
+script = ExtResource("1_gxwph")
+id = "strangler_mother"
+enemy_name = "缢母"
+max_hp = 56
+might = 6
+skills = [ExtResource("2_87ubh"), ExtResource("3_rq71k"), ExtResource("4_ivuqy")]
+traits = [{
+"amount": 2,
+"damage_type": "burn",
+"id": "weakness"
+}, "tough", "fate_convergence", "mobius"]
+art_path = "res://Art/Enemies/strangler_mother.webp"
+description = "盘踞网中央的织者显相，操纵丝线并勾连、汲取他人命运。"
+danger = 5
+type = "eldritch"

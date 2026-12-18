@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_3ypk7"]
+[ext_resource type="Resource" path="res://Data/Statuses/bound.tres" id="2_8wvy2"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="3_scrlr"]
+
+[sub_resource type="Resource" id="Resource_3ypk7"]
+script = ExtResource("1_3ypk7")
+effect_script_path = "res://Core/Effects/player_damage_effect.gd"
+params = {
+"amount": 2
+}
+
+[sub_resource type="Resource" id="Resource_8wvy2"]
+script = ExtResource("1_3ypk7")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 1,
+"status_data": ExtResource("2_8wvy2")
+}
+
+[resource]
+script = ExtResource("3_scrlr")
+priority = 10
+allowed_suits = PackedStringArray()
+id = "wrap_thread"
+skill_name = "缠线"
+description = "用关节活结缠住目标。"
+pattern_type = 1
+target_type = 2
+effects = Array[ExtResource("1_3ypk7")]([SubResource("Resource_3ypk7"), SubResource("Resource_8wvy2")])

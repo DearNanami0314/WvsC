@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://3ed0rhyfsf6j"]
+
+[ext_resource type="Script" uid="uid://bv48foh71ralb" path="res://tools/node_index_cli.gd" id="1_index"]
+
+[node name="NodeIndexCLI" type="Node" unique_id=1370021989]
+script = ExtResource("1_index")

@@ -31,15 +31,19 @@ var _candidate_index: int = 0
 
 ## 弃牌阶段选牌上限（0=不限制）
 var _discard_limit: int = 0
+var _last_cards: Array = []
+var _last_hand_separation: float = 0.0
 
 
 func _ready() -> void:
 	Events.hand_changed.connect(_on_hand_changed)
+	Events.card_status_changed.connect(_on_card_status_changed)
 	Events.hand_selection_confirm_pressed.connect(_on_selection_confirm)
 	Events.skill_toggle_requested.connect(_on_skill_toggle_requested)
 	Events.pattern_toggle_requested.connect(_on_skill_toggle_requested)
 	Events.discard_limit_set.connect(_on_discard_limit_set)
 	Events.phase_changed.connect(_on_phase_changed)
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,9 +99,14 @@ func _on_selection_confirm() -> void:
 	if count < _select_min or count > _select_max:
 		return
 	var result: Array = []
+	var seen := {}
 	for child in get_children():
 		var card_ui := child as CardUI
-		if card_ui and card_ui.card_data and selected_ids.has(_get_card_key(card_ui.card_data)):
+		if card_ui == null or card_ui.card_data == null:
+			continue
+		var key := _get_card_key(card_ui.card_data)
+		if selected_ids.has(key) and not seen.has(key):
+			seen[key] = true
 			result.append(card_ui.card_data)
 	_selection_done.emit(result)
 
@@ -113,12 +122,22 @@ func _on_hand_changed(cards: Array) -> void:
 	_render_cards(cards)
 
 
+func _on_card_status_changed(_card, _status) -> void:
+	# 卡牌状态不影响手牌数组，但需要刷新卡面徽标
+	_render_cards(_last_cards)
+
+
 func _render_cards(cards: Array) -> void:
+	_last_cards = cards.duplicate()
 	Log.d("[DBG-HandUI] _render_cards: 手牌数=%d, 选中数=%d" % [cards.size(), selected_ids.size()])
 	_prune_selection(cards)
 
+	# 立即从树中移除旧卡，避免同一帧内旧 CardUI + 新 CardUI 被重复统计
 	for child in get_children():
+		remove_child(child)
 		child.queue_free()
+
+	_apply_hand_spacing(cards.size())
 
 	for card_data: CardData in cards:
 		var card_ui := CARD_UI_SCENE.instantiate() as CardUI
@@ -126,11 +145,38 @@ func _render_cards(cards: Array) -> void:
 		card_ui.card_data = card_data
 		card_ui.clicked.connect(_on_card_ui_clicked)
 		card_ui.selected = selected_ids.has(_get_card_key(card_data))
-		# 腐蚀视觉效果
-		if card_data is CardInstance and card_data.corrupted:
-			card_ui.corrupted = true
+		# 腐蚀视觉效果 + 卡牌状态徽标
+		if card_data is CardInstance:
+			card_ui.set_card_statuses(
+				card_data.get_status_labels(),
+				card_data.is_play_blocked(),
+				card_data.get_status_tooltip()
+			)
+			if card_data.corrupted:
+				card_ui.corrupted = true
 
 	_update_pattern_hint()
+
+
+func _on_viewport_size_changed() -> void:
+	_apply_hand_spacing(_last_cards.size())
+
+
+## 根据手牌数量调整重叠间距，避免 14 张牌被挤出屏幕
+func _apply_hand_spacing(count: int) -> void:
+	const CARD_WIDTH := 115.0
+	const SCREEN_MARGIN := 120.0
+	var viewport_width := get_viewport_rect().size.x
+	if viewport_width <= 0.0:
+		viewport_width = 1280.0
+	var max_width := maxf(viewport_width - SCREEN_MARGIN, CARD_WIDTH)
+	var separation := 0.0
+	if count > 1:
+		var total := float(count) * CARD_WIDTH
+		if total > max_width:
+			separation = (max_width - total) / float(count - 1)
+	_last_hand_separation = separation
+	add_theme_constant_override("separation", int(round(separation)))
 
 
 func _on_card_ui_clicked(card_data: CardData) -> void:
@@ -213,10 +259,19 @@ func _prune_selection(current_cards: Array) -> void:
 
 func _update_pattern_hint() -> void:
 	selected_cards.clear()
+	var seen := {}
 	for child in get_children():
 		var card_ui := child as CardUI
-		if card_ui and card_ui.card_data and selected_ids.has(_get_card_key(card_ui.card_data)):
-			selected_cards.append(card_ui.card_data)
+		if card_ui == null or card_ui.card_data == null:
+			continue
+		var key := _get_card_key(card_ui.card_data)
+		if not selected_ids.has(key):
+			continue
+		# 同一实例只统计一次，避免重绘/重复子节点导致牌型虚增
+		if seen.has(key):
+			continue
+		seen[key] = true
+		selected_cards.append(card_ui.card_data)
 
 	# 重新计算牌型候选；候选集合变化（换牌）时重置索引，否则保留（右键切换时）
 	var new_candidates: Array = pattern_engine.detect_all(selected_cards)

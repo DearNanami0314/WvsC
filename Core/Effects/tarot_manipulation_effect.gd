@@ -102,7 +102,7 @@ func _do_insert_card(tarot_state: TarotState, run_config: RunConfig) -> void:
 			card = stage.get_hidden_card_by_id(card_id)
 			if card != null:
 				stage.remove_hidden_card(card_id)
-	# 2. 走周目级 special pool (移除式)
+	# 2. 走周目级 special pool（不消耗，可重复使用）
 	if card == null:
 		card = tarot_state.find_special_card(card_id)
 	if card == null:
@@ -121,7 +121,9 @@ func _do_insert_card(tarot_state: TarotState, run_config: RunConfig) -> void:
 			if tarot_state.deck_pending.is_empty():
 				tarot_state.deck_pending.push_back(handle)
 			else:
-				var idx: int = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
+				var idx: int = RunManager.rand_int(tarot_state.deck_pending.size() + 1)
+				if tarot_state.stage_rng != null:
+					idx = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
 				tarot_state.deck_pending.insert(idx, handle)
 		_:
 			push_warning("[insert_card] 未知 position: %s, 默认 top" % pos)
@@ -391,7 +393,7 @@ func _do_reshuffle_revealed(tarot_state: TarotState, run_config: RunConfig) -> v
 		Log.d("[reshuffle_revealed] 无可重洗的非剧情牌")
 		return
 	# 随机选 count 张
-	eligible.shuffle()
+	RunManager.shuffle_array(eligible)
 	var to_reshuffle: Array[String] = []
 	for i in range(mini(count, eligible.size())):
 		to_reshuffle.append(eligible[i])
@@ -402,7 +404,9 @@ func _do_reshuffle_revealed(tarot_state: TarotState, run_config: RunConfig) -> v
 		if tarot_state.deck_pending.is_empty():
 			tarot_state.deck_pending.push_back(card_id)
 		else:
-			var idx: int = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
+			var idx: int = RunManager.rand_int(tarot_state.deck_pending.size() + 1)
+			if tarot_state.stage_rng != null:
+				idx = tarot_state.stage_rng.randi_range(0, tarot_state.deck_pending.size())
 			tarot_state.deck_pending.insert(idx, card_id)
 		Events.tarot_manipulation_applied.emit("reshuffle_revealed", card_id)
 	Log.s("塔罗操控: 重洗 %d 张非剧情牌回待抽牌堆" % to_reshuffle.size(), "TAROT")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShopNode" format=3 uid="uid://xttdupqwfv2q"]
+
+[ext_resource type="Texture2D" uid="uid://bdxx7fea8jvyx" path="res://Art/Scene/campfire.png" id="1_ys01l"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_i2wbm"]
+[ext_resource type="Script" uid="uid://c4njvspmphm2x" path="res://CustomResources/shop_node.gd" id="3_qecdl"]
+[ext_resource type="Resource" uid="uid://do5uc6x5i8yx1" path="res://Data/Shops/hermit_shop.tres" id="4_e3hna"]
+
+[resource]
+script = ExtResource("3_qecdl")
+shop_data = ExtResource("4_e3hna")
+id = "hermit_shop"
+display_name = "流浪商人"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_ys01l")
+branch1_target = "$tarot_reveal"

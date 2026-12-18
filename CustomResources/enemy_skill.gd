@@ -10,5 +10,8 @@ extends Skill
 # =========================================================
 
 @export_group("Enemy Skill")
-## 优先级：数值越大越优先尝试凑牌型
+## 优先级：数值越大越优先尝试打出
 @export var priority: int = 0
+## 仅对单张技能生效：允许的花色（空 = 任意花色）
+## 例：PackedStringArray("SPADE", "CLUB") = 只接受黑桃/草花
+@export var allowed_suits: PackedStringArray = PackedStringArray()

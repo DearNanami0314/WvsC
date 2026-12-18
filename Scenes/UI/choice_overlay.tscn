@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://bo013ab0v1m65"]
 
-[ext_resource type="Script" path="res://Scenes/UI/choice_overlay.gd" id="1_ovl"]
+[ext_resource type="Script" uid="uid://b5878cuwkv1qg" path="res://Scenes/UI/choice_overlay.gd" id="1_ovl"]
 
-[node name="ChoiceOverlay" type="CanvasLayer"]
+[node name="ChoiceOverlay" type="CanvasLayer" unique_id=1771031765]
 layer = 20
 script = ExtResource("1_ovl")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=621988822]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,7 +14,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="Root"]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=1267552984]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,21 +23,21 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.5)
 
-[node name="Panel" type="Panel" parent="Root"]
+[node name="Panel" type="Panel" parent="Root" unique_id=872417310]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -220.0
-offset_right = 300.0
-offset_bottom = 220.0
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Root/Panel" unique_id=364703512]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,32 +50,38 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Root/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/Panel/VBox" unique_id=612453759]
 layout_mode = 2
 text = "选择"
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="Root/Panel/VBox"]
+[node name="Prompt" type="Label" parent="Root/Panel/VBox" unique_id=663300505]
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="OptionBox" type="VBoxContainer" parent="Root/Panel/VBox"]
+[node name="OptionScroll" type="ScrollContainer" parent="Root/Panel/VBox" unique_id=2033574152]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="OptionContent" type="VBoxContainer" parent="Root/Panel/VBox/OptionScroll" unique_id=612906397]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="ConfirmBar" type="HBoxContainer" parent="Root/Panel/VBox"]
+[node name="ConfirmBar" type="HBoxContainer" parent="Root/Panel/VBox" unique_id=707414242]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 16
+alignment = 1
 
-[node name="ConfirmButton" type="Button" parent="Root/Panel/VBox/ConfirmBar"]
-layout_mode = 2
+[node name="ConfirmButton" type="Button" parent="Root/Panel/VBox/ConfirmBar" unique_id=1800836747]
 custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
 text = "确认"
 
-[node name="CancelButton" type="Button" parent="Root/Panel/VBox/ConfirmBar"]
-layout_mode = 2
+[node name="CancelButton" type="Button" parent="Root/Panel/VBox/ConfirmBar" unique_id=818030667]
 custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
 text = "取消"

@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 10
+allowed_suits = PackedStringArray()
 id = "deep_one_whisper"
 skill_name = "深海低语"
 description = "单张：低语侵蚀，造成 2 点伤害。"

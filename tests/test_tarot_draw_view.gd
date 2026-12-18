@@ -33,6 +33,13 @@ func _ready() -> void:
 	view.autostart_draw = false   # 手动驱动，避免自动抽牌干扰
 	await get_tree().process_frame
 
+	var system_hud_scene = load("res://Scenes/UI/system_hud.tscn")
+	var system_hud = system_hud_scene.instantiate()
+	add_child(system_hud)
+	await get_tree().process_frame
+	_assert_true("塔罗层低于系统 HUD 层（右上选项可见）", view.layer < system_hud.layer)
+	system_hud.queue_free()
+
 	view.enter_idle()
 	await get_tree().process_frame
 	_assert_true("视图可显示", view.visible)
@@ -48,6 +55,21 @@ func _ready() -> void:
 	view.apply_selection_to_path(priority)
 	_assert_eq("路径 1 张", str(ts.path_slots.size()), "1")
 	_assert_eq("候选池 2 张", str(ts.candidate_pool.size()), "2")
+	_assert_eq("新流程写入 current_card_id", ts.current_card_id, priority)
+	_assert_true("新流程写入 deck_consuming", ts.deck_consuming.has(priority))
+	_assert_true("新流程可取到当前塔罗牌", RunManager.get_current_tarot_card() != null)
+
+	# 死神牌选中后可取到当前牌并启用奖励档案
+	var death = view.find_card("stage1_death")
+	_assert_true("死神牌有奖励档案", death != null and death.reward_profile != null)
+	if death != null:
+		var death_handle: String = ts.make_handle("stage1_death")
+		ts.begin_resolve(death_handle)
+		var current = RunManager.get_current_tarot_card()
+		_assert_true("current_card_id 指向死神", current != null and current.card_id == "stage1_death")
+		var reward_service = load("res://Core/Rewards/reward_service.gd")
+		var bundle: Dictionary = reward_service.build_bundle(null, null, current, [], null)
+		_assert_true("死神奖励走档案分组", (bundle.get("groups", []) as Array).size() > 0)
 
 	# 二次抽牌：旧候选保留，只补 1 张新牌
 	var prev_candidate: Array = ts.get_candidate_pool().duplicate()
@@ -68,7 +90,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_tarot_draw_view] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

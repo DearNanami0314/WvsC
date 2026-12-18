@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemySkill" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_6wsrq"]
+[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_fjdyw"]
+
+[sub_resource type="Resource" id="Resource_6wsrq"]
+script = ExtResource("1_6wsrq")
+effect_script_path = "res://Core/Effects/player_damage_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="Resource_fjdyw"]
+script = ExtResource("1_6wsrq")
+effect_script_path = "res://Core/Effects/apply_card_status_effect.gd"
+params = {
+"count": 1,
+"pick": "random",
+"source": "hand",
+"status_id": "blockade"
+}
+
+[resource]
+script = ExtResource("2_fjdyw")
+priority = 10
+allowed_suits = PackedStringArray()
+id = "capsule_touch"
+skill_name = "囊触"
+description = "用触须探查包裹捆绑。"
+pattern_type = 1
+target_type = 2
+effects = Array[ExtResource("1_6wsrq")]([SubResource("Resource_6wsrq"), SubResource("Resource_fjdyw")])

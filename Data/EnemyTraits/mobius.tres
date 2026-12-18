@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_h16e4"]
+
+[resource]
+script = ExtResource("1_h16e4")
+id = "mobius"
+trait_name = "莫比乌斯"
+description = "被动：首次生命降至 50% 或以下时，立即回复至满血（每场战斗一次）。"
+rarity = 1
+handler = "mobius"

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const NODE_INDEX := preload("res://Core/Run/node_index.gd")
+
 func _init():
 	print("=== .tres Load Test ===")
 	# Test loading CampaignData
@@ -28,15 +30,15 @@ func _init():
 		quit(1)
 		return
 	print("PASS: first card: %s (arcana=%d, is_start=%s)" % [card.display_name, card.major_arcana_index, card.is_stage_start])
-	print("  node_pool count: %d" % card.node_pool.size())
+	print("  entry_node_id: %s" % card.entry_node_id)
 	
-	# Check node_pool[0] (prologue node)
-	var node = card.node_pool[0]
+	# Check entry node via global index
+	var node = NODE_INDEX.load_node(card.entry_node_id)
 	if node == null:
-		print("FAIL: first node is null")
+		print("FAIL: entry node is null: %s" % card.entry_node_id)
 		quit(1)
 		return
-	print("PASS: first node: id=%s, display_name=%s" % [node.id, node.display_name])
+	print("PASS: entry node: id=%s, display_name=%s" % [node.id, node.display_name])
 	
 	# Check last card (World)
 	var last_card = deck.cards[deck.cards.size() - 1]
@@ -46,13 +48,16 @@ func _init():
 		return
 	print("PASS: last card: %s (is_end=%s)" % [last_card.display_name, last_card.is_stage_end])
 	
-	# Check hidden card
-	var hidden = deck.hidden_cards[0]
-	if hidden == null:
-		print("FAIL: first hidden card is null")
-		quit(1)
-		return
-	print("PASS: first hidden card: %s" % hidden.display_name)
+	# Check hidden card（该 deck 可能没有 hidden_cards）
+	if deck.hidden_cards.is_empty():
+		print("SKIP: hidden_cards 为空")
+	else:
+		var hidden = deck.hidden_cards[0]
+		if hidden == null:
+			print("FAIL: first hidden card is null")
+			quit(1)
+			return
+		print("PASS: first hidden card: %s" % hidden.display_name)
 	
 	# Check chariot effect (Demo 1.4: 战车转为效果牌)
 	var chariot = null
@@ -71,4 +76,4 @@ func _init():
 	print("PASS: chariot 效果牌: %s" % chariot.tarot_effect.effect_type)
 	
 	print("=== ALL PASS ===")
-	quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()

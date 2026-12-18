@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://b1tarotmult002"]
+[gd_scene format=3 uid="uid://ct5ptyt24svnl"]
 
-[ext_resource type="Script" path="res://tests/test_e2e_multi_stage.gd" id="1_ms"]
+[ext_resource type="Script" uid="uid://cs52awd6lvl0q" path="res://tests/test_e2e_multi_stage.gd" id="1_ms"]
 
-[node name="TestE2EMultiStage" type="Node"]
+[node name="TestE2EMultiStage" type="Node" unique_id=191599115]
 script = ExtResource("1_ms")

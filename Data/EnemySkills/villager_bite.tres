@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 10
+allowed_suits = PackedStringArray()
 id = "villager_bite"
 skill_name = "啃咬"
 description = "单张：咬向玩家，造成 1 点伤害。"

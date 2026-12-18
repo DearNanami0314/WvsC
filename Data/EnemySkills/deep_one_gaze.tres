@@ -22,6 +22,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 30
+allowed_suits = PackedStringArray()
 id = "deep_one_gaze"
 skill_name = "深渊凝视"
 description = "三条：使玩家易伤 +1，并造成 3 点伤害。"

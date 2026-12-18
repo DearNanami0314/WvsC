@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bhandsel001"]
+
+[ext_resource type="Script" uid="uid://cryowjvi0bva2" path="res://tests/test_hand_selection.gd" id="1_handsel"]
+
+[node name="TestHandSelection" type="Node" unique_id=1097445609]
+script = ExtResource("1_handsel")

@@ -5,6 +5,8 @@
 extends RefCounted
 
 const ENTRIES: Dictionary = {
+	"bind_knot": preload("res://Data/EnemySkills/bind_knot.tres"),
+	"bone_spike": preload("res://Data/EnemySkills/bone_spike.tres"),
 	"boss_corrupt_burst": preload("res://Data/EnemySkills/boss_corrupt_burst.tres"),
 	"boss_double_strike": preload("res://Data/EnemySkills/boss_double_strike.tres"),
 	"boss_madness": preload("res://Data/EnemySkills/boss_madness.tres"),
@@ -12,16 +14,32 @@ const ENTRIES: Dictionary = {
 	"boss_ruin_grip": preload("res://Data/EnemySkills/boss_ruin_grip.tres"),
 	"boss_tendril_lash": preload("res://Data/EnemySkills/boss_tendril_lash.tres"),
 	"boss_thousand_whispers": preload("res://Data/EnemySkills/boss_thousand_whispers.tres"),
+	"break_cocoon": preload("res://Data/EnemySkills/break_cocoon.tres"),
+	"capsule_touch": preload("res://Data/EnemySkills/capsule_touch.tres"),
+	"cocoon": preload("res://Data/EnemySkills/cocoon.tres"),
 	"deep_one_corrupt_touch": preload("res://Data/EnemySkills/deep_one_corrupt_touch.tres"),
 	"deep_one_gaze": preload("res://Data/EnemySkills/deep_one_gaze.tres"),
 	"deep_one_whisper": preload("res://Data/EnemySkills/deep_one_whisper.tres"),
+	"drive_mite": preload("res://Data/EnemySkills/drive_mite.tres"),
+	"fate_drain": preload("res://Data/EnemySkills/fate_drain.tres"),
+	"fate_provocation": preload("res://Data/EnemySkills/fate_provocation.tres"),
+	"gather_silk": preload("res://Data/EnemySkills/gather_silk.tres"),
+	"pounce": preload("res://Data/EnemySkills/pounce.tres"),
 	"priest_blessing": preload("res://Data/EnemySkills/priest_blessing.tres"),
 	"priest_blood_sacrifice": preload("res://Data/EnemySkills/priest_blood_sacrifice.tres"),
 	"priest_pray": preload("res://Data/EnemySkills/priest_pray.tres"),
 	"priest_time_blast": preload("res://Data/EnemySkills/priest_time_blast.tres"),
 	"priest_time_storm": preload("res://Data/EnemySkills/priest_time_storm.tres"),
+	"puppet_control": preload("res://Data/EnemySkills/puppet_control.tres"),
+	"puppet_strings": preload("res://Data/EnemySkills/puppet_strings.tres"),
+	"spider_silk_attack": preload("res://Data/EnemySkills/spider_silk_attack.tres"),
+	"thread_pull": preload("res://Data/EnemySkills/thread_pull.tres"),
+	"thread_wall": preload("res://Data/EnemySkills/thread_wall.tres"),
 	"villager_bite": preload("res://Data/EnemySkills/villager_bite.tres"),
 	"villager_frenzy": preload("res://Data/EnemySkills/villager_frenzy.tres"),
+	"vivisect": preload("res://Data/EnemySkills/vivisect.tres"),
+	"weave_cocoon": preload("res://Data/EnemySkills/weave_cocoon.tres"),
+	"wrap_thread": preload("res://Data/EnemySkills/wrap_thread.tres"),
 }
 
 

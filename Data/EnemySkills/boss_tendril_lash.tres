@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 10
+allowed_suits = PackedStringArray()
 id = "boss_tendril_lash"
 skill_name = "触须抽打"
 description = "单张：触须抽打，造成 3 点伤害。"

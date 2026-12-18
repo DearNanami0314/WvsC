@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://d1w4bo18u6wtp" path="res://Battle/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" uid="uid://dww487xgy0yli" path="res://Battle/enemy_controller.gd" id="2_controller"]
 [ext_resource type="PackedScene" uid="uid://3uwvhv2kbvls" path="res://Scenes/UI/enemy_ui.tscn" id="3_display"]
-[ext_resource type="Script" path="res://Scenes/UI/enemy_card_bar.gd" id="4_cardbar"]
+[ext_resource type="Script" uid="uid://dp0dk30n0hsk1" path="res://Scenes/UI/enemy_card_bar.gd" id="4_cardbar"]
+[ext_resource type="Script" uid="uid://5lws10eqvb0b" path="res://Core/Traits/enemy_trait_component.gd" id="5_trait"]
+[ext_resource type="Script" uid="uid://bec05qimu5tyi" path="res://Scenes/UI/enemy_trait_bar.gd" id="6_traitbar"]
 
 [node name="Enemy" type="Node2D" unique_id=1468730638]
 script = ExtResource("1_enemy")
@@ -11,9 +13,15 @@ script = ExtResource("1_enemy")
 [node name="EnemyController" type="Node" parent="." unique_id=1047244615]
 script = ExtResource("2_controller")
 
+[node name="EnemyTraitComponent" type="Node" parent="." unique_id=236274029]
+script = ExtResource("5_trait")
+
 [node name="EnemyUI" parent="." unique_id=873506219 instance=ExtResource("3_display")]
 position = Vector2(373, 101)
 scale = Vector2(8, 8)
 
-[node name="EnemyCardBar" type="Node2D" parent="."]
+[node name="EnemyCardBar" type="Node2D" parent="." unique_id=1461463982]
 script = ExtResource("4_cardbar")
+
+[node name="EnemyTraitBar" type="Node2D" parent="." unique_id=941171016]
+script = ExtResource("6_traitbar")

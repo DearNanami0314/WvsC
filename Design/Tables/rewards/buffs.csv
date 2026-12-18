@@ -1,0 +1,4 @@
+﻿id,buff_name,description,icon_path,duration_battles,pre_battle_statuses,modifiers
+flame_blessing,火焰祝福,每场战斗开始时获得 1 层力量。,,3,"[{""status_id"":""strength"",""stacks"":1}]",
+iron_oath,铁誓,每场战斗开始时获得 1 层阿瓦隆庇护。,,2,"[{""status_id"":""avalon_protection"",""stacks"":1}]",
+quick_study,快速学习,每场战斗开始时获得 1 层活力。,,2,"[{""status_id"":""vigor"",""stacks"":1}]",

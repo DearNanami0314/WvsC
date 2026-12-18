@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleBuffData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/battle_buff_data.gd" id="1_3uv26"]
+
+[resource]
+script = ExtResource("1_3uv26")
+id = "flame_blessing"
+buff_name = "火焰祝福"
+description = "每场战斗开始时获得 1 层力量。"
+duration_battles = 3
+pre_battle_statuses = [{
+"stacks": 1,
+"status_id": "strength"
+}]

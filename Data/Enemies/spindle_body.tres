@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_5e2qg"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/thread_wall.tres" id="2_ghppq"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/fate_provocation.tres" id="3_m7m6w"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/puppet_strings.tres" id="4_1c7cu"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/bind_knot.tres" id="5_eoola"]
+
+[resource]
+script = ExtResource("1_5e2qg")
+id = "spindle_body"
+enemy_name = "纺锤体"
+max_hp = 36
+might = 6
+skills = [ExtResource("2_ghppq"), ExtResource("3_m7m6w"), ExtResource("4_1c7cu"), ExtResource("5_eoola")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, "link", {
+"amount": 2,
+"id": "silk_gland"
+}, "fate_convergence"]
+art_path = "res://Art/Enemies/fangchuiti.png"
+description = "转动线轴的织者首领，以丝线操纵眷属与命运。"
+danger = 4
+type = "eldritch"

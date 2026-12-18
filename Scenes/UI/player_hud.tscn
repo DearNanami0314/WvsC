@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" uid="uid://b7gg2u520d7cl" path="res://Scenes/UI/player_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" uid="uid://brfpvct3j285e" path="res://Scenes/UI/hand_ui.tscn" id="2_hand"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/pattern_hint_ui.tscn" id="3_pattern"]
+[ext_resource type="PackedScene" uid="uid://bdocilup0eesu" path="res://Scenes/UI/pattern_hint_ui.tscn" id="3_pattern"]
 [ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="5_mx1kb"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
+[ext_resource type="PackedScene" uid="uid://cpko7dq81rnrq" path="res://Scenes/UI/skill_hint_ui.tscn" id="5_skill_hint"]
+[ext_resource type="PackedScene" uid="uid://tx160e547der" path="res://Scenes/UI/skill_token_ui.tscn" id="6_skill_token"]
 [ext_resource type="PackedScene" uid="uid://bxyj7m5wcqiv0" path="res://Scenes/UI/pile_ui.tscn" id="7_pile"]
 [ext_resource type="PackedScene" uid="uid://52ta25u6eeom" path="res://Scenes/UI/joker_panel.tscn" id="8_joker"]
+[ext_resource type="Script" uid="uid://u7y45y140bw8" path="res://Scenes/UI/buff_bar.gd" id="9_buffbar"]
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=96245151]
 script = ExtResource("1_hud")
@@ -21,6 +22,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("5_mx1kb")
+
+[node name="BuffBar" type="HBoxContainer" parent="Root" unique_id=1964451201]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 90.0
+offset_right = 212.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("9_buffbar")
 
 [node name="DrawPileUI" parent="Root" unique_id=498744447 instance=ExtResource("7_pile")]
 unique_name_in_owner = true
@@ -143,9 +155,7 @@ vertical_alignment = 1
 [node name="HandUI" parent="Root" unique_id=1469850224 instance=ExtResource("2_hand")]
 unique_name_in_owner = true
 layout_mode = 1
-offset_left = -118.0
 offset_top = -183.0
-offset_right = 122.0
 offset_bottom = -3.0
 
 [node name="JokerPanel" parent="Root" unique_id=1860625749 instance=ExtResource("8_joker")]

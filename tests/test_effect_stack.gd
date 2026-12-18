@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends Node
 
 # =========================================================
 # EffectStack LIFO 连锁测试 (Demo 0.6)
@@ -18,6 +18,9 @@ class StubEffect:
 	var log_ref: Array = []
 	var chain_stack = null
 	var chain_effect = null
+	var priority_chain_stack = null
+	var priority_chain_effect = null
+	var await_priority = false
 
 	func execute(_context: Dictionary) -> void:
 		log_ref.append(label)
@@ -25,9 +28,14 @@ class StubEffect:
 		if chain_stack != null and chain_effect != null:
 			chain_stack.push(chain_effect, {})
 			chain_effect = null
+		if priority_chain_stack != null and priority_chain_effect != null:
+			priority_chain_stack.push_priority(priority_chain_effect, {})
+			priority_chain_effect = null
+			if await_priority:
+				await priority_chain_stack.resolve_priority()
 
 
-func _init() -> void:
+func _ready() -> void:
 	Log.d("[test_effect_stack] ====== 开始 ======")
 	var failures := 0
 
@@ -82,12 +90,46 @@ func _init() -> void:
 	stack4.push(null, {})
 	failures += _assert_eq("push null 被忽略", str(stack4.is_empty()), str(true))
 
+	# --- 测试5：优先栈先于普通栈执行（插队） ---
+	var stack5 = EffectStackScript.new()
+	var exec_log5: Array = []
+	for i in range(effects.size() - 1, -1, -1):
+		effects[i].log_ref = exec_log5
+		stack5.push(effects[i], {})
+	var p5 := StubEffect.new()
+	p5.label = "P"
+	p5.log_ref = exec_log5
+	stack5.push_priority(p5, {})
+	await stack5.resolve_all()
+	failures += _assert_eq("优先栈先执行", str(exec_log5), str(["P", "A", "B", "C"]))
+
+	# --- 测试6：普通栈结算中可立即结算优先效果 ---
+	var stack6 = EffectStackScript.new()
+	var exec_log6: Array = []
+	var p6 := StubEffect.new()
+	p6.label = "P"
+	p6.log_ref = exec_log6
+	var a6 := StubEffect.new()
+	a6.label = "A"
+	a6.log_ref = exec_log6
+	a6.priority_chain_stack = stack6
+	a6.priority_chain_effect = p6
+	a6.await_priority = true
+	var b6 := StubEffect.new()
+	b6.label = "B"
+	b6.log_ref = exec_log6
+	stack6.push(b6, {})
+	stack6.push(a6, {})
+	await stack6.resolve_all()
+	failures += _assert_eq("结算中优先效果立即插队", str(exec_log6), str(["A", "P", "B"]))
+
 	Log.d("[test_effect_stack] ====== 结束 ======")
 	if failures > 0:
 		Log.d("[test_effect_stack] FAIL: %d case(s) failed" % failures)
-		quit(1)
+		get_tree().quit(1)
+		return
 	Log.d("[test_effect_stack] ALL PASS")
-	quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: String, expected: String) -> int:

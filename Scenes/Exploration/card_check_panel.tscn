@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://chys730vesbjc"]
+
+[ext_resource type="Script" uid="uid://cojt0ln3ek716" path="res://Scenes/Exploration/card_check_panel.gd" id="1_check"]
+[ext_resource type="Theme" uid="uid://bhopjx6o3hegh" path="res://Art/main_theme.tres" id="2_theme"]
+
+[node name="CardCheckPanel" type="CanvasLayer" unique_id=1567739050]
+layer = 30
+script = ExtResource("1_check")
+
+[node name="Root" type="Control" parent="." unique_id=1638847231]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BG" type="ColorRect" parent="Root" unique_id=1682076156]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="Panel" parent="Root" unique_id=615290075]
+custom_minimum_size = Vector2(780, 460)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -390.0
+offset_top = -230.0
+offset_right = 390.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel" unique_id=599989511]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/VBox" unique_id=1099174044]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "判定"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="Root/Panel/VBox" unique_id=1204006862]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CardsScroll" type="ScrollContainer" parent="Root/Panel/VBox" unique_id=1723901059]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="HFlowContainer" parent="Root/Panel/VBox/CardsScroll" unique_id=1142341134]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="Result" type="Label" parent="Root/Panel/VBox" unique_id=1956110270]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Continue" type="Button" parent="Root/Panel/VBox" unique_id=298557408]
+custom_minimum_size = Vector2(180, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "继续"

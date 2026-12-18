@@ -5,10 +5,20 @@
 extends RefCounted
 
 const ENTRIES: Dictionary = {
+	"blind_sac": preload("res://Data/Enemies/blind_sac.tres"),
 	"boss_tentacle": preload("res://Data/Enemies/boss_tentacle.tres"),
 	"deep_one": preload("res://Data/Enemies/deep_one.tres"),
 	"fanatic_priest": preload("res://Data/Enemies/fanatic_priest.tres"),
+	"silk_knot_mite": preload("res://Data/Enemies/silk_knot_mite.tres"),
+	"skin_stitcher": preload("res://Data/Enemies/skin_stitcher.tres"),
+	"spindle_body": preload("res://Data/Enemies/spindle_body.tres"),
+	"spindle_larva": preload("res://Data/Enemies/spindle_larva.tres"),
+	"strangler_cocoon": preload("res://Data/Enemies/strangler_cocoon.tres"),
+	"strangler_mother": preload("res://Data/Enemies/strangler_mother.tres"),
+	"strangler_puppet": preload("res://Data/Enemies/strangler_puppet.tres"),
+	"throat_ripper": preload("res://Data/Enemies/throat_ripper.tres"),
 	"villager": preload("res://Data/Enemies/villager.tres"),
+	"zhenbeishou": preload("res://Data/Enemies/zhenbeishou.tres"),
 }
 
 

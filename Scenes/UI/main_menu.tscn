@@ -45,7 +45,7 @@ custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
 text = "加载游戏"
 
-[node name="WindowModeButton" type="Button" parent="MenuPanel"]
+[node name="WindowModeButton" type="Button" parent="MenuPanel" unique_id=766094141]
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
 text = "全屏（F11）"
@@ -61,7 +61,7 @@ text = "法师大战克苏鲁"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CampaignPanel" type="VBoxContainer" parent="."]
+[node name="CampaignPanel" type="VBoxContainer" parent="." unique_id=2015024392]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -77,39 +77,39 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="CampaignTitle" type="Label" parent="CampaignPanel"]
+[node name="CampaignTitle" type="Label" parent="CampaignPanel" unique_id=1614978648]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "选择剧本"
 horizontal_alignment = 1
 
-[node name="CampaignList" type="VBoxContainer" parent="CampaignPanel"]
+[node name="CampaignList" type="VBoxContainer" parent="CampaignPanel" unique_id=2119740822]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SeedRow" type="HBoxContainer" parent="CampaignPanel"]
+[node name="SeedRow" type="HBoxContainer" parent="CampaignPanel" unique_id=392578025]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SeedLabel" type="Label" parent="CampaignPanel/SeedRow"]
+[node name="SeedLabel" type="Label" parent="CampaignPanel/SeedRow" unique_id=619583908]
 layout_mode = 2
 text = "种子"
 
-[node name="SeedInput" type="LineEdit" parent="CampaignPanel/SeedRow"]
+[node name="SeedInput" type="LineEdit" parent="CampaignPanel/SeedRow" unique_id=1448390804]
 custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 placeholder_text = "留空=随机"
 
-[node name="RandomSeedButton" type="Button" parent="CampaignPanel/SeedRow"]
+[node name="RandomSeedButton" type="Button" parent="CampaignPanel/SeedRow" unique_id=1793827054]
 layout_mode = 2
 text = "随机"
 
-[node name="SeedHint" type="Label" parent="CampaignPanel"]
+[node name="SeedHint" type="Label" parent="CampaignPanel" unique_id=720304296]
 layout_mode = 2
 text = "可输入数字或字母；留空则每局随机"
 horizontal_alignment = 1
 
-[node name="BackButton" type="Button" parent="CampaignPanel"]
+[node name="BackButton" type="Button" parent="CampaignPanel" unique_id=109153673]
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "返回"

@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 20
+allowed_suits = PackedStringArray()
 id = "villager_frenzy"
 skill_name = "疯狂撕咬"
 description = "对子：发狂撕咬，造成 3 点伤害。"

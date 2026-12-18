@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_5mtxp"]
+
+[resource]
+script = ExtResource("1_5mtxp")
+id = "corrupt"
+trait_name = "腐化"
+description = "受到伤害后，本回合结束时随机污染玩家弃牌堆 1 张牌。"
+rarity = 2
+handler = "corrupt"

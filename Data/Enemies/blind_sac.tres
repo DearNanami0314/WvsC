@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_f71ge"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/capsule_touch.tres" id="2_aaedh"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/cocoon.tres" id="3_kt61v"]
+
+[resource]
+script = ExtResource("1_f71ge")
+id = "blind_sac"
+enemy_name = "盲囊"
+max_hp = 20
+might = 4
+skills = [ExtResource("2_aaedh"), ExtResource("3_kt61v")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, {
+"amount": 1,
+"id": "thick_skin"
+}, "fate_convergence"]
+art_path = "res://Art/Enemies/mangnang.png"
+description = "囊状躯体，用触须探查并蜷缩保护自己。"
+danger = 2
+type = "eldritch"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_hh48q"]
+
+[resource]
+script = ExtResource("1_hh48q")
+id = "nimble"
+trait_name = "灵巧"
+description = "战斗开始时获得 N 层闪避（默认 2）。"
+handler = "nimble"

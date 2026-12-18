@@ -95,6 +95,7 @@ JOBS = [
     ("CSV配置工具-速查卡", CHEAT_CSS),
     ("1.6-1.7新增技能与卡牌汇总", GUIDE_CSS),
     ("伤害类型与弱点抗力免疫", GUIDE_CSS),
+    ("策划设计手册-现有内容与可实现效果", GUIDE_CSS),
 ]
 
 TEMPLATE = """<!DOCTYPE html>

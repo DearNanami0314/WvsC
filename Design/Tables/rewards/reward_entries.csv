@@ -1,0 +1,5 @@
+﻿profile_id,order,kind,mode,ref_id,pool_id,choice_count,pick_count,skippable,gold_min,gold_max
+devil_battle,1,Card,Type Random,,,3,1,TRUE,0,0
+death_battle,1,Buff,Type Random,,,3,1,TRUE,0,0
+death_battle,2,Card,Type Random,,,3,1,TRUE,0,0
+world_battle,1,Skill,Type Random,,,3,1,TRUE,0,0

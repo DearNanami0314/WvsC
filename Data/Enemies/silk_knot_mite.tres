@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_jbmgt"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/spider_silk_attack.tres" id="2_qeh5t"]
+[ext_resource type="Resource" path="res://Data/EnemySkills/gather_silk.tres" id="3_suaa8"]
+
+[resource]
+script = ExtResource("1_jbmgt")
+id = "silk_knot_mite"
+enemy_name = "线结螨"
+max_hp = 6
+might = 1
+skills = [ExtResource("2_qeh5t"), ExtResource("3_suaa8")]
+traits = [{
+"amount": 3,
+"damage_type": "burn",
+"id": "weakness"
+}, {
+"amount": 3,
+"damage_type": "freeze",
+"id": "weakness"
+}, "fate_convergence"]
+art_path = "res://Art/Enemies/xianjieman.png"
+description = "丝线缠结的螨虫，靠命线收束维持行动。"
+danger = 1
+type = "eldritch"

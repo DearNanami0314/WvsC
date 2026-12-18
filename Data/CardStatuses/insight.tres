@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardStatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_status_data.gd" id="1_x4735"]
+[ext_resource type="Script" path="res://CustomResources/card_status_trigger.gd" id="2_gqkx4"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_6to5o"]
+
+[sub_resource type="Resource" id="Resource_x4735"]
+script = ExtResource("3_6to5o")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="Resource_gqkx4"]
+script = ExtResource("2_gqkx4")
+effects = Array[ExtResource("3_6to5o")]([SubResource("Resource_x4735")])
+
+[resource]
+script = ExtResource("1_x4735")
+id = "insight"
+status_name = "洞见"
+description = "打出时摸 1 张牌。"
+disposition = 0
+triggers = Array[ExtResource("2_gqkx4")]([SubResource("Resource_gqkx4")])

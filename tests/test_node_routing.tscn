@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://yhynr8b5au2j"]
+
+[ext_resource type="Script" uid="uid://c67u36kbmwhoa" path="res://tests/test_node_routing.gd" id="1_routing"]
+
+[node name="TestNodeRouting" type="Node" unique_id=736070429]
+script = ExtResource("1_routing")

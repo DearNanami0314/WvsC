@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardStatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_status_data.gd" id="1_ocwh2"]
+[ext_resource type="Script" path="res://CustomResources/card_status_trigger.gd" id="2_b5lp8"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_lw0w5"]
+[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="4_426um"]
+
+[sub_resource type="Resource" id="Resource_ocwh2"]
+script = ExtResource("3_lw0w5")
+effect_script_path = "res://Core/Effects/apply_status_effect.gd"
+params = {
+"stacks": 1,
+"status_data": ExtResource("4_426um")
+}
+
+[sub_resource type="Resource" id="Resource_b5lp8"]
+script = ExtResource("2_b5lp8")
+event = 1
+effects = Array[ExtResource("3_lw0w5")]([SubResource("Resource_ocwh2")])
+
+[resource]
+script = ExtResource("1_ocwh2")
+id = "brittle"
+status_name = "脆弱"
+description = "在手牌中时，你获得 1 层易伤。"
+disposition = 1
+triggers = Array[ExtResource("2_b5lp8")]([SubResource("Resource_b5lp8")])

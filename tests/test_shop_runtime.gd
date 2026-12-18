@@ -15,6 +15,7 @@ extends Node
 const ShopRuntimeScript := preload("res://Core/Shop/shop_runtime.gd")
 const ShopPricingScript := preload("res://Core/Shop/shop_pricing.gd")
 const SkillLibraryScript := preload("res://Core/Skills/skill_registry.gd")
+const NODE_INDEX := preload("res://Core/Run/node_index.gd")
 
 var _failures := 0
 
@@ -153,7 +154,7 @@ func _ready() -> void:
 		_assert_true("RunConfig 继承初始金币",
 			run_cfg != null and run_cfg.starting_gold == 20)
 
-	var node: ShopNode = load("res://Data/Tarot/stage1_abyss_whispers/nodes/hermit_shop.tres") as ShopNode
+	var node: ShopNode = NODE_INDEX.load_node("hermit_shop") as ShopNode
 	_assert_true("hermit_shop 节点可加载", node != null)
 	if node != null:
 		_assert_true("节点引用 ShopData", node.shop_data != null)
@@ -238,7 +239,7 @@ func _finish() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_shop_runtime] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="NarrativeNode" format=3 uid="uid://bbvmplk4825rn"]
+
+[ext_resource type="Texture2D" uid="uid://bdxx7fea8jvyx" path="res://Art/Scene/campfire.png" id="1_6hsla"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_74qav"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_gox4f"]
+[ext_resource type="Script" uid="uid://qla2jx3cqdxf" path="res://CustomResources/stat_effect.gd" id="4_3d8ce"]
+[ext_resource type="Script" uid="uid://07kgvuvpsvkc" path="res://CustomResources/narrative_node.gd" id="5_5nf5w"]
+
+[sub_resource type="Resource" id="Resource_x1v00"]
+script = ExtResource("4_3d8ce")
+heal_amount = 12
+set_flags = PackedStringArray()
+is_rest = true
+
+[resource]
+script = ExtResource("5_5nf5w")
+narrative_text = "你在山洞中休息，补充了水和食物。清冽的泉水洗涤了你的疲惫，也洗去了一些侵蚀你心智的阴影。
+
+（恢复 12 点生命）"
+speaker = "旁白"
+id = "temperance_rest"
+display_name = "山洞中的休息"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_6hsla")
+on_enter_effect = SubResource("Resource_x1v00")
+branch1_target = "$tarot_reveal"

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="ChoiceNode" format=3 uid="uid://g181owvxapi1"]
+
+[ext_resource type="Texture2D" uid="uid://cjl80taakpftw" path="res://Art/UI/background.png" id="1_v5wm4"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_pylfq"]
+[ext_resource type="Script" uid="uid://c7p7lxf4oncfp" path="res://CustomResources/explore_option.gd" id="3_1vrri"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="4_glbl4"]
+[ext_resource type="Script" uid="uid://qla2jx3cqdxf" path="res://CustomResources/stat_effect.gd" id="5_hs8e0"]
+[ext_resource type="Script" uid="uid://dbbh08y66uc36" path="res://CustomResources/choice_node.gd" id="6_5ssxu"]
+
+[sub_resource type="Resource" id="Resource_5uoia"]
+script = ExtResource("2_pylfq")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "met_eileen",
+"value": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_c1inv"]
+script = ExtResource("5_hs8e0")
+set_flags = PackedStringArray("companion_eileen")
+add_modifiers = {
+"cards_per_turn": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ei2pn"]
+script = ExtResource("2_pylfq")
+effect_script_path = "res://Core/Effects/set_flag_effect.gd"
+params = {
+"flag": "companion_eileen",
+"value": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_pofvi"]
+script = ExtResource("3_1vrri")
+label = "邀请同行（获得同伴艾琳，每回合抽牌+1）"
+effect = SubResource("Resource_c1inv")
+on_select_effects = Array[ExtResource("2_pylfq")]([SubResource("Resource_ei2pn")])
+
+[sub_resource type="Resource" id="Resource_x381g"]
+script = ExtResource("3_1vrri")
+label = "独自前行"
+
+[resource]
+script = ExtResource("6_5ssxu")
+event_text = "你在村口遇到一个名叫艾琳的调查员，她因为调查失踪的村庄也来到这里。她犹豫着是否要与你同行。你们在月光下交换了情报，她似乎知道一些关于「千面之魔」的传说。"
+options = Array[ExtResource("3_1vrri")]([SubResource("Resource_pofvi"), SubResource("Resource_x381g")])
+id = "lovers_event"
+display_name = "调查员艾琳"
+next_node_id = "$tarot_reveal"
+background = ExtResource("1_v5wm4")
+on_complete_effects = Array[ExtResource("2_pylfq")]([SubResource("Resource_5uoia")])

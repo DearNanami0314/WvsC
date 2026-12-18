@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardStatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_status_data.gd" id="1_rmuhb"]
+[ext_resource type="Script" path="res://CustomResources/card_status_trigger.gd" id="2_ef37b"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_c2lvq"]
+
+[sub_resource type="Resource" id="Resource_rmuhb"]
+script = ExtResource("3_c2lvq")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="Resource_ef37b"]
+script = ExtResource("2_ef37b")
+effects = Array[ExtResource("3_c2lvq")]([SubResource("Resource_rmuhb")])
+
+[resource]
+script = ExtResource("1_rmuhb")
+id = "nourishing"
+status_name = "滋养"
+description = "打出时回收 1 张牌。"
+disposition = 0
+triggers = Array[ExtResource("2_ef37b")]([SubResource("Resource_ef37b")])

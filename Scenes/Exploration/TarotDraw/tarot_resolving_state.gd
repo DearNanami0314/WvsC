@@ -32,6 +32,8 @@ func _run(handle: String) -> void:
 
 	# 效果牌
 	await controller.resolve_effect(card, handle)
+	if controller == null or not controller.is_state_current(self):
+		return
 	if controller.has_pending_wheel():
 		transition_requested.emit(TarotDrawStateMachine.STATE_EFFECT_SELECTING, {})
 	else:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3 uid="uid://bbir5v6ytnd3v"]
+
+[ext_resource type="Resource" uid="uid://kiyjvhfi4ahu" path="res://Data/Battles/priestess_battle.tres" id="1_6bvlh"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_wojte"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_bwjmi"]
+[ext_resource type="Script" uid="uid://y357050ma73h" path="res://CustomResources/battle_node.gd" id="4_43nog"]
+
+[resource]
+script = ExtResource("4_43nog")
+battle_config = ExtResource("1_6bvlh")
+victory_next_node = "$tarot_reveal"
+rewards_gold = 10
+id = "priestess_battle"
+display_name = "缝皮人"
+branch1_target = "$tarot_reveal"

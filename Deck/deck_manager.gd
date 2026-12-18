@@ -9,6 +9,7 @@ extends Node
 
 const CardTransformScript := preload("res://Core/Cards/card_transform.gd")
 const CardTransformServiceScript := preload("res://Core/Cards/card_transform_service.gd")
+const CardStatusServiceScript := preload("res://Core/Cards/card_status_service.gd")
 
 
 # -------------------------
@@ -75,6 +76,9 @@ func discard_card(card, reason: String = "unknown") -> void:
 		CardTransformServiceScript.expire_card(
 			card, CardTransformScript.Duration.UNTIL_DISCARD, true
 		)
+		CardStatusServiceScript.expire_card(
+			card, CardTransformScript.Duration.UNTIL_DISCARD
+		)
 	discard_pile.append(card)
 	_update_deck_count()
 	Log.d("[DeckManager] 弃1张：就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
@@ -88,7 +92,7 @@ func discard_card(card, reason: String = "unknown") -> void:
 
 # 洗乱就绪牌堆
 func shuffle_draw_pile() -> void:
-	draw_pile.shuffle()
+	RunManager.shuffle_array(draw_pile)
 
 
 # =========================================================

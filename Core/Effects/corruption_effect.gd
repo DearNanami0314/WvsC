@@ -29,23 +29,20 @@ func execute(context: Dictionary) -> void:
 		_append_log("腐蚀效果跳过：无法获取手牌管理器")
 		return
 
-	var hand_cards: Array = hand_mgr.get_cards()
-	if hand_cards.is_empty():
-		_append_log("腐蚀效果跳过：手牌为空")
+	var pool: Array = []
+	for card in hand_mgr.get_cards():
+		if card is CardInstance and not card.corrupted:
+			pool.append(card)
+	if pool.is_empty():
+		_append_log("腐蚀效果跳过：没有可腐蚀的手牌")
 		return
 
 	var marked := 0
-	for i in range(min(amount, hand_cards.size())):
-		# 随机选一张手牌
-		var idx: int = randi() % hand_cards.size()
-		var card = hand_cards[idx]
-
-		# 只对 CardInstance 标记腐蚀（回避 .tres 共享引用）
-		if card is CardInstance:
-			if not card.corrupted:
-				card.corrupted = true
-				marked += 1
-		else:
-			_append_log("腐蚀效果跳过：卡牌不是 CardInstance，无法标记")
+	for _i in range(mini(amount, pool.size())):
+		var idx := RunManager.rand_int(pool.size())
+		var card = pool[idx]
+		pool.remove_at(idx)
+		card.corrupted = true
+		marked += 1
 
 	_append_log("腐蚀效果：请求=%d, 实际标记=%d" % [amount, marked])

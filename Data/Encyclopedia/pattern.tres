@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_pbxc6"]
+
+[resource]
+script = ExtResource("1_pbxc6")
+id = "pattern"
+title = "牌型"
+summary = "由打出的牌组成的组合。"
+body = "单张、对子、三条、顺子、同花、葫芦、四条。牌型决定触发的技能槽位。"
+keywords = PackedStringArray("牌型", "组合")

@@ -41,6 +41,8 @@ signal skill_toggle_requested
 signal skill_cast_requested(cards: Array, target_context: Dictionary)
 # 当前选牌组成的牌型变化
 signal pattern_updated(pattern_type: int, pattern_text: String)
+# 操作不合法时在牌型提示位置显示的临时错误文案
+signal pattern_error_requested(message: String)
 # 当前选牌满足的全部牌型候选（按优先级降序，如 同花顺 = [同花, 顺子]）
 signal pattern_candidates_updated(candidates: Array)
 # 请求切换多牌型候选（右键 skill token 发出 → HandUI 循环切换）
@@ -92,6 +94,10 @@ signal destroy_count_changed(count: int)
 signal card_destroyed(card)
 # 一张牌发生变化（参数：卡牌, CardTransform；transform=null 表示变化过期）
 signal card_transformed(card, transform)
+# 卡牌状态变化（参数：卡牌, CardStatusInstance；status=null 表示批量移除/过期）
+signal card_status_changed(card, status)
+# 随从获得/切换（参数：当前出战随从 id；空字符串表示无）
+signal companion_changed(companion_id: String)
 # 天气/场地变化（参数：天气id, 天气剩余, 场地id, 场地剩余）
 signal environment_changed(weather_id: String, weather_remaining: int, field_id: String, field_remaining: int)
 # 天气/场地事件（event: applied/replaced/refreshed/expired/reverted；kind: 0天气/1场地）
@@ -139,6 +145,8 @@ signal battle_over_screen_requested(text: String, type)
 # damage_type: slash/pierce/blunt(物理) / burn/freeze/poison(DoT) / force/psychic/radiant/necrotic
 # 监听者可凭 DamageTypes.is_physical() 过滤 DoT（例如嗜血护符只响应物理攻击）
 signal damage_dealt(source: String, target: String, amount: int, final_amount: int, damage_type: String)
+# 伤害即将结算（护甲吸收之前；同步窗口，用于腐蚀等词条）
+signal damage_incoming(source: String, target_node: Node, amount: int, damage_type: String)
 # 治疗已被结算（amount: 请求值, actual: 实际生效值）
 signal heal_applied(amount: int, actual: int)
 # 护甲已被添加（target: 目标, amount: 数量）

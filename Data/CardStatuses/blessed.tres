@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardStatusData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/card_status_data.gd" id="1_uvlvy"]
+[ext_resource type="Script" path="res://CustomResources/card_status_trigger.gd" id="2_4eonm"]
+[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="3_wanrq"]
+
+[sub_resource type="Resource" id="Resource_uvlvy"]
+script = ExtResource("3_wanrq")
+effect_script_path = "res://Core/Effects/block_effect.gd"
+params = {
+"amount": 1
+}
+
+[sub_resource type="Resource" id="Resource_4eonm"]
+script = ExtResource("2_4eonm")
+effects = Array[ExtResource("3_wanrq")]([SubResource("Resource_uvlvy")])
+
+[resource]
+script = ExtResource("1_uvlvy")
+id = "blessed"
+status_name = "祝福"
+description = "打出时获得 1 点护甲。"
+disposition = 0
+triggers = Array[ExtResource("2_4eonm")]([SubResource("Resource_4eonm")])

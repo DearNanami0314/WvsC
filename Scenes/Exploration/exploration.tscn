@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/settlement_panel.tscn" id="5_stp"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/system_hud.tscn" id="6_system_hud"]
 [ext_resource type="PackedScene" path="res://Scenes/Exploration/TarotDraw/tarot_draw_view.tscn" id="11_tdv"]
+[ext_resource type="PackedScene" uid="uid://chys730vesbjc" path="res://Scenes/Exploration/card_check_panel.tscn" id="12_check"]
 
 [node name="ExplorationManager" type="Node2D" unique_id=1608569865]
 script = ExtResource("1_em")
@@ -28,6 +29,8 @@ expand_mode = 1
 
 [node name="SettlementPanel" parent="." unique_id=70561268 instance=ExtResource("5_stp")]
 
-[node name="SystemHUD" parent="." instance=ExtResource("6_system_hud")]
+[node name="CardCheckPanel" parent="." unique_id=369528114 instance=ExtResource("12_check")]
 
-[node name="TarotDrawLayer" parent="." instance=ExtResource("11_tdv")]
+[node name="SystemHUD" parent="." unique_id=725213960 instance=ExtResource("6_system_hud")]
+
+[node name="TarotDrawLayer" parent="." unique_id=357123139 instance=ExtResource("11_tdv")]

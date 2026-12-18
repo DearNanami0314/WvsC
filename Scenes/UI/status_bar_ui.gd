@@ -1,4 +1,4 @@
-@tool
+﻿@tool
 class_name StatusBarUI
 extends GridContainer
 
@@ -22,6 +22,9 @@ const ABSOLUTE_ICON_PX := 100.0  # 图标屏幕像素大小
 const ABSOLUTE_FONT_PX := 20.0  # 层数文字屏幕像素大小
 const ICONS_PER_ROW := 5        # 每行最多显示的图标数量，超过自动换行
 
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const STATUS_DETAIL := preload("res://Core/Details/builders/status_detail_builder.gd")
+
 # 检查器调试用 — 无 _target 时（编辑器中或未调用 setup）的模拟状态
 @export var debug_statuses: Array[StatusBarEntry] = []
 
@@ -33,18 +36,19 @@ var status_icon_map: Dictionary = {
 	"block": "res://Art/Status/block.png",
 	"avalon_protection": "res://Art/Status/avalon_protection.png",
 	"berserk": "res://Art/Status/berserk.png",
-	"divine_shield": "res://Art/Status/divne_shield.png",
+	"divine_shield": "res://Art/Status/divine_shield.png",
 	"fraying": "res://Art/Status/fraying.png",
-	"poison": "res://Art/Status/poinson.png",
+	"poison": "res://Art/Status/poison.png",
 	"pressure": "res://Art/Status/pressure.png",
 	"strength": "res://Art/Status/strength.png",
 	"suppress": "res://Art/Status/suppress.png",
-	"thorns": "res://Art/Status/throns.png",
+	"thorns": "res://Art/Status/thorns.png",
 	"vigor": "res://Art/Status/vigor.png",
 	"vulnerable": "res://Art/Status/vulnerable.png",
 	"weakness": "res://Art/Status/vulnerable.png",
 	"resistance": "res://Art/Status/avalon_protection.png",
-	"immunity": "res://Art/Status/divne_shield.png",
+	"immunity": "res://Art/Status/divine_shield.png",
+	"undying_spirit": "res://Art/Status/berserk.png",
 }
 
 func _ready() -> void:
@@ -130,22 +134,22 @@ func _refresh() -> void:
 		# 1. 护甲（虚拟状态，第一位）
 		var bc := _target.get_node_or_null("BlockComponent")
 		if bc and bc.has_method("has_block") and bc.has_block():
-			items.append({"id": "block", "stacks": int(bc.get("current_block"))})
+			items.append({"id": "block", "stacks": int(bc.get("current_block")), "status": null})
 		# 2. 真实状态
 		var sc := _target.get_node_or_null("StatusComponent")
 		if sc and sc.has_method("get_statuses"):
 			for st in sc.get_statuses():
-				items.append({"id": st.data.id, "stacks": st.current_stacks})
+				items.append({"id": st.data.id, "stacks": st.current_stacks, "status": st})
 	else:
 		# 编辑器 / 未 setup：用 debug_statuses 渲染
 		for entry in debug_statuses:
 			if entry != null:
-				items.append({"id": entry.status_id, "stacks": entry.stacks})
+				items.append({"id": entry.status_id, "stacks": entry.stacks, "status": null})
 
 	# 添加图标 — GridContainer 自动按 columns 换行
 	# 不再有数量截断，所有项目都会显示
 	for item in items:
-		_add_icon(item.id, item.stacks)
+		_add_icon(str(item.get("id", "")), int(item.get("stacks", 0)), item.get("status"))
 
 
 ## 累计缩放（从根到自身）
@@ -159,7 +163,7 @@ func _get_eff_scale() -> float:
 	return s if s > 0 else 1.0
 
 
-func _add_icon(status_id: String, stacks: int) -> void:
+func _add_icon(status_id: String, stacks: int, status = null) -> void:
 	var icon_path: String = status_icon_map.get(status_id, "")
 	# 弱点击破 / 抗力 / 免疫 共 30 种，暂无独立美术：先用同类通用图标占位
 	if icon_path.is_empty():
@@ -168,7 +172,7 @@ func _add_icon(status_id: String, stacks: int) -> void:
 		elif status_id.begins_with("resistance_"):
 			icon_path = "res://Art/Status/avalon_protection.png"
 		elif status_id.begins_with("immunity_"):
-			icon_path = "res://Art/Status/divne_shield.png"
+			icon_path = "res://Art/Status/divine_shield.png"
 	if icon_path.is_empty():
 		return
 	var tex = load(icon_path)
@@ -182,8 +186,13 @@ func _add_icon(status_id: String, stacks: int) -> void:
 	# 包装容器 — 图标+文字作为一个整体，占据 GridContainer 的一个单元格
 	var cell := Control.new()
 	cell.custom_minimum_size = Vector2(ipx, ipx)
-	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(cell)
+	# P1 详情：悬停状态图标显示层数/剩余回合/伤害类型/规则
+	if not Engine.is_editor_hint():
+		var target := _target
+		var status_ref = status
+		DETAIL_HOVER.attach(cell, func(): return STATUS_DETAIL.build(target, status_id, status_ref, stacks))
 
 	# 图标（TextureRect，铺满 cell）
 	var tex_rect := TextureRect.new()

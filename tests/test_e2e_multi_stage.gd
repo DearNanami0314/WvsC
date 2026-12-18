@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 # =========================================================
 # P7-T2: 多关塔罗流程 e2e 单测
@@ -44,7 +44,7 @@ func _ready() -> void:
 	c1_start.is_stage_start = true
 	c1_start.entry_node_id = "stage1_intro"
 	c1_start.tags = PackedStringArray(["narrative"])
-	c1_start.node_pool.append(n1_stage1)
+	config.nodes.append(n1_stage1)
 
 	# 关1 stage_end 牌 (其节点链直接跳 $stage_end)
 	# 设计: stage_end 牌也有 entry_node, 走完到 $stage_end
@@ -63,7 +63,7 @@ func _ready() -> void:
 	c1_end.is_stage_end = true
 	c1_end.entry_node_id = "stage1_mid"
 	c1_end.tags = PackedStringArray(["narrative"])
-	c1_end.node_pool.append(n2_stage1)
+	config.nodes.append(n2_stage1)
 	# 关1首张 entry 改: 走完到 stage1_mid 而非 $stage_end
 	n1_stage1.next_node_id = "stage1_mid"
 
@@ -95,7 +95,7 @@ func _ready() -> void:
 	c2_start.is_stage_start = true
 	c2_start.entry_node_id = "stage2_intro"
 	c2_start.tags = PackedStringArray(["narrative"])
-	c2_start.node_pool.append(n1_stage2)
+	config.nodes.append(n1_stage2)
 
 	var c2_end := TarotCardScript.new()
 	c2_end.card_id = "stage2_end"
@@ -103,7 +103,7 @@ func _ready() -> void:
 	c2_end.is_stage_end = true
 	c2_end.entry_node_id = "stage2_final"
 	c2_end.tags = PackedStringArray(["narrative"])
-	c2_end.node_pool.append(n2_stage2)
+	config.nodes.append(n2_stage2)
 	n1_stage2.next_node_id = "stage2_final"
 
 	var stage2 := TarotDeckScript.new()
@@ -160,7 +160,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_e2e_multi_stage] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 # 模拟走某张牌的节点链: entry → ... → 组末 $tarot_reveal / $stage_end / $run_end
@@ -174,9 +174,6 @@ func _run_node_chain(card: TarotCard) -> void:
 		if node == null:
 			Log.d("[test_e2e_multi_stage] WARN: 节点未找到 %s" % cur_id)
 			break
-		# 触发 completion_flags
-		for flag in node.completion_flags:
-			RunManager.character_stats.add_flag(flag)
 		# 按 node 类型取下一 id (BattleNode 用 victory_next_node)
 		if node is BattleNode:
 			var bn := node as BattleNode

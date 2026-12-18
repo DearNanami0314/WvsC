@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_mfljd"]
+
+[resource]
+script = ExtResource("1_mfljd")
+id = "damage_interaction"
+title = "弱点抗力免疫"
+summary = "按伤害类型生效的三种通用交互。"
+body = "弱点增加伤害，抗力减少伤害，免疫完全无效；类型在施加时绑定。"
+keywords = PackedStringArray("弱点", "抗力", "免疫")

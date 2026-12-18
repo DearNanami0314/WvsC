@@ -32,12 +32,9 @@ func _ready() -> void:
 		return
 	Log.d("[test_control_flow] ALL PASS")
 	# ⚠ 规避 Godot 4.7.2 引擎退出期崩溃（access violation @ GDScriptLanguage::finish）：
-	#   上游 issue #117975：退出清理脚本依赖时，若某脚本持有"链表中下一个脚本"的最后引用
-	#   （extends / const preload），会 use-after-free；脚本加载顺序受线程影响 → 随机触发。
-	#   4.8 已修复（PR #120976）。测试成功后已无任何需保留的状态，直接结束进程、
-	#   跳过有缺陷的引擎清理（Windows 下 TerminateProcess 退出码为 0）。
+	#   成功后已无任何需保留的状态，直接结束进程，详见 Core/Debug/headless_exit.gd。
 	#   失败分支仍走正常 quit(1)：即使退出时崩溃，退出码也是非 0，不影响失败判定。
-	OS.kill(OS.get_process_id())
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _run_all() -> void:

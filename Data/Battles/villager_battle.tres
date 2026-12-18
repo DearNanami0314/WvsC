@@ -14,5 +14,3 @@ enemies = Array[ExtResource("2_enemy")]([ExtResource("3_villager"), ExtResource(
 special_rules = PackedStringArray()
 gold_reward_min = 5
 gold_reward_max = 5
-required_flags = PackedStringArray()
-victory_flags = PackedStringArray()

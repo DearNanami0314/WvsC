@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleNode" format=3 uid="uid://dolplupb261n4"]
+
+[ext_resource type="Resource" uid="uid://8kkch4ex3eu5" path="res://Data/Battles/world_battle.tres" id="1_saxfv"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_1at5y"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="3_i671e"]
+[ext_resource type="Script" uid="uid://y357050ma73h" path="res://CustomResources/battle_node.gd" id="4_33ki5"]
+
+[resource]
+script = ExtResource("4_33ki5")
+battle_config = ExtResource("1_saxfv")
+victory_next_node = "settlement"
+rewards_gold = 30
+id = "boss"
+display_name = "纺锤体与织者眷属"
+branch1_target = "settlement"

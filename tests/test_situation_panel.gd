@@ -33,15 +33,15 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	panel.toggle()
-	var content = panel.get_node("Root/CenterContainer/Panel/VBox/Content")
-	_assert_true("面板显示初始技能", content.text.contains("元素调和"))
+	var content = panel.get_node("Root/CenterContainer/Panel/VBox/ContentScroll/Content")
+	_assert_true("面板显示初始技能", _content_text(content).contains("元素调和"))
 
 	# 购买技能 → 实时刷新
 	var swift = SkillLibraryScript.get_skill_by_id("swift_strike")
 	_assert_true("迅击可加载", swift != null)
 	cs.set_skill_slot("PAIR", swift)
 	await get_tree().process_frame
-	_assert_true("购买技能后实时显示迅击", content.text.contains("迅击"))
+	_assert_true("购买技能后实时显示迅击", _content_text(content).contains("迅击"))
 
 	# 持有效果牌新增 → 实时刷新
 	var bulwark = CardInstance.from_template(DeckFactory.get_card_by_id("diamonds_j_bulwark"))
@@ -50,13 +50,13 @@ func _ready() -> void:
 		cs.draw_pile.append(bulwark)
 		Events.deck_count_changed.emit(cs.draw_pile.size(), cs.discard_pile.size())
 		await get_tree().process_frame
-		_assert_true("新增持有型牌后实时显示", content.text.contains("铁壁"))
+		_assert_true("新增持有型牌后实时显示", _content_text(content).contains("铁壁"))
 
 		# 持有效果牌销毁 → 实时移除
 		cs.draw_pile.erase(bulwark)
 		Events.card_destroyed.emit(bulwark)
 		await get_tree().process_frame
-		_assert_true("销毁持有型牌后实时移除", not content.text.contains("铁壁"))
+		_assert_true("销毁持有型牌后实时移除", not _content_text(content).contains("铁壁"))
 
 	panel.queue_free()
 	RunManager.character_stats = old_stats
@@ -70,7 +70,17 @@ func _finish() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_situation_panel] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
+
+
+func _content_text(node: Node) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for child in node.get_children():
+		if child is Label:
+			parts.append(child.text)
+		elif child is Control:
+			parts.append(_content_text(child))
+	return "\n".join(parts)
 
 
 func _assert_true(label: String, cond: bool) -> void:

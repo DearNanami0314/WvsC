@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 30
+allowed_suits = PackedStringArray()
 id = "boss_corrupt_burst"
 skill_name = "腐蚀喷涌"
 description = "三条：喷涌腐化，腐蚀玩家 2 张手牌。"

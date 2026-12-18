@@ -10,6 +10,8 @@ extends Control
 
 const ITEM_SIZE := Vector2(150, 300)   # 1:2 竖长牌，比候选牌大
 const ITEM_GAP := 20.0
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const TAROT_DETAIL := preload("res://Core/Details/builders/tarot_detail_builder.gd")
 
 var _content: Control = null
 var _items: Array[Control] = []
@@ -84,7 +86,8 @@ func _make_item(card) -> Control:
 	var item := Control.new()
 	item.custom_minimum_size = ITEM_SIZE
 	item.size = ITEM_SIZE
-	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	item.mouse_filter = Control.MOUSE_FILTER_PASS
+	DETAIL_HOVER.attach(item, func(): return TAROT_DETAIL.build(card))
 
 	var art := TextureRect.new()
 	art.name = "Art"

@@ -52,7 +52,7 @@ func _ready() -> void:
 	var json := JSON.new()
 	_assert_eq("JSON 解析成功", str(json.parse(json_str) == OK), "true")
 	var parsed = json.data
-	_assert_eq("save_version == 2", str(int(parsed.get("save_version", 0))), "2")
+	_assert_eq("save_version == 3", str(int(parsed.get("save_version", 0))), "3")
 	_assert_eq("run_state.run_phase == 0 (IN_NODE)", str(int(parsed.get("run_state", {}).get("run_phase", -1))), "0")
 	_assert_eq("tarot_state 存在", str(parsed.get("run_state", {}).has("tarot_state")), "true")
 	var ts: Dictionary = parsed.get("run_state", {}).get("tarot_state", {})
@@ -90,15 +90,29 @@ func _ready() -> void:
 	_assert_true("v1 旧版存到盘", SaveManager.has_save())
 	var bad_result: Dictionary = SaveManager.load_game()
 	_assert_eq("load_game 拒绝 v1 旧版返回空", str(bad_result.is_empty()), "true")
-	_assert_true("load_game 删除 v1 旧版后 has_save=false", not SaveManager.has_save())
+	_assert_true("load_game 不删除 v1 旧档文件", SaveManager.has_save())
 
-	# 7. 测损坏 JSON: 写垃圾 → load_game 应拒绝并删档
+	# 6.5 测 v2 -> v3 迁移：补版本号并通过结构校验
+	var v2_save := {
+		"save_version": 2,
+		"run_config_id": "gate_of_boundary",
+		"run_state": {"run_phase": 1},
+		"character_stats": {"character_id": "merlin"},
+	}
+	var fv2 := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
+	fv2.store_string(JSON.stringify(v2_save))
+	fv2.close()
+	var migrated: Dictionary = SaveManager.load_game()
+	_assert_true("v2 存档可迁移加载", not migrated.is_empty())
+	_assert_eq("迁移后 save_version == 3", str(int(migrated.get("save_version", 0))), "3")
+
+	# 7. 测损坏 JSON: 写垃圾 → load_game 应拒绝并保留原档
 	var f2 := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
 	f2.store_string("not_a_json{")
 	f2.close()
 	var bad_json_result: Dictionary = SaveManager.load_game()
 	_assert_eq("load_game 拒绝损坏 JSON 返回空", str(bad_json_result.is_empty()), "true")
-	_assert_true("脏 JSON 已删除", not SaveManager.has_save())
+	_assert_true("脏 JSON 原文件保留", SaveManager.has_save())
 
 	# 8. 清理最后的存档
 	SaveManager.delete_save()
@@ -111,7 +125,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_save_load_tarot] ALL PASS")
-		get_tree().quit(0)
+		preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

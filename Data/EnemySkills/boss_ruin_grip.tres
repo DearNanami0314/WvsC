@@ -13,6 +13,7 @@ params = {
 [resource]
 script = ExtResource("1_s")
 priority = 70
+allowed_suits = PackedStringArray()
 id = "boss_ruin_grip"
 skill_name = "毁灭之握"
 description = "四条：千面之魔全力握下，造成 12 点伤害。"

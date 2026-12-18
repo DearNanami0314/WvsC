@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SettlementNode" format=3 uid="uid://ehtj88arqj36"]
+
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_4bsld"]
+[ext_resource type="Script" uid="uid://cmh5gt5sysdjo" path="res://CustomResources/settlement_node.gd" id="2_c00yc"]
+
+[resource]
+script = ExtResource("2_c00yc")
+stats_to_show = PackedStringArray("battles_won", "battles_fought", "total_damage_taken", "cards_destroyed")
+settlement_title = "第一关 · 深渊低语 — 完成"
+settlement_subtitle = "下一关即将开启…"
+id = "settlement"
+display_name = "冒险结束"
+next_node_id = "$run_end"
+branch1_target = "$run_end"

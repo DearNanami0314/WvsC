@@ -13,6 +13,9 @@
 var _player_controller: Node
 var _deck_manager: Node
 
+## 临时的受伤结算停顿（无动画版）：弹出 -N 后等待该秒数再继续下一次伤害
+const PLAYER_DAMAGE_FEEDBACK_DELAY := 0.45
+
 
 # =========================================================
 # 依赖注入
@@ -45,12 +48,24 @@ func deal_damage(source: String, target_node: Node, amount: int, damage_type: St
 			var status = tgt_sc.get_statuses()
 			for st in status:
 				if st.data.id == "divine_shield":
-					tgt_sc.remove_status(st)
+					st.current_stacks -= 1
+					if st.current_stacks <= 0:
+						tgt_sc.remove_status(st)
+					else:
+						tgt_sc.statuses_changed.emit()
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
 			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
 			_emit_damage_signal(source, target_node, amount, 0, damage_type)
 			return 0
+
+	# 0.5. 护甲吸收前的同步窗口（腐蚀等词条）
+	# 目标词条减伤（厚皮等），在护甲与伤害信号之前生效
+	remaining = _apply_trait_damage_reduction(target_node, remaining, damage_type)
+	if remaining <= 0:
+		_emit_damage_signal(source, target_node, amount, 0, damage_type)
+		return 0
+	_emit_damage_incoming(source, target_node, remaining, damage_type)
 
 	# 1. 护甲吸收
 	var block: BlockComponent = _find_component(target_node, "BlockComponent") as BlockComponent
@@ -58,7 +73,8 @@ func deal_damage(source: String, target_node: Node, amount: int, damage_type: St
 		remaining = block.absorb_damage(remaining)
 
 	if remaining <= 0:
-		_emit_damage_signal(source, target_node, amount, amount, damage_type)
+		# 完全被护盾吸收：final_amount 记 0，供战斗记录判定“是否被格挡”
+		_emit_damage_signal(source, target_node, amount, 0, damage_type)
 		return amount
 
 	# 2. 生命伤害
@@ -76,6 +92,11 @@ func deal_damage_ignore_block(source: String, target_node: Node, amount: int, da
 	var remaining := maxi(amount, 0)
 	if remaining <= 0 or target_node == null:
 		return 0
+	# 目标词条减伤（厚皮等），无视护甲时同样生效
+	remaining = _apply_trait_damage_reduction(target_node, remaining, damage_type)
+	if remaining <= 0:
+		_emit_damage_signal(source, target_node, amount, 0, damage_type)
+		return 0
 
 	# 0. 闪避检查（神圣之盾/庇护）：优先于一切
 	var tgt_sc := _find_component(target_node, "StatusComponent")
@@ -84,7 +105,11 @@ func deal_damage_ignore_block(source: String, target_node: Node, amount: int, da
 			var status = tgt_sc.get_statuses()
 			for st in status:
 				if st.data.id == "divine_shield":
-					tgt_sc.remove_status(st)
+					st.current_stacks -= 1
+					if st.current_stacks <= 0:
+						tgt_sc.remove_status(st)
+					else:
+						tgt_sc.statuses_changed.emit()
 					break
 			Log.d("[BattleAPI] 闪避触发：完全免疫 %d 点伤害" % remaining)
 			Events.append_battle_log("闪避！免疫 %d 点伤害" % remaining, "DAMAGE")
@@ -139,12 +164,16 @@ func player_take_damage_async(source: String, amount: int, damage_type: String =
 		_emit_damage_signal(source, player, amount, 0, damage_type)
 		return 0
 
+	# 0.5. 护甲吸收前的同步窗口（腐蚀等词条）
+	_emit_damage_incoming(source, player, remaining, damage_type)
+
 	# 1. 护甲吸收（同步，玩家可选）
 	var block: BlockComponent = _find_component(player, "BlockComponent") as BlockComponent
 	if block and block.has_block():
 		remaining = block.absorb_damage(remaining)
 	if remaining <= 0:
-		_emit_damage_signal(source, player, amount, amount, damage_type)
+		# 完全被护盾吸收：final_amount 记 0，供战斗记录判定“是否被格挡”
+		_emit_damage_signal(source, player, amount, 0, damage_type)
 		return amount
 
 	# 2. 委托 HandCardComponent 处理：算选项 → 选择 → 结算 → 死亡判定
@@ -154,8 +183,44 @@ func player_take_damage_async(source: String, amount: int, damage_type: String =
 	else:
 		push_warning("[BattleAPI] 未找到 HandCardComponent，伤害未结算")
 
+	if _play_player_damage_feedback(remaining) and player.is_inside_tree():
+		await player.get_tree().create_timer(PLAYER_DAMAGE_FEEDBACK_DELAY).timeout
+
 	_emit_damage_signal(source, player, amount, remaining, damage_type)
 	return remaining
+
+
+## 临时反馈：在玩家头顶显示 -N 并上飘淡出；只在真实战斗场景生效
+func _play_player_damage_feedback(amount: int) -> bool:
+	if amount <= 0:
+		return false
+	var player: Node = _player_controller
+	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
+		return false
+	var battle_root := player.get_parent()
+	if battle_root == null:
+		return false
+	var character: Node = battle_root.get_node_or_null("BattlefieldLayer/PlayerCharacter")
+	if character == null:
+		return false
+	var label := Label.new()
+	label.text = "-%d" % amount
+	label.position = Vector2(-80, -180)
+	label.custom_minimum_size = Vector2(160, 60)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.z_index = 120
+	label.add_theme_font_size_override("font_size", 48)
+	label.add_theme_color_override("font_color", Color(1.0, 0.3, 0.25, 1.0))
+	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	label.add_theme_constant_override("outline_size", 8)
+	character.add_child(label)
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - 55.0, PLAYER_DAMAGE_FEEDBACK_DELAY)
+	tween.tween_property(label, "modulate:a", 0.0, PLAYER_DAMAGE_FEEDBACK_DELAY)
+	tween.chain().tween_callback(label.queue_free)
+	return true
 
 
 # =========================================================
@@ -185,7 +250,7 @@ func heal(amount: int, context: Dictionary = {}) -> int:
 
 	# 洗混取出的牌
 	if picked_cards.size() > 1:
-		picked_cards.shuffle()
+		RunManager.shuffle_array(picked_cards)
 
 	# 放入就绪牌堆底部
 	for card in picked_cards:
@@ -260,6 +325,13 @@ func draw_cards(count: int, context: Dictionary = {}) -> int:
 # 内部实现
 # =========================================================
 
+func _apply_trait_damage_reduction(target_node: Node, amount: int, damage_type: String) -> int:
+	var traits = _find_component(target_node, "EnemyTraitComponent")
+	if traits != null and traits.has_method("modify_incoming_damage"):
+		return traits.modify_incoming_damage(amount, damage_type)
+	return amount
+
+
 func _find_component(parent: Node, node_name: String) -> Node:
 	if parent == null:
 		return null
@@ -279,6 +351,15 @@ func _emit_damage_signal(source: String, target_node: Node, amount: int, final_a
 		return
 	if events_bus.has_signal("damage_dealt"):
 		events_bus.damage_dealt.emit(source, target_node.name, amount, final_amount, damage_type)
+
+
+## 护甲吸收前的同步广播（词条：腐蚀）
+func _emit_damage_incoming(source: String, target_node: Node, amount: int, damage_type: String) -> void:
+	var events_bus: Node = _get_events()
+	if events_bus == null or target_node == null:
+		return
+	if events_bus.has_signal("damage_incoming"):
+		events_bus.damage_incoming.emit(source, target_node, amount, damage_type)
 
 
 func _get_events() -> Node:

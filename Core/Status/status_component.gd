@@ -47,6 +47,7 @@ func _ready() -> void:
 	Events.damage_dealt.connect(_on_damage_dealt)
 	Events.heal_applied.connect(_on_heal_applied)
 	Events.cards_drawn.connect(_on_cards_drawn)
+	Events.enemy_died.connect(_on_enemy_died)
 
 
 # =========================================================
@@ -76,7 +77,11 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 	if resolved_type.is_empty():
 		resolved_type = str(status_data.damage_type_id).strip_edges()
 	if not resolved_type.is_empty():
-		resolved_type = DamageTypes.normalize(resolved_type)
+		if resolved_type.to_lower() == "physical":
+			# 保留伤害组标记（挥砍/穿刺/钝击），供「免疫 物理」等词条使用
+			resolved_type = "physical"
+		else:
+			resolved_type = DamageTypes.normalize(resolved_type)
 
 	var existing: Status = _find_status_by_source(status_data.id, source_id, resolved_type)
 
@@ -103,6 +108,8 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 				existing.remaining_turns = maxi(existing.remaining_turns, duration_turns)
 		Log.d("[StatusComponent] 刷新状态: %s, stacks=%d, delay=%d, duration=%d" % [status_data.status_name, existing.current_stacks, existing.decay_delay, existing.remaining_turns])
 		statuses_changed.emit()
+		if status_data.is_strong_control:
+			_break_maintained_statuses_for_owner(get_parent())
 		return
 
 	# 新状态
@@ -111,6 +118,7 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 	status.decay_delay = decay_delay
 	status.source_id = source_id
 	status.damage_type_id = resolved_type
+	status.owner_component = self
 	_statuses.append(status)
 
 	# 注册触发器
@@ -130,6 +138,8 @@ func apply_status(status_data: StatusData, stacks: int = 1, source: Node = null,
 	Log.d("[StatusComponent] 施加状态: %s, stacks=%d/%d, caster_side=%d, delay=%d" % [status_data.status_name, status.current_stacks, status_data.max_stacks, caster_side, decay_delay])
 	Events.append_battle_log("施加 %s (%d 层)" % [status_data.status_name, status.current_stacks], "STATUS")
 	statuses_changed.emit()
+	if status_data.is_strong_control:
+		_break_maintained_statuses_for_owner(get_parent())
 
 
 # =========================================================
@@ -142,8 +152,81 @@ func get_statuses() -> Array[Status]:
 
 
 func get_status_stacks(status_id: String) -> int:
-	# 沿用原有语义：同名状态按各自的 stack_aggregation 汇总
+	# 保持原语义：同状态按各自的 stack_aggregation 汇总
 	return get_status_value(status_id)
+
+
+## 非单张牌型技能触发的额外护盾损失（按层数累计）
+func get_extra_block_loss_on_pattern_skill() -> int:
+	var total := 0
+	for status in _statuses:
+		if status == null or status.data == null:
+			continue
+		total += maxi(status.data.extra_block_loss_on_pattern_skill, 0) * status.current_stacks
+	return total
+
+
+## 当前是否应该在“打出技能”后额外弃牌（由 StatusData 开关控制）
+func has_extra_discard_on_skill() -> bool:
+	return _has_extra_discard("extra_discard_on_skill")
+
+
+## 当前是否应该在“受到攻击”后额外弃牌
+func has_extra_discard_on_attacked() -> bool:
+	return _has_extra_discard("extra_discard_on_attacked")
+
+
+## 打出技能后的额外弃牌；force=true 用于“施法前已束缚”的快照
+func discard_for_skill(force: bool = false) -> bool:
+	if not force and not has_extra_discard_on_skill():
+		return false
+	return _discard_owner_one("bound_skill")
+
+
+## 受到攻击后的额外弃牌
+func discard_for_attacked() -> bool:
+	if not has_extra_discard_on_attacked():
+		return false
+	return _discard_owner_one("bound_attacked")
+
+
+func _has_extra_discard(field: String) -> bool:
+	for status in _statuses:
+		if status == null or status.data == null:
+			continue
+		if bool(status.data.get(field)):
+			return true
+	return false
+
+
+## 玩家弃手牌；敌人弃当前计划手牌。层数不影响次数，只触发一次。
+func _discard_owner_one(reason: String) -> bool:
+	if owner_side == PhaseScript.Side.PLAYER:
+		var hand_manager = _player_controller.get("hand_manager") if _player_controller != null else null
+		if hand_manager != null and hand_manager.has_method("discard_one_random"):
+			Events.append_battle_log("束缚：额外弃 1 张手牌", "STATUS")
+			return bool(hand_manager.discard_one_random(reason))
+
+	var enemy_controller = get_parent().get_node_or_null("EnemyController") if get_parent() != null else null
+	if enemy_controller != null and enemy_controller.has_method("discard_might"):
+		Events.append_battle_log("束缚：敌人从威势中额外弃 1 张牌", "STATUS")
+		# 怪物没有手牌；弃牌统一转化为弃威势牌，async + replan 延后执行
+		enemy_controller.call_deferred("discard_might", 1, true)
+		return true
+	return false
+
+
+## 是否拥有某状态（不看层数/伤害类型）
+func has_status(status_id: String) -> bool:
+	for status in _statuses:
+		if status.data != null and status.data.id == status_id:
+			return true
+	return false
+
+
+## 外部修改状态后手动刷新 UI（强韧等直接改层的效果）
+func notify_changed() -> void:
+	statuses_changed.emit()
 
 
 ## 通用状态取值：按 StatusData.stack_aggregation 处理同名多实例。
@@ -157,7 +240,7 @@ func get_status_value(status_id: String, damage_type_id: String = "") -> int:
 	for status in _statuses:
 		if status.data == null or status.data.id != status_id:
 			continue
-		if not want_type.is_empty() and _status_damage_type(status) != want_type:
+		if not _damage_type_matches(_status_damage_type(status), want_type):
 			continue
 
 		match status.data.stack_aggregation:
@@ -186,9 +269,24 @@ func _status_damage_type(status: Status) -> String:
 	var raw := status.damage_type_id
 	if raw.strip_edges().is_empty():
 		raw = str(status.data.damage_type_id)
-	if raw.strip_edges().is_empty():
+	raw = raw.strip_edges()
+	if raw.is_empty():
 		return ""
+	if raw.to_lower() == "physical":
+		# 伤害组标记：命中所有物理类型
+		return "physical"
 	return DamageTypes.normalize(raw)
+
+
+## 伤害类型匹配：空查询=不限；精确匹配；physical 组命中所有物理类型
+func _damage_type_matches(instance_type: String, want_type: String) -> bool:
+	if want_type.is_empty():
+		return true
+	if instance_type == want_type:
+		return true
+	if instance_type == "physical" and DamageTypes.is_physical(want_type):
+		return true
+	return false
 
 
 ## 在进入易伤等乘区之前，对一次伤害应用弱点/抗力/免疫。
@@ -200,9 +298,23 @@ func modify_incoming_damage(amount: int, damage_type: String) -> int:
 	return maxi(amount + int(interaction.weakness) - int(interaction.resistance), 0)
 
 
+func get_status_instance(status_id: String, source_id: String = "") -> Status:
+	for status in _statuses:
+		if status == null or status.data == null or status.data.id != status_id:
+			continue
+		if source_id.is_empty() or status.source_id == source_id:
+			return status
+	return null
+
+
 func remove_status(status: Status) -> void:
-	if status == null:
+	if status == null or not _statuses.has(status):
 		return
+
+	var peer = status.link_peer
+	status.link_peer = null
+	if peer != null:
+		peer.link_peer = null
 
 	# 清理注册表
 	_cleanup_periodic(status)
@@ -217,6 +329,58 @@ func remove_status(status: Status) -> void:
 	Events.append_battle_log("%s 已移除" % status.data.status_name, "STATUS")
 	statuses_changed.emit()
 	_statuses.erase(status)
+
+	if peer != null:
+		var peer_comp = peer.owner_component
+		if peer_comp != null and is_instance_valid(peer_comp) and peer_comp.has_method("remove_status"):
+			peer_comp.remove_status(peer)
+
+
+## 维持者的 HP：怪物取 EnemyLifeComponent.max_hp；玩家按牌库总数（抽牌堆+弃牌堆+手牌）
+func _entity_hp_value(node: Node) -> int:
+	if node == null:
+		return 0
+	var life = node.get_node_or_null("LifeComponent")
+	if life != null:
+		return int(life.max_hp)
+	var dm = node.get("deck_manager")
+	if dm != null:
+		var total := 0
+		var draw_pile = dm.get("draw_pile")
+		if draw_pile is Array:
+			total += (draw_pile as Array).size()
+		var discard_pile = dm.get("discard_pile")
+		if discard_pile is Array:
+			total += (discard_pile as Array).size()
+		var hm = node.get("hand_manager")
+		if hm != null:
+			if hm.has_method("get_card_count"):
+				total += int(hm.get_card_count())
+			else:
+				var cards = hm.get("cards")
+				if cards is Array:
+					total += (cards as Array).size()
+		return total
+	return 0
+
+
+func _break_maintained_statuses_for_owner(owner_node: Node) -> void:
+	for st in _statuses.duplicate():
+		if not _statuses.has(st) or st.data == null or not st.data.is_maintained:
+			continue
+		if st.maintainer_node == owner_node:
+			Events.append_battle_log("维持被打断：%s" % st.data.status_name, "STATUS")
+			remove_status(st)
+
+
+func _on_enemy_died(index: int) -> void:
+	var expected := "Enemy_%d" % index
+	for st in _statuses.duplicate():
+		if not _statuses.has(st) or st.data == null or not st.data.is_maintained:
+			continue
+		var maintainer = st.maintainer_node
+		if maintainer == null or not is_instance_valid(maintainer) or maintainer.name == expected:
+			remove_status(st)
 
 
 # =========================================================
@@ -241,13 +405,8 @@ func _on_periodic_event(event_name: String) -> void:
 			continue
 
 		var context := _build_effect_context(st)
-		# DoT 合并路径：若 trigger 全是 DotDamageEffect，只压 1 个（context.status_stacks 作倍率）
-		# 这避免 5 层中毒被错误拆成 5 个独立伤害并 5 次触发被动
-		if _all_effects_are_dot(trigger.effects):
-			_push_effects(trigger.effects, context, 1)
-		else:
-			# PERIODIC 触发器按层数重复效果（如荆棘反弹按层数多段）
-			_push_effects(trigger.effects, context, st.current_stacks)
+		var repeat_count := 1 if (not trigger.scale_with_stacks or _all_effects_are_dot(trigger.effects)) else st.current_stacks
+		_push_effects(trigger.effects, context, repeat_count)
 		triggered.append(st)
 
 	# 衰减层数（中毒等 DOT 状态：每 tick 减 tick_decay 层）
@@ -318,7 +477,10 @@ func _on_turn_started(side: int) -> void:
 		return
 	_decay_status_durations()
 	# 3. PERIODIC trigger → 只在携带者自己回合开始时触发（中毒等伤害由携带者承担）
-	_on_periodic_event("turn_start")
+	await _on_periodic_event("turn_start")
+	# 4. 持续时间归零时 on_remove_effects 可能压栈（如亡魂 → force_death）
+	if effect_stack != null and not effect_stack.is_empty():
+		await effect_stack.resolve_all()
 
 
 ## 释放者回合开始时衰减：遍历所有 decays_caster_turn=true 且 caster_side 匹配的状态
@@ -329,6 +491,10 @@ func _decay_caster_statuses(side: int) -> void:
 	var any_changed := false
 	for st in _statuses:
 		if not st.data.decays_caster_turn:
+			continue
+		# 卡牌「持有时」提供的玩家状态由重算管理，不按回合衰减
+		# （打出时提供的状态用 cardstatus:play:，仍正常衰减）
+		if str(st.source_id).begins_with("cardstatus:hand:"):
 			continue
 		# caster_side = -1（未设置）按携带者自己的回合衰减（兼容旧调用）
 		if st.caster_side >= 0 and st.caster_side != side:
@@ -391,10 +557,30 @@ func _on_phase_changed(phase: int) -> void:
 # =========================================================
 
 func _on_damage_dealt(source: String, target: String, amount: int, final_amount: int, _damage_type: String = DamageTypes.SLASH) -> void:
-	# 临时规则：荆棘等受击反弹对通用伤害触发（包括 DoT / 力场 / 元素）
-	# 0 伤害（被免疫/完全抵消）不触发，避免空反弹
+	# 走时轴：具体技能或普通攻击都会走普通伤害，排除 DoT / 环境
+	# 0 伤害（闪避/安全）不触发任何反击
 	if final_amount <= 0:
 		return
+	# 维持状态：施加者受到大伤害时打断关联状态
+	for st in _statuses.duplicate():
+		if not _statuses.has(st) or st.data == null or not st.data.is_maintained:
+			continue
+		var maintainer = st.maintainer_node
+		if maintainer == null or not is_instance_valid(maintainer):
+			remove_status(st)
+			continue
+		if maintainer.name != target:
+			continue
+		var hp_value := _entity_hp_value(maintainer)
+		if hp_value <= 0:
+			continue
+		var threshold := maxi(int(ceil(float(hp_value) / 10.0)), 1)
+		if final_amount >= threshold:
+			Events.append_battle_log("维持被打断：%s 受到大伤害" % st.data.status_name, "STATUS")
+			remove_status(st)
+	# 束缚：持有者受到攻击时额外弃 1 张手牌
+	if _is_owner_target(target) and not source.begins_with("status:"):
+		discard_for_attacked()
 	_dispatch_reactive("damage_dealt", {"source": source, "target": target, "amount": amount, "final_amount": final_amount})
 
 

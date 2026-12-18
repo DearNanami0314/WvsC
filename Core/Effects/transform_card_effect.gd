@@ -72,7 +72,7 @@ func execute(context: Dictionary) -> void:
 			chosen = candidates.slice(0, mini(count, candidates.size()))
 		"random":
 			var shuffled := candidates.duplicate()
-			shuffled.shuffle()
+			RunManager.shuffle_array(shuffled)
 			chosen = shuffled.slice(0, mini(count, shuffled.size()))
 		_:
 			chosen = await _choose_cards(candidates, count, source)

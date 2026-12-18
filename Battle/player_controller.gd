@@ -3,6 +3,8 @@ extends Node
 
 const PATTERN_ENGINE_SCRIPT := preload("res://Core/Pattern/pattern_engine.gd")
 const SKILL_RESOLVER_SCRIPT := preload("res://Core/Resolver/skill_resolver.gd")
+const CARD_STATUS_SERVICE := preload("res://Core/Cards/card_status_service.gd")
+const CARD_TRANSFORM_SCRIPT := preload("res://Core/Cards/card_transform.gd")
 
 # =========================================================
 # 玩家战斗控制器
@@ -53,6 +55,10 @@ func _ready() -> void:
 	Events.discard_cards_requested.connect(_on_discard_cards_requested)
 	Events.phase_changed.connect(_on_phase_changed)
 	Events.sort_hand_requested.connect(_on_sort_hand_requested)
+	# 手牌变化 → 重算「持有时」卡牌状态
+	Events.hand_changed.connect(_on_hand_changed_refresh_card_statuses)
+	# 给手牌里的牌施加/移除「持有时」状态时也要立即重算
+	Events.card_status_changed.connect(_on_card_status_changed_refresh_holds)
 
 
 ## 注入角色运行时状态（由 BattleController 在战斗开始前调用）
@@ -174,27 +180,31 @@ func _remove_fraying_after_draw(psc: Node) -> void:
 				break
 
 
-## 回合结束净化：清除所有牌的腐蚀标记
+## 回合结束：过期所有 until_turn_end 卡牌状态（污染等）
 func _cleanse_all_corruption() -> void:
-	var cleansed := 0
-	# 手牌
-	for card in hand_manager.get_cards():
-		if card is CardInstance and card.corrupted:
-			card.corrupted = false
-			cleansed += 1
-	# 就绪牌堆
-	for card in deck_manager.draw_pile:
-		if card is CardInstance and card.corrupted:
-			card.corrupted = false
-			cleansed += 1
-	# 弃牌堆
-	for card in deck_manager.discard_pile:
-		if card is CardInstance and card.corrupted:
-			card.corrupted = false
-			cleansed += 1
-	if cleansed > 0:
-		Events.append_battle_log("回合结束：%d 张腐蚀牌已净化" % cleansed, "HAND")
-		Log.d("[PlayerController] 腐蚀净化：清除 %d 张" % cleansed)
+	var all_cards: Array = []
+	if hand_manager != null:
+		all_cards.append_array(hand_manager.get_cards())
+	if deck_manager != null:
+		all_cards.append_array(deck_manager.draw_pile)
+		all_cards.append_array(deck_manager.discard_pile)
+
+	var expired := CARD_STATUS_SERVICE.expire_cards(
+		all_cards, CARD_TRANSFORM_SCRIPT.Duration.UNTIL_TURN_END
+	)
+	if expired > 0:
+		Events.append_battle_log("回合结束：%d 张牌的临时状态已过期" % expired, "HAND")
+		Log.d("[PlayerController] 回合结束卡牌状态过期: %d 张" % expired)
+
+
+## 手牌变化 → 重算卡牌状态提供的玩家状态
+func _on_hand_changed_refresh_card_statuses(_cards: Array) -> void:
+	CARD_STATUS_SERVICE.refresh_while_held_hand(self)
+
+
+## 卡牌状态变化 → 立即重算「持有时」状态（例如给手牌挂脆弱）
+func _on_card_status_changed_refresh_holds(_card, _status) -> void:
+	CARD_STATUS_SERVICE.refresh_while_held_hand(self)
 
 
 # =========================================================
@@ -292,13 +302,39 @@ func _on_card_unselected(_card: CardData) -> void:
 	pass
 
 
-func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
-	if current_phase != Phase.PlayerPhase.PLAY:
+func request_skill_cast(cards: Array, target_context: Dictionary = {}, forced: bool = false) -> bool:
+	if not forced and current_phase != Phase.PlayerPhase.PLAY:
 		Log.d("[PlayerController] 当前不在出牌阶段")
+		Events.pattern_error_requested.emit("当前不是出牌阶段")
 		return false
 
 	if cards.is_empty():
 		return false
+
+	if not forced:
+		# 锁定牌：牌型辨识时视为不存在，留在手牌
+		var playable_cards: Array = []
+		for c in cards:
+			if c is CardInstance and c.is_play_blocked():
+				Events.append_battle_log("%s 被封印，无法参与牌型" % c.get_short_text(), "HAND")
+				continue
+			playable_cards.append(c)
+		if playable_cards.is_empty():
+			Log.d("[PlayerController] 选中的牌全部被封印")
+			Events.pattern_error_requested.emit("选中的牌被封印，无法打出")
+			return false
+		cards = playable_cards
+
+		# 缝合检查：缝合牌不能单独打出，要么不出，要么至少同时打出 2 张缝合牌
+		var stitched_selected := 0
+		for sc in cards:
+			if sc is CardInstance and CARD_STATUS_SERVICE.has(sc, "stitched"):
+				stitched_selected += 1
+		if stitched_selected == 1:
+			Events.append_battle_log("缝合牌不能单独打出，需至少与另一张缝合牌一起打出！", "HAND")
+			Events.pattern_error_requested.emit("缝合牌不能单独打出，需再选一张缝合牌")
+			Log.d("[PlayerController] 缝合牌不足 2 张 (%d)" % stitched_selected)
+			return false
 
 	# 腐蚀检查：腐蚀牌可以出，但效果减半
 	var has_corrupted := false
@@ -316,24 +352,33 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		pattern_type = pattern_engine.detect(cards)
 	if pattern_type == PatternTypes.Type.INVALID:
 		Log.d("[PlayerController] 非法牌型，无法打出")
+		Events.pattern_error_requested.emit("所选牌不构成有效牌型")
 		return false
 
 	# 抑制检查：有抑制状态时不能打非单张牌型
-	if pattern_type != PatternTypes.Type.SINGLE:
+	if not forced and pattern_type != PatternTypes.Type.SINGLE:
 		var psc := get_node_or_null("StatusComponent")
 		if psc and psc.has_method("get_status_stacks") and psc.get_status_stacks("suppress") > 0:
 			Log.d("[PlayerController] 抑制状态：无法打出非单张牌型")
 			Events.append_battle_log("抑制：无法打出非单张牌型！", "STATUS")
+			Events.pattern_error_requested.emit("抑制中：无法打出非单张牌型")
 			return false
 
 	var skill_data: Skill = skill_resolver.get_skill_for_pattern(pattern_type, cards)
-	if not _has_required_target(skill_data, target_context):
-		Log.d("[PlayerController] 当前技能缺少目标，无法结算: %s" % skill_data.skill_name)
+	if not forced and not _has_required_target(skill_data, target_context):
+		Log.d("[PlayerController] 当前技能缺少目标，无法打出: %s" % skill_data.skill_name)
+		Events.pattern_error_requested.emit("该技能需要先选择目标")
 		return false
 
-	if pattern_type != PatternTypes.Type.SINGLE:
+	var status_comp := get_node_or_null("StatusComponent")
+	var bound_on_skill: bool = status_comp != null \
+		and status_comp.has_method("has_extra_discard_on_skill") \
+		and status_comp.has_extra_discard_on_skill()
+
+	if not forced and pattern_type != PatternTypes.Type.SINGLE:
 		if non_single_used_this_turn:
 			Log.d("[PlayerController] 本回合非单张牌型已使用过一次")
+			Events.pattern_error_requested.emit("本回合只能使用一次非单张牌型技能")
 			return false
 		non_single_used_this_turn = true
 
@@ -342,12 +387,22 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 		"source": "player_skill",
 		"player_controller": self,
 		"deck_manager": deck_manager,
+		"hand_manager": hand_manager,
+		"effect_stack": get_effect_stack(),
 		"corruption_penalty": has_corrupted,
 		"character_stats": character_stats,
 		"cards": cards.duplicate(),
 	}
 	for key in target_context.keys():
 		resolve_context[key] = target_context[key]
+	# 锁定牌已被过滤，确保下游拿到的是实际打出的牌
+	resolve_context["cards"] = cards.duplicate()
+
+	# 卡牌状态：打出时效果（在牌型技能结算之前）
+	await CARD_STATUS_SERVICE.trigger_on_play(cards, resolve_context)
+
+	# 受伤：非单张牌型技能额外削减护盾
+	_apply_wounded_penalty(pattern_type)
 
 	# 钩子3（主动型JQK）：单张且为主动型牌时，按 use_special 标志决定
 	if pattern_type == PatternTypes.Type.SINGLE:
@@ -358,17 +413,61 @@ func request_skill_cast(cards: Array, target_context: Dictionary = {}) -> bool:
 				_execute_active_skill(active_card, resolve_context)
 				for c in cards:
 					play_card(c)
-				Log.d("[PlayerController] 主动型牌使用特殊技能: %s" % active_card.get_short_text())
+					_apply_card_status_play_penalty(c, cards)
+				await _flush_time_axis()
+				if bound_on_skill:
+					status_comp.discard_for_skill(true)
+				Log.d("[PlayerController] 卡牌特殊效果使用完毕: %s" % active_card.get_short_text())
 				return true
-			# use_special=false → 继续走通用单张技能
+			# use_special=false → 走普通单张技能
 
 	await skill_resolver.resolve_played_cards(cards, pattern_type, resolve_context)
 
 	for c in cards:
 		play_card(c)
+		_apply_card_status_play_penalty(c, cards)
+
+	if bound_on_skill:
+		status_comp.discard_for_skill(true)
+
+	await _flush_time_axis()
 
 	Log.d("[PlayerController] 已打出 %d 张，牌型=%s" % [cards.size(), PatternTypes.to_text(pattern_type)])
 	return true
+
+
+## 受伤：打出非单张牌型技能时，按层数额外削减护盾
+func _apply_wounded_penalty(pattern_type: int) -> void:
+	if pattern_type == PatternTypes.Type.SINGLE:
+		return
+	var sc := get_node_or_null("StatusComponent")
+	if sc == null or not sc.has_method("get_extra_block_loss_on_pattern_skill"):
+		return
+	var loss := int(sc.get_extra_block_loss_on_pattern_skill())
+	if loss <= 0:
+		return
+	var stripped := int(BattleAPI.strip_block(self, loss))
+	if stripped > 0:
+		Events.append_battle_log("受伤：护盾额外减少 %d 点。" % stripped, "STATUS")
+
+
+## 卡牌状态“封锁”：打出后额外随机弃 1 张手牌
+func _apply_card_status_play_penalty(card, played_cards: Array) -> void:
+	if not CARD_STATUS_SERVICE.requires_extra_discard_on_play(card):
+		return
+	if hand_manager == null:
+		return
+	if hand_manager.discard_one_random_excluding(played_cards, "card_status_blockade"):
+		Events.append_battle_log("封锁：额外随机弃 1 张手牌。", "CARD_STATUS")
+	else:
+		Events.append_battle_log("封锁：手牌不足，无法额外弃牌。", "CARD_STATUS")
+
+
+## 玩家技能/效果栈结束后，执行被排队的时间轴到点技能
+func _flush_time_axis() -> void:
+	var battle = get_parent()
+	if battle != null and battle.has_method("flush_time_axis_triggers"):
+		await battle.flush_time_axis_triggers()
 
 
 ## 执行主动型牌的特殊技能（由 SkillTokenUI 切换/拖拽触发，不再弹窗）
@@ -441,6 +540,31 @@ func _has_required_target(skill_data: Skill, target_context: Dictionary) -> bool
 
 func get_effect_stack() -> EffectStack:
 	return skill_resolver.effect_stack
+
+
+## 被敌方「牵绳提线」控制：随机打出一张手牌
+func force_play_random_hand_card() -> bool:
+	if hand_manager == null:
+		return false
+	var hand: Array = hand_manager.get_cards()
+	if hand.is_empty():
+		return false
+	var picked = hand[RunManager.rand_int(hand.size())]
+	var target_context := {}
+	var battle := get_parent()
+	if battle != null and battle.has_method("get_enemy_controllers"):
+		var living_enemies: Array = []
+		for ctrl in battle.get_enemy_controllers():
+			if ctrl == null:
+				continue
+			var node = ctrl.get_parent()
+			var life = node.get_node_or_null("LifeComponent")
+			if life == null or not life.is_dead():
+				living_enemies.append(node)
+		if not living_enemies.is_empty():
+			target_context["enemy_target"] = living_enemies[RunManager.rand_int(living_enemies.size())]
+			target_context["enemy_targets"] = living_enemies
+	return await request_skill_cast([picked], target_context, true)
 
 
 ## 暴露手牌管理器（供外部效果读取手牌）

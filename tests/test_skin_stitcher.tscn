@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bqcmr2ykhe5e2"]
+
+[ext_resource type="Script" uid="uid://bx1lx13yw21sb" path="res://tests/test_skin_stitcher.gd" id="1_skin"]
+
+[node name="TestSkinStitcher" type="Node" unique_id=897342462]
+script = ExtResource("1_skin")

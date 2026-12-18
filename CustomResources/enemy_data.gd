@@ -16,8 +16,19 @@ extends Resource
 ## 怪物技能表（EnemySkill 资源数组；用 Array 规避加载顺序类型依赖）
 @export var skills: Array = []
 
+@export_group("Traits")
+## 词条实例（JSON 解析后的 Array；元素为 String 或 Dictionary）
+## 例：["ambush", {"id":"weakness","damage_type":"burn","amount":5}]
+@export var traits: Array = []
+
 @export_group("Visual")
+## 立绘路径；空则保留场景占位图
+@export var art_path: String = ""
 @export_multiline var description: String = ""
+
+@export_group("Danger")
+## 危险度 1-10；0 表示未配置
+@export_range(0, 10) var danger: int = 0
 
 @export_group("Time Bar")
 ## 倒计时时间条机制（10→0）
@@ -35,3 +46,9 @@ extends Resource
 @export var phase_two_hp_ratio: float = 0.5
 ## 二阶段时间条增长速度
 @export var phase_two_time_bar_growth: float = 0.0
+
+@export_group("Rewards")
+## 怪物分类：humanoid / deep_one / cultist / eldritch
+@export var type: String = ""
+## 具体个体覆盖类型池（可选）
+@export var reward_pool: String = ""

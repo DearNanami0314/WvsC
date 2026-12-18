@@ -2,18 +2,15 @@
 
 [ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Art/Tarot/2_high_priestess.png" id="2_art"]
-[ext_resource type="Script" path="res://CustomResources/explore_node_base.gd" id="2_wtd7o"]
 [ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_rgiwr"]
-[ext_resource type="Resource" path="res://Data/Tarot/stage1_abyss_whispers/nodes/priestess_event.tres" id="node_1"]
 
 [resource]
 script = ExtResource("1_script")
 card_id = "stage1_priestess"
 display_name = "女祭司"
 major_arcana_index = 2
-description = "血渍笔记中的低语 — 古神之门"
+description = "缝皮人的拦路 — 战斗"
 art_texture = ExtResource("2_art")
-entry_node_id = "priestess_event"
+entry_node_id = "priestess_battle"
 is_story = true
-tags = PackedStringArray("narrative", "choice")
-node_pool = Array[ExtResource("2_wtd7o")]([ExtResource("node_1")])
+tags = PackedStringArray("battle")

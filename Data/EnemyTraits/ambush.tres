@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_5404t"]
+
+[resource]
+script = ExtResource("1_5404t")
+id = "ambush"
+trait_name = "突袭"
+description = "战斗开始时，该怪物先完成一次完整的摸牌与行动。"
+handler = "ambush"

@@ -5,7 +5,6 @@ extends Resource
 # 条件数据 (Demo 1.0)
 # 职责：描述一个基于 CharacterStats 的条件判断
 #   - 用于 ExploreOption.condition（选项是否可选/可见）
-#   - 用于 ExploreNodeBase.required_flags（节点是否可进入）
 #   - is_met() 返回 true/false
 # =========================================================
 
@@ -21,6 +20,10 @@ enum Comparison {
 	HP_LTE,         ## 当前生命 <= expected_value
 	MODIFIER_GTE,   ## 修正器[key] >= expected_value
 	MODIFIER_LTE,   ## 修正器[key] <= expected_value
+	FLAG_GTE,       ## flag 数值 >= expected_value
+	FLAG_LTE,       ## flag 数值 <= expected_value
+	FLAG_EQ,        ## flag 数值 == expected_value
+	FLAG_NEQ,       ## flag 数值 != expected_value
 }
 
 # -------------------------
@@ -60,6 +63,14 @@ func is_met(stats: CharacterStats) -> bool:
 			return stats.get_modifier(target) >= float(expected_value)
 		Comparison.MODIFIER_LTE:
 			return stats.get_modifier(target) <= float(expected_value)
+		Comparison.FLAG_GTE:
+			return stats.get_flag(target) >= expected_value
+		Comparison.FLAG_LTE:
+			return stats.get_flag(target) <= expected_value
+		Comparison.FLAG_EQ:
+			return stats.get_flag(target) == expected_value
+		Comparison.FLAG_NEQ:
+			return stats.get_flag(target) != expected_value
 		_:
 			push_warning("[ConditionData] 未知比较方式: %d" % comparison)
 			return false

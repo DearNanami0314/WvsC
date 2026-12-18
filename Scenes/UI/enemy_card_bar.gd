@@ -161,8 +161,13 @@ func _reposition() -> void:
 	var sprite := ui.get_node_or_null("Sprite")
 	var half_h := 0.0
 	if sprite != null and sprite.texture != null:
-		half_h = sprite.texture.get_size().y * 0.5 * ui.scale.y
+		half_h = sprite.texture.get_size().y * sprite.scale.y * 0.5 * ui.scale.y
 	position = ui.position + Vector2(0, -half_h - 34)
+
+
+## 立绘换图后由 BattleController 刷新位置
+func refresh_position() -> void:
+	_reposition()
 
 
 func _make_slot() -> Control:

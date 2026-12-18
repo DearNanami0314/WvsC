@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cwlafq12qmlme"]
+
+[ext_resource type="Script" uid="uid://bhlsp23ff7cdn" path="res://tests/test_spindle_body.gd" id="1_script"]
+
+[node name="TestSpindleBody" type="Node" unique_id=2115178192]
+script = ExtResource("1_script")

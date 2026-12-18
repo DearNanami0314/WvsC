@@ -169,6 +169,9 @@ func _card_pool() -> Array:
 			continue
 		if c.card_type == CardData.CardType.NORMAL and not config.include_normal_cards:
 			continue
+		# 任务道具 / 药水：只能由固定奖励或指定池获得，不进商店
+		if "quest" in c.tags or "potion" in c.tags:
+			continue
 		out.append(c)
 	return out
 

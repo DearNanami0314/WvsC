@@ -18,6 +18,29 @@ func _ready() -> void:
 
 	_assert_eq("构建 52 张", str(deck.get_draw_count()), "52")
 
+	# 每个敌人独立牌堆：抽一个牌堆不应影响另一个
+	var deck2 = MonsterDeckScript.new()
+	_assert_eq("第二个牌堆同样 52 张", str(deck2.get_draw_count()), "52")
+	deck2.draw(3)
+	_assert_eq("第二个牌堆抽牌后剩余 49", str(deck2.get_draw_count()), "49")
+	_assert_eq("第一个牌堆不受影响", str(deck.get_draw_count()), "52")
+
+	# 连结词条：纯偶数牌堆 2/4/6/8/10/Q × 4 花色
+	var even_deck = MonsterDeckScript.new(MonsterDeckScript.MODE_EVEN)
+	_assert_eq("偶数牌堆 24 张", str(even_deck.get_draw_count()), "24")
+	var even_ranks := {}
+	var even_suits := {}
+	for c in even_deck.draw_pile:
+		var card := c as CardData
+		even_ranks[card.rank] = true
+		even_suits[card.suit] = int(even_suits.get(card.suit, 0)) + 1
+	_assert_eq("偶数牌堆模式", str(even_deck.mode), "even")
+	var even_rank_list: Array = even_ranks.keys()
+	even_rank_list.sort()
+	_assert_eq("偶数牌堆点数集合", str(even_rank_list), str([2, 4, 6, 8, 10, 12]))
+	for suit in CardData.Suit.values():
+		_assert_eq("偶数牌堆花色 %d 各 6 张" % suit, str(even_suits.get(suit, 0)), "6")
+
 	# 确定性检查：整副牌含 12 张面牌（J/Q/K × 4 花色）
 	var face_count := 0
 	for c in deck.draw_pile:
@@ -49,7 +72,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_monster_deck] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _assert_eq(label: String, actual: Variant, expected: Variant) -> void:

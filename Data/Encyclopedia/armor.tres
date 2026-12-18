@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+
+[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_s7wot"]
+
+[resource]
+script = ExtResource("1_s7wot")
+id = "armor"
+title = "护甲"
+summary = "优先吸收伤害的战斗资源。"
+body = "护甲在生命/牌堆结算之前扣除；回合开始不一定清空。"
+keywords = PackedStringArray("护甲", "防御")

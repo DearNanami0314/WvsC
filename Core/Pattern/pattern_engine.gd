@@ -19,6 +19,16 @@ func detect_all(cards: Array) -> Array[int]:
 	if cards.is_empty():
 		return result
 
+	# 带 play_blocked 的牌在牌型辨识时视为不存在
+	var usable: Array = []
+	for c in cards:
+		if c is CardInstance and c.is_play_blocked():
+			continue
+		usable.append(c)
+	cards = usable
+	if cards.is_empty():
+		return result
+
 	match cards.size():
 		1:
 			result.append(PatternTypes.Type.SINGLE)

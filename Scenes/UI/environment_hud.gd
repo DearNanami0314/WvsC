@@ -1,6 +1,9 @@
 class_name EnvironmentHUD
 extends CanvasLayer
 
+const DETAIL_HOVER := preload("res://Core/Details/detail_hover.gd")
+const ENV_DETAIL := preload("res://Core/Details/builders/environment_detail_builder.gd")
+
 # =========================================================
 # 天气 / 场地 HUD (Demo 1.7.3)
 # 顶部中央显示当前天气与场地、剩余轮数
@@ -15,6 +18,8 @@ func _ready() -> void:
 	layer = 9
 	Events.environment_changed.connect(_on_environment_changed)
 	_refresh()
+	DETAIL_HOVER.attach(weather_label, func(): return ENV_DETAIL.build_active(EnvironmentData.Kind.WEATHER))
+	DETAIL_HOVER.attach(field_label, func(): return ENV_DETAIL.build_active(EnvironmentData.Kind.FIELD))
 
 
 func _on_environment_changed(_weather_id: String, _weather_remaining: int,

@@ -12,6 +12,9 @@ extends Resource
 #   BattleController 运行时读取 config，初始化战场
 # =========================================================
 
+## 全局规则：场上存活敌人上限，同时也是 AUTO 站位数量；超限的生成/召唤一律跳过
+const MAX_ENEMIES := 5
+
 # -------------------------
 # 战斗元信息
 # -------------------------
@@ -31,6 +34,11 @@ enum BattleType { NORMAL, ELITE, BOSS, EVENT }
 ## 参战的敌人数据列表（按出场顺序）
 ## 位置由布局模式自动分配，或用 custom_positions 手动指定
 @export var enemies: Array[EnemyData] = []
+
+## 战斗内怪物特化（JSON 数组）：
+## [{"index":1,"add_traits":[{"id":"symbiosis","leader":0}],"max_hp":10}]
+## index = enemies 数组下标；add_traits 追加词条；其余字段覆盖同名属性
+@export var enemy_overrides: Array = []
 
 ## 敌人行动顺序（按索引指定，空=按enemies数组顺序0,1,2,...）
 ## 例如 [1, 0] 表示敌人1先行动，敌人0后行动
@@ -75,15 +83,11 @@ enum LayoutMode { AUTO, CUSTOM }
 @export var card_reward_pool: Array[CardData] = []
 
 # -------------------------
-# 前置/后置条件（Demo 1.0 流程引擎用，0.95 预留）
+# 对话（Demo 1.0，预留）
 # -------------------------
-## 触发此战斗需要的角色标记（全部满足才触发）
-@export var required_flags: PackedStringArray = PackedStringArray()
-## 胜利后添加的角色标记
-@export var victory_flags: PackedStringArray = PackedStringArray()
-## 战斗前显示的对话/旁白ID（预留）
+## 战斗前显示的对话/对白ID（预留）
 @export var pre_battle_dialogue_id: String = ""
-## 战斗后显示的对话/旁白ID（预留）
+## 战斗后显示的对话/对白ID（预留）
 @export var post_battle_dialogue_id: String = ""
 
 
@@ -95,24 +99,62 @@ enum LayoutMode { AUTO, CUSTOM }
 func get_enemy_count() -> int:
 	return enemies.size()
 
-## 获取某敌人的位置
-func get_enemy_position(index: int) -> Vector2:
-	if layout_mode == LayoutMode.CUSTOM and index < custom_positions.size():
-		return custom_positions[index]
-	# AUTO 模式：使用内置默认布局
-	return _get_auto_position(index, enemies.size())
+## 获取应用特化后的敌人数据（无特化返回原资源）
+func get_enemy_data_for_index(index: int) -> EnemyData:
+	if index < 0 or index >= enemies.size():
+		return null
+	var base: EnemyData = enemies[index]
+	if base == null:
+		return null
+	var override: Dictionary = {}
+	for entry in enemy_overrides:
+		if entry is Dictionary and int(entry.get("index", -1)) == index:
+			override = entry
+			break
+	if override.is_empty():
+		return base
+	var d: EnemyData = base.duplicate()
+	d.traits = base.traits.duplicate(true)
+	d.skills = base.skills.duplicate()
+	for t in override.get("add_traits", []):
+		d.traits.append(t)
+	if override.has("traits") and override["traits"] is Array:
+		d.traits = (override["traits"] as Array).duplicate(true)
+	for key in ["max_hp", "might", "enemy_name", "description", "danger", "type", "reward_pool",
+			"art_path", "time_bar_start", "time_bar_tick", "time_bar_skill_id",
+			"has_phase_two", "phase_two_hp_ratio", "phase_two_time_bar_growth"]:
+		if override.has(key):
+			d.set(key, override[key])
+	return d
 
 
-## AUTO 布局的默认位置（与 BattleController.ENEMY_POSITIONS 一致）
-static func _get_auto_position(index: int, total: int) -> Vector2:
-	# 5 个固定位置：中央 + 四角
-	var positions: Array[Vector2] = [
+## AUTO 布局的 5 个固定位置
+static func get_auto_positions() -> Array[Vector2]:
+	return [
 		Vector2(1046, 432),   # 中央
 		Vector2(890,  250),   # 左上
 		Vector2(1202, 250),   # 右上
 		Vector2(890,  614),   # 左下
 		Vector2(1202, 614),   # 右下
 	]
+
+
+## 获取某敌人的位置
+## occupied_positions：当前已被存活敌人占用的位置；AUTO 下优先填充空闲位置
+func get_enemy_position(index: int, occupied_positions: Array = []) -> Vector2:
+	if layout_mode == LayoutMode.CUSTOM and index < custom_positions.size():
+		return custom_positions[index]
+	if not occupied_positions.is_empty():
+		for pos in BattleConfig.get_auto_positions():
+			if not occupied_positions.has(pos):
+				return pos
+	# AUTO 模式：使用内置默认布局
+	return _get_auto_position(index, enemies.size())
+
+
+## AUTO 布局的默认位置（与 BattleController.ENEMY_POSITIONS 一致）
+static func _get_auto_position(index: int, total: int) -> Vector2:
+	var positions: Array[Vector2] = BattleConfig.get_auto_positions()
 	if total == 1:
 		return positions[0]  # 单敌居中
 	if index < positions.size():
@@ -129,7 +171,7 @@ func has_special_rule(rule: String) -> bool:
 func get_gold_reward() -> int:
 	if gold_reward_max <= gold_reward_min:
 		return gold_reward_min
-	return randi_range(gold_reward_min, gold_reward_max)
+	return RunManager.rand_range_int(gold_reward_min, gold_reward_max)
 
 ## 获取敌人行动顺序（空=按数组顺序）
 func get_action_order() -> Array[int]:

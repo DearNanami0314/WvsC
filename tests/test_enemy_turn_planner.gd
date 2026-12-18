@@ -51,6 +51,7 @@ func _ready() -> void:
 	# --- 规划与优先级 ---
 	_test_plan_priority(planner)
 	_test_plan_consumes_all(planner)
+	_test_allowed_suits(planner)
 
 	# --- 敌人技能表加载 ---
 	_test_enemy_assets()
@@ -61,7 +62,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 	else:
 		Log.d("[test_enemy_turn_planner] ALL PASS")
-	get_tree().quit(0)
+	preload("res://Core/Debug/headless_exit.gd").success()
 
 
 func _test_pair(p: EnemyTurnPlanner) -> void:
@@ -131,6 +132,63 @@ func _test_plan_consumes_all(p: EnemyTurnPlanner) -> void:
 		used_total += (e.cards as Array).size()
 	_assert_eq("规划消耗全部手牌", str(used_total), "5")
 	_assert_eq("优先用顺子", str(plan[0].skill.id), "straight")
+
+
+func _test_allowed_suits(p: EnemyTurnPlanner) -> void:
+	var skill = _skill("spider_silk_attack", PatternTypesScript.Type.SINGLE, 10)
+	skill.allowed_suits = PackedStringArray(["SPADE", "CLUB"])
+	var hand := [_card(1, 5), _card(3, 7), _card(0, 9)]
+	var plan = p.plan(hand, [skill])
+	_assert_true("花色限制规划非空", not plan.is_empty())
+	if not plan.is_empty():
+		var used: Array = plan[0].cards
+		_assert_eq("只抽允许花色", str((used[0] as CardData).suit), str(CardData.Suit.SPADE))
+	_assert_true("无允许花色时不抽", p.try_form(PatternTypesScript.Type.SINGLE, [_card(1, 5), _card(3, 7)], skill).is_empty())
+
+	var gather = load("res://Data/EnemySkills/gather_silk.tres")
+	_assert_true("聚丝已生成", gather != null)
+	if gather != null:
+		_assert_eq("聚丝为单张", str(gather.pattern_type), str(PatternTypesScript.Type.SINGLE))
+		_assert_eq("聚丝花色数", str(gather.allowed_suits.size()), "2")
+		_assert_eq("聚丝目标自身", str(gather.target_type), str(EnemySkillScript.TargetType.SELF))
+		_assert_eq("聚丝护甲效果数", str(gather.effects.size()), "1")
+		if not gather.effects.is_empty():
+			_assert_eq("聚丝护甲表达式", str(gather.effects[0].params.get("amount_expr", "")), "info.same_type_enemy_count")
+
+	var bind = load("res://Data/EnemySkills/bind_knot.tres")
+	_assert_true("结绳已生成", bind != null)
+	if bind != null:
+		_assert_eq("结绳为单张", str(bind.pattern_type), str(PatternTypesScript.Type.SINGLE))
+		_assert_eq("结绳花色数", str(bind.allowed_suits.size()), "2")
+		_assert_eq("结绳目标玩家", str(bind.target_type), str(EnemySkillScript.TargetType.PLAYER))
+		_assert_eq("结绳效果数", str(bind.effects.size()), "2")
+		if bind.effects.size() >= 2:
+			_assert_eq("结绳先束缚自己", str(bind.effects[0].params.get("status_data").id), "bound")
+			_assert_true("结绳自身 1 层", bool(bind.effects[0].params.get("self_target", false)))
+			_assert_eq("结绳自身层数", str(bind.effects[0].params.get("stacks", 0)), "1")
+			_assert_eq("结绳目标 2 层", str(bind.effects[1].params.get("stacks", 0)), "2")
+
+	var cocoon = load("res://Data/EnemySkills/cocoon.tres")
+	_assert_true("缩茧已生成", cocoon != null)
+	if cocoon != null:
+		_assert_eq("缩茧为对子", str(cocoon.pattern_type), str(PatternTypesScript.Type.PAIR))
+		_assert_eq("缩茧目标自身", str(cocoon.target_type), str(EnemySkillScript.TargetType.SELF))
+		_assert_eq("缩茧效果数", str(cocoon.effects.size()), "2")
+		if cocoon.effects.size() >= 2:
+			_assert_eq("缩茧先净化", str(cocoon.effects[0].effect_script_path), "res://Core/Effects/cleanse_effect.gd")
+			_assert_eq("缩茧净化目标", str(cocoon.effects[0].params.get("target_scope", "")), "targets")
+			_assert_eq("缩茧净化数量", str(cocoon.effects[0].params.get("amount", 0)), "1")
+			_assert_eq("缩茧后加护甲", str(cocoon.effects[1].params.get("amount", 0)), "2")
+
+	var spider = load("res://Data/EnemySkills/spider_silk_attack.tres")
+	_assert_true("吐丝攻击已生成", spider != null)
+	if spider != null:
+		_assert_eq("吐丝攻击为单张", str(spider.pattern_type), str(PatternTypesScript.Type.SINGLE))
+		_assert_eq("吐丝攻击花色数", str(spider.allowed_suits.size()), "2")
+		_assert_eq("吐丝攻击效果数", str(spider.effects.size()), "2")
+		if spider.effects.size() >= 2:
+			_assert_eq("吐丝攻击先减护甲", str(spider.effects[0].effect_script_path), "res://Core/Effects/reduce_block_effect.gd")
+			_assert_eq("吐丝攻击后挥砍", str(spider.effects[1].params.get("damage_type", "")), "slash")
 
 
 func _test_enemy_assets() -> void:

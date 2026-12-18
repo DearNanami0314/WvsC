@@ -107,10 +107,26 @@ var gold: int = 0
 var relics: Array = []
 
 # -------------------------
+# 战斗 BUFF（持续 N 场）
+# -------------------------
+## [{id, remaining_battles, modifiers}]
+var active_buffs: Array[Dictionary] = []
+
+# -------------------------
+# 随从
+# -------------------------
+## 已拥有的随从 id（默认上限 1）
+var companions: Array[String] = []
+## 当前出战随从 id（空 = 无）
+var active_companion_id: String = ""
+## 随从数量上限（默认 1，可由剧情/遗物调整）
+var max_companions: int = 1
+
+# -------------------------
 # 角色标记
 # -------------------------
-## 剧情标记 / 战斗分支标记（如 "met_npc_alex", "chose_dark_path"）
-var flags: Array[String] = []
+## 剧情标记 / 战斗分支标记（name -> int）
+var flags: Dictionary = {}
 
 # -------------------------
 # 本局统计
@@ -164,6 +180,15 @@ func init_from_data(data: CharacterData) -> void:
 	discard_pile.clear()
 	destroyed_pile.clear()
 	pre_battle_statuses.clear()
+	# 复用同一实例开新档时，先撤销旧 BUFF 的修正再清空，避免永久残留
+	for entry in active_buffs:
+		var mods: Dictionary = entry.get("modifiers", {})
+		for key in mods.keys():
+			remove_modifier(str(key), float(mods[key]))
+	active_buffs.clear()
+	companions.clear()
+	active_companion_id = ""
+	max_companions = 1
 
 	Log.d("[CharacterStats] 初始化完成: %s (HP=%d, 牌堆=%d, 技能=%d, 抽牌=%d, 手牌上限=%d, 大王=%s, 小王=%s)" % [
 		display_name, max_hp, draw_pile.size(), skills.size(), base_cards_per_turn, base_max_hand_size,
@@ -208,6 +233,8 @@ func load_from_save(save_data: Dictionary) -> void:
 			var s := _SkillLibrary.get_skill_by_id(str(saved_slots[slot]))
 			if s != null:
 				skill_slots[str(slot)] = s
+			else:
+				push_warning("[CharacterStats] 存档技能不存在，跳过槽位 %s: %s" % [str(slot), str(saved_slots[slot])])
 		skills.assign(skill_slots.values())
 	else:
 		var saved_skills := _deserialize_skills(save_data.get("skills", []))
@@ -217,10 +244,15 @@ func load_from_save(save_data: Dictionary) -> void:
 				skill_slots[slot_keys[i]] = saved_skills[i]
 			skills.assign(skill_slots.values())
 
-	# flags 需要 Array[String]
+	# flags 支持新字典格式；旧存档的字符串数组按 1 迁移
 	flags.clear()
-	for f in save_data.get("flags", []):
-		flags.append(str(f))
+	var raw_flags = save_data.get("flags", {})
+	if raw_flags is Dictionary:
+		for key in raw_flags.keys():
+			flags[str(key)] = int(raw_flags[key])
+	elif raw_flags is Array:
+		for f in raw_flags:
+			flags[str(f)] = 1
 
 	# 持续性战斗前置状态
 	pre_battle_statuses.clear()
@@ -229,6 +261,24 @@ func load_from_save(save_data: Dictionary) -> void:
 			"status_id": str(entry.get("status_id", "")),
 			"stacks": int(entry.get("stacks", 1)),
 		})
+
+	active_buffs.clear()
+	for entry in save_data.get("active_buffs", []):
+		if not (entry is Dictionary):
+			continue
+		active_buffs.append({
+			"id": str(entry.get("id", "")),
+			"remaining_battles": int(entry.get("remaining_battles", 0)),
+			"modifiers": entry.get("modifiers", {}).duplicate(true) if entry.get("modifiers") is Dictionary else {},
+		})
+
+	companions.clear()
+	for cid in save_data.get("companions", []):
+		companions.append(str(cid))
+	active_companion_id = str(save_data.get("active_companion_id", ""))
+	max_companions = maxi(int(save_data.get("max_companions", 1)), 1)
+	if not companions.has(active_companion_id):
+		active_companion_id = companions[0] if not companions.is_empty() else ""
 
 	Log.d("[CharacterStats] load_from_save 完成: HP=%d/%d, draw=%d, discard=%d, destroyed=%d, skills=%d" % [
 		current_hp, max_hp, draw_pile.size(), discard_pile.size(),
@@ -254,11 +304,15 @@ func export_save() -> Dictionary:
 		"modifiers": modifiers,
 		"gold": gold,
 		"relics": relics,
-		"flags": flags,
+		"flags": flags.duplicate(true),
 		"statistics": statistics,
 		"stage_index": stage_index,
 		"loop_count": loop_count,
 		"pre_battle_statuses": pre_battle_statuses,
+		"active_buffs": active_buffs.duplicate(true),
+		"companions": companions.duplicate(),
+		"active_companion_id": active_companion_id,
+		"max_companions": max_companions,
 	}
 
 
@@ -280,6 +334,7 @@ static func _serialize_pile(pile: Array) -> Array:
 			"corrupted": card.corrupted,
 			"instance_id": card.instance_id,
 			"transforms": t_list,
+			"statuses": card.serialize_statuses(),
 		})
 	return out
 
@@ -316,6 +371,7 @@ static func _deserialize_pile(arr: Array) -> Array:
 		var card_id: String = str(entry.get("base_id", entry.get("id", "")))
 		var data := _DeckFactory.get_card_by_id(card_id)
 		if data == null:
+			push_warning("[CharacterStats] 存档卡牌不存在，跳过: %s" % card_id)
 			continue
 		var inst := CardInstance.from_template(data)
 		if inst == null:
@@ -329,6 +385,9 @@ static func _deserialize_pile(arr: Array) -> Array:
 				inst.transforms.append(tr)
 		if not inst.transforms.is_empty():
 			inst.recompute()
+
+		# 卡牌状态（新存档）；旧存档只有 corrupted 布尔
+		inst.deserialize_statuses(entry.get("statuses", []))
 
 		inst.corrupted = bool(entry.get("corrupted", false))
 		var saved_iid: String = str(entry.get("instance_id", ""))
@@ -347,6 +406,7 @@ static func _deserialize_skills(arr: Array) -> Array[Skill]:
 		var skill_id: String = str(entry.get("id", ""))
 		var s := _SkillLibrary.get_skill_by_id(skill_id)
 		if s == null:
+			push_warning("[CharacterStats] 存档技能不存在，跳过: %s" % skill_id)
 			continue
 		out.append(s)
 	return out
@@ -473,7 +533,7 @@ func destroy_random_cards(count: int) -> int:
 	for c in discard_pile:
 		pool.append({"card": c, "from_draw": false})
 	# 随机选取并销毁
-	pool.shuffle()
+	RunManager.shuffle_array(pool)
 	for i in range(mini(count, pool.size())):
 		var entry = pool[i]
 		if entry.from_draw:
@@ -489,7 +549,7 @@ func destroy_random_cards(count: int) -> int:
 func rest_at_bonfire() -> void:
 	while not discard_pile.is_empty():
 		draw_pile.append(discard_pile.pop_front())
-	draw_pile.shuffle()
+	RunManager.shuffle_array(draw_pile)
 	on_rest()
 	Log.d("[CharacterStats] 篝火休整: 就绪牌堆=%d, 弃牌堆=%d" % [draw_pile.size(), discard_pile.size()])
 
@@ -499,8 +559,11 @@ func on_rest() -> void:
 	var changed := 0
 	for pile in [draw_pile, discard_pile, destroyed_pile]:
 		for card in pile:
-			if card is CardInstance and card.expire_duration(_CardTransform.Duration.UNTIL_REST):
-				changed += 1
+			if card is CardInstance:
+				if card.expire_duration(_CardTransform.Duration.UNTIL_REST):
+					changed += 1
+				if card.expire_card_status_duration(_CardTransform.Duration.UNTIL_REST):
+					changed += 1
 	if changed > 0:
 		Log.d("[CharacterStats] 休息区清理变牌: %d 张" % changed)
 
@@ -509,9 +572,9 @@ func on_rest() -> void:
 # 生命管理
 # =========================================================
 
-## 受伤（跨战斗层面，非战斗内结算）
+## 受伤（跨战斗层面，非战斗内结算）；探索外伤害最低保留 1 HP，避免 0 HP 继续探索
 func take_damage_outside_combat(amount: int) -> void:
-	current_hp = maxi(current_hp - amount, 0)
+	current_hp = maxi(current_hp - maxi(amount, 0), 1)
 	Log.d("[CharacterStats] 角色受伤: -%d HP (当前=%d/%d)" % [amount, current_hp, max_hp])
 
 ## 治疗（跨战斗层面，篝火/事件）
@@ -569,15 +632,28 @@ func has_relic(relic_id: String) -> bool:
 # 标记管理
 # =========================================================
 
-## 添加标记
+## 添加标记（兼容布尔语义：设为 1）
 func add_flag(flag: String) -> void:
-	if not flags.has(flag):
-		flags.append(flag)
+	if flag.is_empty():
+		return
+	if int(flags.get(flag, 0)) <= 0:
+		flags[flag] = 1
 		Log.d("[CharacterStats] 添加标记: %s" % flag)
 
-## 检查标记
+## 设置标记数值
+func set_flag(flag: String, value: int) -> void:
+	if flag.is_empty():
+		return
+	flags[flag] = value
+	Log.d("[CharacterStats] 设置标记: %s = %d" % [flag, value])
+
+## 读取标记数值（不存在 = 0）
+func get_flag(flag: String) -> int:
+	return int(flags.get(flag, 0))
+
+## 检查标记（值 > 0）
 func has_flag(flag: String) -> bool:
-	return flags.has(flag)
+	return get_flag(flag) > 0
 
 ## 移除标记
 func remove_flag(flag: String) -> void:
@@ -612,6 +688,94 @@ func has_pre_battle_status(status_id: String) -> bool:
 		if entry["status_id"] == status_id:
 			return true
 	return false
+
+
+# =========================================================
+# 战斗 BUFF（持续 N 场）
+# =========================================================
+
+func add_buff(buff: BattleBuffData) -> void:
+	if buff == null:
+		return
+	var duration := maxi(buff.duration_battles, 1)
+
+	for entry in active_buffs:
+		if str(entry.get("id", "")) == buff.id:
+			entry["remaining_battles"] = maxi(int(entry.get("remaining_battles", 0)), duration)
+			Log.d("[CharacterStats] BUFF 刷新: %s → %d 场" % [buff.buff_name, entry["remaining_battles"]])
+			return
+
+	active_buffs.append({
+		"id": buff.id,
+		"remaining_battles": duration,
+		"modifiers": buff.modifiers.duplicate(true),
+	})
+	for key in buff.modifiers.keys():
+		add_modifier(str(key), float(buff.modifiers[key]))
+	Log.d("[CharacterStats] 获得 BUFF: %s（%d 场）" % [buff.buff_name, duration])
+
+
+## 每场战斗结束调用：持续场数 -1，到期移除并撤销 modifiers
+func tick_buffs_after_battle() -> void:
+	if active_buffs.is_empty():
+		return
+	var kept: Array[Dictionary] = []
+	for entry in active_buffs:
+		entry["remaining_battles"] = int(entry.get("remaining_battles", 0)) - 1
+		if int(entry["remaining_battles"]) > 0:
+			kept.append(entry)
+			continue
+		var mods: Dictionary = entry.get("modifiers", {})
+		for key in mods.keys():
+			remove_modifier(str(key), float(mods[key]))
+		Log.d("[CharacterStats] BUFF 到期: %s" % str(entry.get("id", "")))
+	active_buffs.assign(kept)
+
+
+func get_buff_remaining(buff_id: String) -> int:
+	for entry in active_buffs:
+		if str(entry.get("id", "")) == buff_id:
+			return int(entry.get("remaining_battles", 0))
+	return 0
+
+
+func has_buff(buff_id: String) -> bool:
+	return get_buff_remaining(buff_id) > 0
+
+
+# =========================================================
+# 随从
+# =========================================================
+
+func add_companion(id: String) -> bool:
+	if id.is_empty() or companions.has(id) or companions.size() >= max_companions:
+		return false
+	companions.append(id)
+	if active_companion_id.is_empty():
+		active_companion_id = id
+	return true
+
+
+func has_companion(id: String) -> bool:
+	return companions.has(id)
+
+
+func get_max_companions() -> int:
+	return maxi(max_companions, 1)
+
+
+## 当前出战随从；active 失效时回退到第一个已拥有随从
+func get_active_companion_id() -> String:
+	if not active_companion_id.is_empty() and companions.has(active_companion_id):
+		return active_companion_id
+	return companions[0] if not companions.is_empty() else ""
+
+
+func set_active_companion(id: String) -> bool:
+	if not companions.has(id):
+		return false
+	active_companion_id = id
+	return true
 
 
 # =========================================================

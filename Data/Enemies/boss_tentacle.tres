@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dqectpuevwnxp"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_tendril_lash.tres" id="2_s1"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_double_strike.tres" id="3_s2"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_corrupt_burst.tres" id="4_s3"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_madness.tres" id="5_s4"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_thousand_whispers.tres" id="6_s5"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_ruin_grip.tres" id="7_s6"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/boss_mind_blast.tres" id="8_trig"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" uid="uid://dxxb23g63a4hf" path="res://Data/EnemySkills/boss_tendril_lash.tres" id="2_s1"]
+[ext_resource type="Resource" uid="uid://bccr4krfdwgrm" path="res://Data/EnemySkills/boss_double_strike.tres" id="3_s2"]
+[ext_resource type="Resource" uid="uid://doseuuw6ceapl" path="res://Data/EnemySkills/boss_corrupt_burst.tres" id="4_s3"]
+[ext_resource type="Resource" uid="uid://df3jxxyxw32mb" path="res://Data/EnemySkills/boss_madness.tres" id="5_s4"]
+[ext_resource type="Resource" uid="uid://dvgg71qmpy1wg" path="res://Data/EnemySkills/boss_thousand_whispers.tres" id="6_s5"]
+[ext_resource type="Resource" uid="uid://dlpt6yuifgj8r" path="res://Data/EnemySkills/boss_ruin_grip.tres" id="7_s6"]
+[ext_resource type="Resource" uid="uid://l4yx15ofk2q5" path="res://Data/EnemySkills/boss_mind_blast.tres" id="8_trig"]
 
 [resource]
 script = ExtResource("1_enemy")

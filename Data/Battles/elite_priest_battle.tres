@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="BattleConfig" format=3]
+[gd_resource type="Resource" script_class="BattleConfig" format=3 uid="uid://mrwqp2i0tp5f"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_cl0t3"]
-[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
-[ext_resource type="Resource" path="res://Data/Enemies/fanatic_priest.tres" id="3_priest"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1_cl0t3"]
+[ext_resource type="Script" uid="uid://c644cb2e086ea" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" uid="uid://0orohm8bkxgy" path="res://Data/Enemies/fanatic_priest.tres" id="3_priest"]
 
 [resource]
 script = ExtResource("1_config")

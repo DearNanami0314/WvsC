@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3 uid="uid://d13qmt0mucts3"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_trait_data.gd" id="1_oi5mx"]
+[ext_resource type="Script" uid="uid://ci5la85arjdu5" path="res://CustomResources/enemy_trait_data.gd" id="1_oi5mx"]
 
 [resource]
 script = ExtResource("1_oi5mx")

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://yafcsx78kbwl"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_241o0"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/bone_spike.tres" id="2_nqtj4"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_241o0"]
+[ext_resource type="Resource" uid="uid://brw85btlfwuws" path="res://Data/EnemySkills/bone_spike.tres" id="2_nqtj4"]
 
 [resource]
 script = ExtResource("1_241o0")

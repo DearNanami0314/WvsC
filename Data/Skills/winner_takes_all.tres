@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="Skill" format=3]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://yo26d3ugvycn"]
 
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_l2f6n"]
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_g8cxm"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_l2f6n"]
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="2_g8cxm"]
 
 [sub_resource type="Resource" id="Resource_l2f6n"]
 script = ExtResource("1_l2f6n")
@@ -34,18 +34,18 @@ params = {
 "amount_expr": "vars.might_before"
 }
 
-[sub_resource type="Resource" id="Resource_34av8"]
-script = ExtResource("1_l2f6n")
-effect_script_path = "res://Core/Effects/draw_effect.gd"
-params = {
-"amount_expr": "vars.hand_before"
-}
-
 [sub_resource type="Resource" id="Resource_f1vf8"]
 script = ExtResource("1_l2f6n")
 effect_script_path = "res://Core/Effects/enemy_draw_effect.gd"
 params = {
 "amount_expr": "vars.might_before"
+}
+
+[sub_resource type="Resource" id="Resource_34av8"]
+script = ExtResource("1_l2f6n")
+effect_script_path = "res://Core/Effects/draw_effect.gd"
+params = {
+"amount_expr": "vars.hand_before"
 }
 
 [sub_resource type="Resource" id="Resource_v7ki2"]

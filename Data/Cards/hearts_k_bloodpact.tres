@@ -1,17 +1,10 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://xdykwywo4fh8"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_wfev8"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_ah4qv"]
-[ext_resource type="Resource" path="res://Data/Statuses/fraying.tres" id="3_04pig"]
-[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="4_e536c"]
-[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="5_884c2"]
-
-[sub_resource type="Resource" id="Resource_wfev8"]
-script = ExtResource("2_ah4qv")
-effect_script_path = "res://Core/Effects/heal_effect.gd"
-params = {
-"amount": 6
-}
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1_wfev8"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_ah4qv"]
+[ext_resource type="Resource" uid="uid://d6582yl02ut6" path="res://Data/Statuses/fraying.tres" id="3_04pig"]
+[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="4_e536c"]
+[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="5_884c2"]
 
 [sub_resource type="Resource" id="Resource_ah4qv"]
 script = ExtResource("2_ah4qv")
@@ -26,6 +19,13 @@ effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
 "stacks": 2,
 "status_data": ExtResource("3_04pig")
+}
+
+[sub_resource type="Resource" id="Resource_wfev8"]
+script = ExtResource("2_ah4qv")
+effect_script_path = "res://Core/Effects/heal_effect.gd"
+params = {
+"amount": 6
 }
 
 [sub_resource type="Resource" id="Resource_e536c"]

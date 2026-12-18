@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cevmsk2n3o6n2"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_s7c7w"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/break_cocoon.tres" id="2_x2kf0"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_s7c7w"]
+[ext_resource type="Resource" uid="uid://glp4qx02ap8d" path="res://Data/EnemySkills/break_cocoon.tres" id="2_x2kf0"]
 
 [resource]
 script = ExtResource("1_s7c7w")

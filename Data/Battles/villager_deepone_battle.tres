@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="BattleConfig" format=3]
+[gd_resource type="Resource" script_class="BattleConfig" format=3 uid="uid://bhqupm1axrkqv"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_8t3vr"]
-[ext_resource type="Script" path="res://CustomResources/battle_config.gd" id="1_config"]
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
-[ext_resource type="Resource" path="res://Data/Enemies/villager.tres" id="3_villager"]
-[ext_resource type="Resource" path="res://Data/Enemies/deep_one.tres" id="4_deepone"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1_8t3vr"]
+[ext_resource type="Script" uid="uid://c644cb2e086ea" path="res://CustomResources/battle_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" uid="uid://bib6b5s4lmvqp" path="res://Data/Enemies/villager.tres" id="3_villager"]
+[ext_resource type="Resource" uid="uid://d35wecqjxdg4g" path="res://Data/Enemies/deep_one.tres" id="4_deepone"]
 
 [resource]
 script = ExtResource("1_config")

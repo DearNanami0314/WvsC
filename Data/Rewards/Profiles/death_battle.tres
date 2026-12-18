@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="RewardProfileData" format=3]
+[gd_resource type="Resource" script_class="RewardProfileData" format=3 uid="uid://bwh8dk4cyog6o"]
 
-[ext_resource type="Script" path="res://CustomResources/reward_entry_data.gd" id="1_e1p77"]
-[ext_resource type="Script" path="res://CustomResources/reward_profile_data.gd" id="2_4jbod"]
+[ext_resource type="Script" uid="uid://d17b1sxyln7jt" path="res://CustomResources/reward_entry_data.gd" id="1_e1p77"]
+[ext_resource type="Script" uid="uid://c6daff2uymok1" path="res://CustomResources/reward_profile_data.gd" id="2_4jbod"]
 
 [sub_resource type="Resource" id="Resource_e1p77"]
 script = ExtResource("1_e1p77")

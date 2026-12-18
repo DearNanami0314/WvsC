@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cys5rb1eufxk4"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_yughk"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_41lyv"]
-[ext_resource type="Resource" path="res://Data/Statuses/poison.tres" id="3_trq7a"]
-[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="4_noeyc"]
-[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="5_danpv"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1_yughk"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_41lyv"]
+[ext_resource type="Resource" uid="uid://cda4ufylid3hu" path="res://Data/Statuses/poison.tres" id="3_trq7a"]
+[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="4_noeyc"]
+[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="5_danpv"]
 
 [sub_resource type="Resource" id="Resource_yughk"]
 script = ExtResource("2_41lyv")

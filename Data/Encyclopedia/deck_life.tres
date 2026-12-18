@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3]
+[gd_resource type="Resource" script_class="EncyclopediaEntry" format=3 uid="uid://dognnpnk4dm1v"]
 
-[ext_resource type="Script" path="res://CustomResources/encyclopedia_entry.gd" id="1_dpqq0"]
+[ext_resource type="Script" uid="uid://bmgh60sk68kfp" path="res://CustomResources/encyclopedia_entry.gd" id="1_dpqq0"]
 
 [resource]
 script = ExtResource("1_dpqq0")

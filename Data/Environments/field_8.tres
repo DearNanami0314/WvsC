@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnvironmentData" format=3]
+[gd_resource type="Resource" script_class="EnvironmentData" format=3 uid="uid://dc7lvncgy54yn"]
 
-[ext_resource type="Script" path="res://CustomResources/environment_data.gd" id="1_pjxwl"]
-[ext_resource type="Script" path="res://CustomResources/environment_trigger.gd" id="2_jlrt1"]
+[ext_resource type="Script" uid="uid://bxnyug1tqw6aj" path="res://CustomResources/environment_data.gd" id="1_pjxwl"]
+[ext_resource type="Script" uid="uid://ba8t8w3biu27b" path="res://CustomResources/environment_trigger.gd" id="2_jlrt1"]
 
 [resource]
 script = ExtResource("1_pjxwl")

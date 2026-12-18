@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://kxg8ujqgandv"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_5e2qg"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/thread_wall.tres" id="2_ghppq"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/fate_provocation.tres" id="3_m7m6w"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/puppet_strings.tres" id="4_1c7cu"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/bind_knot.tres" id="5_eoola"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_5e2qg"]
+[ext_resource type="Resource" uid="uid://b72i8m3myxdd1" path="res://Data/EnemySkills/thread_wall.tres" id="2_ghppq"]
+[ext_resource type="Resource" uid="uid://bow0vev01yfke" path="res://Data/EnemySkills/fate_provocation.tres" id="3_m7m6w"]
+[ext_resource type="Resource" uid="uid://b8vsf5yein5tl" path="res://Data/EnemySkills/puppet_strings.tres" id="4_1c7cu"]
+[ext_resource type="Resource" uid="uid://coi0te0ikiv3y" path="res://Data/EnemySkills/bind_knot.tres" id="5_eoola"]
 
 [resource]
 script = ExtResource("1_5e2qg")

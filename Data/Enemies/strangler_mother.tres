@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://w1qwxxrp5jci"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_gxwph"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/puppet_control.tres" id="2_87ubh"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/weave_cocoon.tres" id="3_rq71k"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/fate_drain.tres" id="4_ivuqy"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_gxwph"]
+[ext_resource type="Resource" uid="uid://bove6lyarnxs8" path="res://Data/EnemySkills/puppet_control.tres" id="2_87ubh"]
+[ext_resource type="Resource" uid="uid://cajq2fwrbj3l8" path="res://Data/EnemySkills/weave_cocoon.tres" id="3_rq71k"]
+[ext_resource type="Resource" uid="uid://dlhx0wloa8bms" path="res://Data/EnemySkills/fate_drain.tres" id="4_ivuqy"]
 
 [resource]
 script = ExtResource("1_gxwph")

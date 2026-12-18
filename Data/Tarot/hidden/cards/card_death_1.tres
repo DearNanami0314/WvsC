@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="TarotCard" format=3]
+[gd_resource type="Resource" script_class="TarotCard" format=3 uid="uid://ydinslcj2f2q"]
 
-[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Art/Tarot/13_Death.png" id="2_art"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_3iag4"]
-[ext_resource type="Resource" path="res://Data/Rewards/Profiles/death_battle.tres" id="5_g7h6p"]
+[ext_resource type="Script" uid="uid://bia5mth2r0jsi" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d3lrhxdjplp72" path="res://Art/Tarot/13_Death.png" id="2_art"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4_3iag4"]
+[ext_resource type="Resource" uid="uid://bwh8dk4cyog6o" path="res://Data/Rewards/Profiles/death_battle.tres" id="5_g7h6p"]
 
 [resource]
 script = ExtResource("1_script")

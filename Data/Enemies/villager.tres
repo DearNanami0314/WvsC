@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bib6b5s4lmvqp"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/villager_bite.tres" id="2_s1"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/villager_frenzy.tres" id="3_s2"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" uid="uid://dlf2mfailsr2t" path="res://Data/EnemySkills/villager_bite.tres" id="2_s1"]
+[ext_resource type="Resource" uid="uid://cfsiofvbotlnl" path="res://Data/EnemySkills/villager_frenzy.tres" id="3_s2"]
 
 [resource]
 script = ExtResource("1_enemy")

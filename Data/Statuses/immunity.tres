@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="StatusData" format=3]
+[gd_resource type="Resource" script_class="StatusData" format=3 uid="uid://bv8ej5jmhu64a"]
 
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_2w2my"]
-[ext_resource type="Script" path="res://CustomResources/status_data.gd" id="2_2v531"]
-[ext_resource type="Script" path="res://CustomResources/status_trigger.gd" id="3_713kh"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_2w2my"]
+[ext_resource type="Script" uid="uid://d3crskh717ylx" path="res://CustomResources/status_data.gd" id="2_2v531"]
+[ext_resource type="Script" uid="uid://cm4nnfoq3onl0" path="res://CustomResources/status_trigger.gd" id="3_713kh"]
 
 [resource]
 script = ExtResource("2_2v531")

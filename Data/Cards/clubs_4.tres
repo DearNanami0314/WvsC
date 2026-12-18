@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://iaik85qgq28b"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1_1cdf4"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1_1cdf4"]
 
 [resource]
 script = ExtResource("1_1cdf4")

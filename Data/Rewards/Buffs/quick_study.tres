@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="BattleBuffData" format=3]
+[gd_resource type="Resource" script_class="BattleBuffData" format=3 uid="uid://nvo54p037qeh"]
 
-[ext_resource type="Script" path="res://CustomResources/battle_buff_data.gd" id="1_bx6xx"]
+[ext_resource type="Script" uid="uid://bodhhbrgq64bh" path="res://CustomResources/battle_buff_data.gd" id="1_bx6xx"]
 
 [resource]
 script = ExtResource("1_bx6xx")

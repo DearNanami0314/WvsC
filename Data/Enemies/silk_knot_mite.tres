@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dhi6rs78e148d"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_jbmgt"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/spider_silk_attack.tres" id="2_qeh5t"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/gather_silk.tres" id="3_suaa8"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_jbmgt"]
+[ext_resource type="Resource" uid="uid://brr54efbaacf8" path="res://Data/EnemySkills/spider_silk_attack.tres" id="2_qeh5t"]
+[ext_resource type="Resource" uid="uid://d3vqgfvn610mt" path="res://Data/EnemySkills/gather_silk.tres" id="3_suaa8"]
 
 [resource]
 script = ExtResource("1_jbmgt")

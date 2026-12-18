@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://d35wecqjxdg4g"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/deep_one_whisper.tres" id="2_s1"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/deep_one_corrupt_touch.tres" id="3_s2"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/deep_one_gaze.tres" id="4_s3"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" uid="uid://ch4fmk52p4l8t" path="res://Data/EnemySkills/deep_one_whisper.tres" id="2_s1"]
+[ext_resource type="Resource" uid="uid://byywubg7xvfqm" path="res://Data/EnemySkills/deep_one_corrupt_touch.tres" id="3_s2"]
+[ext_resource type="Resource" uid="uid://w0scydgbkild" path="res://Data/EnemySkills/deep_one_gaze.tres" id="4_s3"]
 
 [resource]
 script = ExtResource("1_enemy")

@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://qvkxhs8rd0aa"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_mep5l"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/vivisect.tres" id="2_c0eho"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/thread_pull.tres" id="3_gwco8"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/drive_mite.tres" id="4_6w430"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_mep5l"]
+[ext_resource type="Resource" uid="uid://dxx41y1n27nhq" path="res://Data/EnemySkills/vivisect.tres" id="2_c0eho"]
+[ext_resource type="Resource" uid="uid://f2w3n274hi52" path="res://Data/EnemySkills/thread_pull.tres" id="3_gwco8"]
+[ext_resource type="Resource" uid="uid://c8ob11vdj02c7" path="res://Data/EnemySkills/drive_mite.tres" id="4_6w430"]
 
 [resource]
 script = ExtResource("1_mep5l")

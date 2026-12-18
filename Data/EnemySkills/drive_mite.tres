@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="EnemySkill" format=3]
+[gd_resource type="Resource" script_class="EnemySkill" format=3 uid="uid://c8ob11vdj02c7"]
 
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_bu3su"]
-[ext_resource type="Script" path="res://CustomResources/enemy_skill.gd" id="2_lobix"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_bu3su"]
+[ext_resource type="Script" uid="uid://bidxipac0r6go" path="res://CustomResources/enemy_skill.gd" id="2_lobix"]
 
-[sub_resource type="Resource" id="Resource_bu3su"]
+[sub_resource type="Resource" id="Resource_nnru1"]
 script = ExtResource("1_bu3su")
-effect_script_path = "res://Core/Effects/summon_enemy_effect.gd"
+effect_script_path = "res://Core/Effects/heal_enemy_effect.gd"
 params = {
-"enemy_id": "silk_knot_mite"
+"amount": 3
 }
 
 [sub_resource type="Resource" id="Resource_lobix"]
@@ -15,13 +15,6 @@ script = ExtResource("1_bu3su")
 effect_script_path = "res://Core/Effects/block_effect.gd"
 params = {
 "amount": 2
-}
-
-[sub_resource type="Resource" id="Resource_nnru1"]
-script = ExtResource("1_bu3su")
-effect_script_path = "res://Core/Effects/heal_enemy_effect.gd"
-params = {
-"amount": 3
 }
 
 [sub_resource type="Resource" id="Resource_sse7a"]
@@ -38,6 +31,13 @@ script = ExtResource("1_bu3su")
 effect_script_path = "res://Core/Effects/for_each_enemy_effect.gd"
 params = {
 "body_effects": [SubResource("Resource_sse7a")],
+"enemy_id": "silk_knot_mite"
+}
+
+[sub_resource type="Resource" id="Resource_bu3su"]
+script = ExtResource("1_bu3su")
+effect_script_path = "res://Core/Effects/summon_enemy_effect.gd"
+params = {
 "enemy_id": "silk_knot_mite"
 }
 

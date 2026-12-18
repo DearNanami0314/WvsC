@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="CardStatusData" format=3]
+[gd_resource type="Resource" script_class="CardStatusData" format=3 uid="uid://c72two6vxdfcu"]
 
-[ext_resource type="Script" path="res://CustomResources/card_status_data.gd" id="1_angvh"]
-[ext_resource type="Script" path="res://CustomResources/card_status_trigger.gd" id="2_ftdoh"]
+[ext_resource type="Script" uid="uid://odrdctvay22r" path="res://CustomResources/card_status_data.gd" id="1_angvh"]
+[ext_resource type="Script" uid="uid://6k0xxs77df3r" path="res://CustomResources/card_status_trigger.gd" id="2_ftdoh"]
 
 [resource]
 script = ExtResource("1_angvh")

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="Skill" format=3]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://clcybplqq2xa1"]
 
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_uveuv"]
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="2_ltvf5"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_uveuv"]
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="2_ltvf5"]
 
 [sub_resource type="Resource" id="Resource_uveuv"]
 script = ExtResource("1_uveuv")

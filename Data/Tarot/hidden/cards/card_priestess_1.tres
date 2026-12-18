@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="TarotCard" format=3]
+[gd_resource type="Resource" script_class="TarotCard" format=3 uid="uid://bakrvvyr8vjm4"]
 
-[ext_resource type="Script" path="res://CustomResources/tarot_card.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Art/Tarot/2_high_priestess.png" id="2_art"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="4_1nf2q"]
+[ext_resource type="Script" uid="uid://bia5mth2r0jsi" path="res://CustomResources/tarot_card.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cpkq31ysnas8w" path="res://Art/Tarot/2_high_priestess.png" id="2_art"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="4_1nf2q"]
 
 [resource]
 script = ExtResource("1_script")

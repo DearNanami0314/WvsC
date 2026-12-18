@@ -1,8 +1,15 @@
-[gd_resource type="Resource" script_class="Skill" format=3]
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://dugv2m8pjm5g6"]
 
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="1_sbqv8"]
-[ext_resource type="Resource" path="res://Data/Statuses/vulnerable.tres" id="2_y0220"]
-[ext_resource type="Script" path="res://CustomResources/skill_data.gd" id="3_ielxt"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="1_sbqv8"]
+[ext_resource type="Resource" uid="uid://yke5mdl2nsnq" path="res://Data/Statuses/vulnerable.tres" id="2_y0220"]
+[ext_resource type="Script" uid="uid://ihi7c7h43xkf" path="res://CustomResources/skill_data.gd" id="3_ielxt"]
+
+[sub_resource type="Resource" id="Resource_ielxt"]
+script = ExtResource("1_sbqv8")
+effect_script_path = "res://Core/Effects/damage_effect.gd"
+params = {
+"amount": 6
+}
 
 [sub_resource type="Resource" id="Resource_sbqv8"]
 script = ExtResource("1_sbqv8")
@@ -17,13 +24,6 @@ effect_script_path = "res://Core/Effects/apply_status_effect.gd"
 params = {
 "stacks": 2,
 "status_data": ExtResource("2_y0220")
-}
-
-[sub_resource type="Resource" id="Resource_ielxt"]
-script = ExtResource("1_sbqv8")
-effect_script_path = "res://Core/Effects/damage_effect.gd"
-params = {
-"amount": 6
 }
 
 [sub_resource type="Resource" id="Resource_m3bv0"]

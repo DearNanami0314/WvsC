@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://0orohm8bkxgy"]
 
-[ext_resource type="Script" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/priest_pray.tres" id="2_s1"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/priest_blood_sacrifice.tres" id="3_s2"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/priest_blessing.tres" id="4_s3"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/priest_time_storm.tres" id="5_s4"]
-[ext_resource type="Resource" path="res://Data/EnemySkills/priest_time_blast.tres" id="6_trig"]
+[ext_resource type="Script" uid="uid://dero0x0pmmt1g" path="res://CustomResources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" uid="uid://d1bt0w2gueqwd" path="res://Data/EnemySkills/priest_pray.tres" id="2_s1"]
+[ext_resource type="Resource" uid="uid://dlg7pklwtc2ss" path="res://Data/EnemySkills/priest_blood_sacrifice.tres" id="3_s2"]
+[ext_resource type="Resource" uid="uid://bqvjyia8alsjj" path="res://Data/EnemySkills/priest_blessing.tres" id="4_s3"]
+[ext_resource type="Resource" uid="uid://dugghav2cxb57" path="res://Data/EnemySkills/priest_time_storm.tres" id="5_s4"]
+[ext_resource type="Resource" uid="uid://cxuywg2076vst" path="res://Data/EnemySkills/priest_time_blast.tres" id="6_trig"]
 
 [resource]
 script = ExtResource("1_enemy")

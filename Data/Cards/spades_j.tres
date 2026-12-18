@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b4h5utg8ix3et"]
 
-[ext_resource type="Script" path="res://CustomResources/card_data.gd" id="1"]
-[ext_resource type="Script" path="res://Core/Cards/card_special_data.gd" id="2"]
-[ext_resource type="Script" path="res://CustomResources/configured_effect.gd" id="2_hrefw"]
-[ext_resource type="Script" path="res://Core/Cards/effect_sequence.gd" id="3_3e0hs"]
+[ext_resource type="Script" uid="uid://jl0yxadmfhb6" path="res://CustomResources/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://brwxlbkskxnu2" path="res://Core/Cards/card_special_data.gd" id="2"]
+[ext_resource type="Script" uid="uid://bf7u0k10etr1" path="res://CustomResources/configured_effect.gd" id="2_hrefw"]
+[ext_resource type="Script" uid="uid://cekmt4ed13lm0" path="res://Core/Cards/effect_sequence.gd" id="3_3e0hs"]
 
 [sub_resource type="Resource" id="Resource_hrefw"]
 script = ExtResource("2_hrefw")

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="CampaignData" format=3]
+[gd_resource type="Resource" script_class="CampaignData" format=3 uid="uid://ce5b4rnyq28a"]
 
-[ext_resource type="Script" path="res://CustomResources/campaign_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://Data/merlin.tres" id="2_char"]
+[ext_resource type="Script" uid="uid://c523er2yir5mh" path="res://CustomResources/campaign_data.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://c5e6rxhvyw73y" path="res://Data/merlin.tres" id="2_char"]
 
 [resource]
 script = ExtResource("1_script")
